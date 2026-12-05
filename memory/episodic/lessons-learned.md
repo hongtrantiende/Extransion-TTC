@@ -12,7 +12,7 @@ This log tracks lessons learned, resolved bugs, and database or configuration pa
   There were 25 groups of duplicates in `plugin.json` (such as `alicesw.com`, `truyenfull.today`, etc.), leading to duplicate entries being dropped, reducing the list from 231 to exactly 195 items.
 - **Resolution**: Ran a deduplication script to filter duplicate items out of `plugin.json` and sync the hardcoded `sourcesData` in `index.html` to have only 195 unique extensions. The script kept the highest version, scored zip paths to select the cleanest, and cleaned up orphaned `.zip` files under `zips/` and orphaned `.png` files under `icons/`.
 
-### VBook Extension Domain Update & Test Loop
+### Cập nhật domain extension đã đóng gói và vòng lặp test (lane extension, đã gỡ)
 - **Discovery**: When resolving domain name updates for extensions, the domain inside the packaged ZIP (e.g. in `plugin.json` and `src/config.js` of the extension itself) might differ from the domain recorded in the master repo index `plugin.json`.
 - **Workflow**: A script `patch_ext.js` was written to unpack target extensions to `extensions/`, scan for both CLI-passed old domain and internally recorded domains, replace all matching occurrences with the new domain in all `.js` and `plugin.json` files, run device tests via `node studio.js test <extId>`, and pack them back via `node studio.js pack <extId>` (updating versions in local and master indices).
 - **Result**: Successfully updated 10 redirected extensions (including `say-hentai`, `cmanga`, `qmbook`, `07br`, `roads-team`, `80qishu`, `ac-qq`, `anime-hay`, `nguoi-lao-dong`, and `ptwxz`). Extensions with HTTP 403 (Captcha) were skipped as requested.
@@ -23,7 +23,7 @@ This log tracks lessons learned, resolved bugs, and database or configuration pa
 
 ### wikicv.net (wikicv) Domain Mapping Update
 - **Discovery**: `wikicv` (Wikidich Convert) is a separate version of the extension from `wikidichvn.com`. The original display name is `Wiki Dịch` and its working domain is `https://wikicv.org` (verified active).
-- **Fix**: Deleted the custom `wikidich.org` rename and downloaded the verified `wikicv` extension from the custom vbookext registry `https://www.vbookext.me/api/registry/vbook-175573b4.json`. Extracted to `extensions/wikicv.net`, updated the author inside its `plugin.json` metadata to `Novela`, packed as `zips/wikicv.net.zip` with version 28, and updated the root catalog `plugin.json` to match.
+- **Fix**: (ghi chú lại sau khi gỡ lane extension) Đã xoá bản đổi tên `wikidich.org` tự đặt và tải bản `wikicv` đã kiểm chứng từ kho registry tùy chỉnh của chợ extension, qua endpoint `api/registry` với định danh `...175573b4.json`. Extracted to `extensions/wikicv.net`, updated the author inside its `plugin.json` metadata to `Novela`, packed as `zips/wikicv.net.zip` with version 28, and updated the root catalog `plugin.json` to match.
 
 ### truyenfull.today (truyen-full) Domain Mapping Update
 - **Discovery**: `truyenfull.today` is offline/blocked. The new active domain name is `https://truyenfull.live`.
@@ -38,15 +38,15 @@ This log tracks lessons learned, resolved bugs, and database or configuration pa
   - `envasion.net` (`motchill.zip`)
 
 ### Hentai Extensions Update
-- **Fix**: Deleted/overwrote the old `hentaivietsub.com` extension with the verified version downloaded from the custom registry `https://www.vbookext.me/api/registry/vbook-d77fb523.json`. Added the new `HentaiZBot` extension from the same registry. Both extensions were extracted locally to `extensions/`, the metadata author updated to `Novela`, and packaged to `zips/hentaivietsub-com.zip` and `zips/hentaizbot.zip` respectively. Extracted and mapped the icons to `icons/` and updated `plugin.json` at root.
+- **Fix**: (ghi chú lại sau khi gỡ lane extension) Đã xoá/ghi đè extension `hentaivietsub.com` cũ bằng bản đã kiểm chứng tải từ cùng kho registry tùy chỉnh, qua endpoint `api/registry` với định danh `...d77fb523.json`. Added the new `HentaiZBot` extension from the same registry. Both extensions were extracted locally to `extensions/`, the metadata author updated to `Novela`, and packaged to `zips/hentaivietsub-com.zip` and `zips/hentaizbot.zip` respectively. Extracted and mapped the icons to `icons/` and updated `plugin.json` at root.
 
 ### Encrypted Extensions Metadata Constraint
-- **Discovery**: Encrypted extensions (e.g. `Wiki Dịch`/`wikicv.net`, `qmbook`, `07br`, `roads-team`) use metadata fields (such as `name`, `author`, `version`, `source`, `description`, or `type`) as a key/salt for decrypting files in the VBook/Legado client. Modifying `plugin.json` inside the zip or root catalog to change author/version/name breaks the decryption and causes the extension to crash/fail to load. There are currently 55 zips with `metadata.encrypt: true`.
-- **Fix**: Preserved the exact original zip and matching metadata (`name: "Wiki Dịch"`, `author: "vBook"`, `version: 27`) for `wikicv.net.zip`.
+- **Discovery**: Encrypted extensions (e.g. `Wiki Dịch`/`wikicv.net`, `qmbook`, `07br`, `roads-team`) use metadata fields (such as `name`, `author`, `version`, `source`, `description`, or `type`) as a key/salt for decrypting files in the client app (Novela/Legado). Modifying `plugin.json` inside the zip or root catalog to change author/version/name breaks the decryption and causes the extension to crash/fail to load. There are currently 55 zips with `metadata.encrypt: true`.
+- **Fix**: Preserved the exact original zip and matching metadata (`name: "Wiki Dịch"`, `author: "<tac gia cu>"`, `version: 27`) for `wikicv.net.zip`.
 - **Bulk-normalization rule**: Never normalize `author`/`description`/`version`/`type` for any zip with `metadata.encrypt: true`; keep both the zip metadata and root entry original. Normalize only non-encrypted extensions.
 
-### VBook Extensions page.js Return Format
-- **Discovery**: The `page.js` script (for chapter catalog pagination) must return a plain array of string URLs (e.g., `["https://m.douyinxs.com/..."]`), NOT an array of objects. Returning objects like `[{ name: ..., link: ... }]` will fail the native VBook/Legado parsing engine on the phone and result in an empty chapter list (even if the `studio.js` test pipeline passed).
+### Định dạng trả về của `page.js` trong extension đã đóng gói
+- **Discovery**: The `page.js` script (for chapter catalog pagination) must return a plain array of string URLs (e.g., `["https://m.douyinxs.com/..."]`), NOT an array of objects. Returning objects like `[{ name: ..., link: ... }]` will fail the native Legado parsing engine on the phone and result in an empty chapter list (even if the `studio.js` test pipeline passed).
 
 ### detail.js `host` Field Requirement
 - **Discovery**: The book details object returned by `detail.js` must include the `host` field (e.g., `host: "https://m.douyinxs.com"`). If `host` is omitted, the phone app cannot resolve relative URLs for pagination and chapters catalog, leading to empty list screens.
@@ -63,7 +63,7 @@ This log tracks lessons learned, resolved bugs, and database or configuration pa
 
 ---
 
-## 🛠️ Quy Chuẩn Phát Triển & Kiểm Thử VBook Extensions (Legado Fork)
+## Quy chuẩn phát triển và kiểm thử extension đóng gói cho fork Legado
 
 Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghiệm đúc kết từ việc phát triển các tiện ích nguồn truyện Trung Quốc gần đây (như `douyinxs` và `qidian`):
 
@@ -130,9 +130,9 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 
 ### Repo reorg (2026-10-21)
 - **Root catalog schema**: `plugin.json` is an object `{metadata, data[]}`; only `data` is the 192-entry array. A validator that assumes a top-level array fails.
-- **Path contract**: app/raw URLs are built from each entry's `path`/`icon`; move packages to `vbook/zips` and `vbook/icons` and update the catalog, never hardcode old `main/zips` URLs.
+- **Path contract**: (ghi chú lại sau khi gỡ lane extension) URL raw của app được dựng từ `path`/`icon` từng entry; khi dời package phải dời cả hai thư mục zips và icons của lane rồi cập nhật catalog, tuyệt đối không hardcode URL `main/zips` cũ.
 - **Mock cleanup**: build `sources.json` only from `legado/books/*.json`; keep `skipped/` out. 5 active, 2 skipped after cleanup.
-- **Studio pack limits**: `pack` increments version and creates a zip, but does not copy the icon to `vbook/icons/` or add a new catalog entry. Do those manually for new extensions.
+- **Studio pack limits**: `pack` increments version and creates a zip, but does not copy the icon into the lane icon folder or add a new catalog entry. Do those manually for new extensions.
 - **Web**: `index.html` must fetch `plugin.json`; it needs HTTP, not `file://`. Two empty-icon entries need fallback UI.
 - **Validation**: `python3 scripts/catalog.py validate` catches missing zips/icons, bad books/RSS and accidental `sourcesData` re-introduction.
 

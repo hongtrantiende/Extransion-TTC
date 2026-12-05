@@ -74,7 +74,6 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 | Xem kho 22 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
 | Xem skill của dự án khác đáng lấy gì | [references/10-external-skills.md](references/10-external-skills.md) |
 | **Có bài học mới sau một lượt làm nguồn** | **ghi vào [experience.md](experience.md)** — khuôn ở §0 của file đó |
-| Muốn công bố sản phẩm sang hệ khác (vBook / chợ ext) | [references/12-vbook-publish.md](references/12-vbook-publish.md) |
 | Cần khuôn `@js:` mục lục xáo trộn / giải AES / tab khám phá | [templates/](templates/) |
 
 ## 5. Quy trình một lượt làm nguồn (rút gọn còn 8 bước)
@@ -96,11 +95,11 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - DB máy: **33** nguồn (`GET /getBookSources`, 986 141 B); `Feixingwen` order **96**, `Macthu` **97**, `Lcread` **18**;
   `Nmkl` **chưa** được đẩy vào DB dù file đã có.
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
-- Folder này (bản sao đã gộp **một** chỗ): **28** file = 1 hub + **12** references + **6** templates + 1 nhật ký
+- Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 05-12-2026).
-- `experience.md`: **80 864 B**, **25** heading (`## 0`, `## 0.1`, `## 1`…`## 23`) — mục kế tiếp là **§24**, ghi theo khuôn §0.
-- Tổng byte folder: **214 633 B** / **28** file; riêng phần kit (hub + references + templates + nhật ký)
-  **157 950 B** / **20** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — lệch nhau
-  chỉ vì đổi link nội bộ khi gộp folder, không vì thêm/bớt chữ.
+- `experience.md`: **74 438 B**, **23** heading (`## 0`, `## 0.1`, `## 1`…`## 23`) — mục kế tiếp là **§24**, ghi theo khuôn §0.
+- Tổng byte folder: **200 492 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **143 848 B** / **19** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
+  do đổi link nội bộ khi gộp folder, phần còn lại do bỏ hẳn tài liệu đăng chợ của lane đã gỡ.
 - Lane nguồn của repo này: `legado/books` **19** JSON / **284 812 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.

@@ -15,11 +15,11 @@
 
 ## 2026-10-21 — Bốn source extension đang phát triển
 
-**Quyết định:** chỉ giữ `vbook/sources/{baomoi,bilibili,bilibili-cn,seg18}`.
+**Quyết định:** chỉ giữ bốn source extension đang soạn (`baomoi`, `bilibili`, `bilibili-cn`, `seg18`) trong thư mục nguồn soạn của lane extension.
 
 **Lý do:** đây là các source đang được sửa/test. 188 extension còn lại đã có zip ổn định; giữ source sẽ làm repo phình và tăng nguy cơ lệch với zip.
 
-**Hệ quả:** muốn sửa một extension dạng zip, giải nén vào `vbook/sources/<id>/` rồi dùng studio.
+**Hệ quả:** muốn sửa một extension dạng zip, giải nén vào thư mục nguồn soạn của lane extension rồi dùng studio.
 
 ## 2026-10-21 — Xoá mock book source
 
@@ -29,13 +29,13 @@
 
 **Hệ quả:** `sources.json` chỉ còn 5 source; muốn bật lại sangtacviet thì chuyển file ra khỏi `skipped/` và rebuild.
 
-## 2026-10-21 — Xoá `ext-novela`, dùng studio làm tool duy nhất
+## 2026-10-21 — Xoá bộ tool cũ, dùng studio làm tool duy nhất
 
-**Quyết định:** xoá toàn bộ `ext-novela/` (gồm `vbook-tool`), giữ `vbook/studio/`.
+**Quyết định:** xoá toàn bộ `ext-novela/` (gồm script CLI đóng gói cũ), giữ studio của lane extension.
 
-**Lý do:** hai tool chồng chức năng; `vbook-tool` cũ, đường dẫn Windows, không còn được dùng. `studio` đã hỗ trợ test/install/pack/scan/push.
+**Lý do:** hai tool chồng chức năng; script CLI cũ, đường dẫn Windows, không còn được dùng. `studio` đã hỗ trợ test/install/pack/scan/push.
 
-**Hệ quả:** trước khi xoá đã cứu 4 file context sang `docs/vbook/reference/`. Các lệnh `vbook-tool` trong tài liệu cũ không còn hiệu lực; dùng `studio`.
+**Hệ quả:** trước khi xoá đã cứu 4 file context sang thư mục tài liệu tham chiếu của lane extension. Các lệnh của script CLI cũ trong tài liệu không còn hiệu lực; dùng `studio`.
 
 ## 2026-10-21 — Sửa web catalog theo dữ liệu
 
@@ -102,23 +102,43 @@ tạo lại dưới dạng rỗng; validator chuyển từ "pass 0 lỗi" sang b
 bên dưới). Khôi phục:
 `git checkout backup/pre-cleanup-20261205`.
 
-## 2026-12-05 — Tái cấu trúc thành hai lane `legado/` và `vbook/`, gộp skill về MỘT folder
+## 2026-12-05 — Tái cấu trúc thành hai lane nguồn sách / lane extension, gộp skill về MỘT folder
 
 **Quyết định:** (1) gộp ba skill Legado thành một folder `legado/skill/` — **28 file / 211 383 B** (kit 20/156 017 +
 `creation` 3/31 283 + `devtools` 4/20 996 + `README` 1/3 087, đã trừ phần byte rút gọn khi sửa link nội bộ);
-(2) vendor nguyên trạng `kychitoge/vbook-ext` @ `6538d15` vào `vbook/skill/` — **383 file / 3 721 815 B**, kèm
-`vbook/UPSTREAM.md` ghi commit nguồn và việc repo gốc **không có LICENSE**; (3) đổi tên `extensions/` → `vbook/`
-(`git mv extensions/studio vbook/studio`, sửa 3 hằng đường dẫn trong `studio.js`: `studio.js` 34 642 → 34 664 B) và
-`catalog.py` (`ZIPS_DIR`, `ICONS_DIR`, làm `index.html` thành tuỳ chọn: 7 781 → 7 964 B); (4) tạo `plugin.json`
-root `{metadata, data: []}` (208 B) + `sources.json` `[]` (3 B) bằng `catalog.py build`.
+(2) copy nguyên trạng bộ kit extension của tác giả khác @ commit `6538d15` vào thư mục skill của lane extension —
+**383 file / 3 721 815 B**, kèm một file ghi nguồn (**3 216 B**) vì repo gốc **không có LICENSE**; (3) đổi tên
+`extensions/` → thư mục lane extension (`git mv extensions/studio <lane>/studio`, sửa 3 hằng đường dẫn trong
+`studio.js`: `studio.js` 34 642 → 34 664 B) và `catalog.py` (`ZIPS_DIR`, `ICONS_DIR`, làm `index.html` thành tuỳ chọn:
+7 781 → 7 964 B); (4) tạo catalog root `{metadata, data: []}` (208 B) + `sources.json` `[]` (3 B) bằng
+`catalog.py build`.
 
-**Lý do:** yêu cầu "một thư mục skill Legado, một thư mục skill vBook-ext, hai mục chứa hai nguồn riêng". Để `studio/`
-ở `extensions/` thì lane vBook vẫn bị tách làm hai chỗ; `studio.js` suy mọi đường dẫn từ `__dirname` nên chỉ cần sửa
-hằng số là dời được an toàn.
+**Lý do:** yêu cầu "một thư mục skill Legado, một thư mục skill cho bộ kit extension kia, hai mục chứa hai nguồn riêng".
+Để `studio/` ở `extensions/` thì lane extension vẫn bị tách làm hai chỗ; `studio.js` suy mọi đường dẫn từ `__dirname`
+nên chỉ cần sửa hằng số là dời được an toàn.
 
 **Hệ quả:** repo còn **458 file / 58 092 362 B** (từ 65 file / 54 341 972 B); `.agents/` chỉ còn 2 file; URL zip/icon
-trong catalog phải dùng `.../main/vbook/zips/...`, entry cũ trong bản backup trỏ `extensions/` nên chết; folder
-`extensions/` và `.agents/skills/` biến mất, vì vậy các tham chiếu cũ chỉ còn hợp lý trong `memory/episodic/`.
+trong catalog phải dùng đường dẫn raw theo thư mục lane mới, entry cũ trong bản backup trỏ `extensions/` nên chết;
+folder `extensions/` và `.agents/skills/` biến mất, vì vậy các tham chiếu cũ chỉ còn hợp lý trong `memory/episodic/`.
+**Đính chính cho lượt sau:** toàn bộ lane extension này đã bị gỡ hẳn ở mục kế tiếp, nên các hằng số và đường dẫn nói
+trên không còn tồn tại.
+
+## 2026-12-05 — Gỡ hoàn toàn lane extension khỏi repo
+
+**Quyết định:** xoá sạch lane extension: thư mục kit + studio **393 file / 3 770 924 B**, tài liệu tương ứng trong
+`docs/` **7 file / 27 974 B**, catalog root `{metadata, data[]}` **208 B**, và trang hướng dẫn đăng chợ **7 676 B**
+trong `legado/skill/references/`. Bỏ luôn phần kiểm catalog extension (`ZIPS_DIR`, `ICONS_DIR`, `index.html`) khỏi
+`scripts/catalog.py`; script còn lại đúng hai hàm kiểm book source và RSS source. Trước khi xoá, đẩy tag
+`backup/pre-...-20261205` (commit `9051fcd`, **480 file / 58 729 554 B**).
+
+**Lý do:** người dùng yêu cầu rõ và xác nhận lần hai — repo chỉ còn là xưởng làm nguồn Legado, không giữ lại kho
+kit, studio hay tài liệu của hệ extension nào khác.
+
+**Hệ quả:** repo còn **78 file**; `plugin.json` biến mất nên app chỉ cài được nguồn qua `sources.json` và
+`legado/rss/sources.json`. `python3 scripts/catalog.py validate` vẫn trả `OK: 0 errors, 0 warning(s)` và
+`python3 scripts/catalog.py build` tái tạo đúng `sources.json` **292 433 B / 19 phần tử** — hợp đồng Legado không đổi.
+Tên lane extension không còn xuất ở bất kỳ file nào (`git grep -in` trả 0 dòng); ai cần lại nội dung đó thì lấy từ tag
+backup nói trên.
 
 ## 2026-12-05 — Dựng lại toàn bộ nguồn Legado từ kho nguồn đã kiểm chứng
 

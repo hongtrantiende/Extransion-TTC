@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§20)
+## 0.1. Mục lục nhanh (§1–§23)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -48,8 +48,6 @@ Quy ước cứng:
 | 17 | Site tự mã hoá nội dung: trả đúng kiểu, đừng WebView, đừng tin `og:` (`feixingwen`) | `references/01`, `04` |
 | 18 | Ba thứ đáng lấy từ skill tạo nguồn của dự án khác | `references/10` |
 | 19 | Web khó: gọi đúng tên lớp chặn trước khi đụng rule, captcha thì dừng | `references/11` |
-| 20 | Muốn sang hệ khác (vBook): tải 1 gói thật đọc manifest trước khi đoán | `references/03` |
-| 21 | Chợ VBook chỉ là mặt đọc của `repository.json`; muốn hiện thẻ phải qua kho được liệt kê | `references/12` |
 | 22 | Chép skill sang repo khác: `.agents/skills/` + README ghi rõ bản sao, đừng sửa 27 file | `references/10` mục E |
 | 23 | Tái cấu trúc repo nguồn thành 2 lane + đường dẫn suy từ `__dirname` là thứ phải sửa khi dời folder | `references/10` mục E |
 
@@ -601,67 +599,10 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
   trỏ từ Lớp 4 của `references/04`. Bài học chung rút ra: **gọi đúng tên lớp chặn trước khi đụng rule** — ba ca
   `docln.net` (TLS), `docln` DNS về `127.0.0.1`, và `sto9` (Cloudflare) đều bị đọc nhầm là lỗi rule lúc đầu.
 
-## 20. Định dạng nguồn của app khác: tải MỘT gói thật về giải nén, đừng đoán (case vbookext.me, 05-12)
-
-- **Triệu chứng:** người dùng hỏi có cách đẩy 22 nguồn đang có lên chợ `vbookext.me` không và "không tìm thấy hướng dẫn".
-- **Số đo:** tải `Moleys/vbook-ext/legado/plugin.zip` = **9 856 B** → bên trong **9** file thật (`plugin.json` 689 B +
-  **7** file JS + `icon.png`) và **10** blob rác `__MACOSX/`. Chợ thì lộ toàn bộ ở
-  `GET /api/plugin.json` = **297 521 B**: **782** extension, **42** tác giả, **38** repo, mỗi phần tử đúng **9** khoá
-  (`name, author, path, version, source, icon, description, type, locale`). Tài liệu viết ext **không** nằm trên site mà ở
-  `kychitoge/vbook-ext-admin` (nhánh `master`, **559** file), mục `.agents/skills/vbook-extensions/` với
-  `extension-api.md` **111 107 B** và `scripts/vbook.js` **18 504 B**.
-- **Nguyên nhân thật:** runtime khác nhau hoàn toàn. Legado là **chuỗi selector** chạy qua Jsoup/Rhino; vBook là **JS tự
-  viết** theo hợp đồng 5 hàm `home/detail/toc/search/chap`, mỗi hàm trả `{title/name, url/link, ...}` qua
-  `Response.success(...)`. Không có đường import JSON.
-- **Đường vòng đã mất:** tìm "Hướng dẫn viết ext" trên site và trong gitbook (**32** trang) — gitbook chỉ dạy **dùng**.
-  Phải đọc `script.js` của site (**95 310 B**) mới thấy nó gọi `API_BASE_URL = window.location.origin` +
-  `/api/plugin.json`, tức danh mục nằm ngay đó.
-- **Cách sửa:** hai đường thực dụng. (1) Cầu nối: ext "Legado" gọi đúng 5 endpoint mà app ta có sẵn
-  (`api.md` dòng 138/147/156/165/172) và dịch vụ web của app **không** có auth (`grep Authorization` = **0** chỗ) ⇒
-  trỏ ext vào `http://<IP máy>:1122` là đọc được sách, nhưng chỉ sách **đã nằm trong kệ**. (2) Muốn có mặt ở chợ thì
-  viết ext thật, đóng zip đúng khuôn `templates/novel/plugin.json`, rồi liên hệ chủ site — repo admin **không** có file
-  danh sách kho công khai nên không có đường PR tự động.
-- **Chắt sang đâu:** bài học tái sử dụng là **luật**: "trước khi nói một nguồn chuyển được sang hệ khác, tải 1 gói thật
-  về giải nén và đếm file/khoá" — đã ghi vào cột "Đã chắt vào" là `references/03` (bảng trường), vì chỗ này chạm đúng
-  vấn đề schema/trường.
-- **Bị bác một phần (đo lại ngày 05-12, xem §21):** câu "repo admin **không** có file danh sách kho công khai" là **sai**.
-  File đó có thật và public: `repository.json`.
-
-## 21. Muốn hiện thẻ trên chợ VBook: web là máy tổng hợp, danh sách kho nằm trong `repository.json` (case `vbookext.me`, 05-12)
-
-- **Triệu chứng:** người dùng nói thẳng "tính làm nguồn vbook để đẩy lên web đó nhưng không biết cách để hiển thị ở web".
-  Web không có nút nào để nạp ext ⇒ dễ đi tìm nhầm chỗ (đi tạo "kệ" rồi nhét ext của mình vào kệ).
-- **Số đo:** quét `script.js` (**95 310 B**): `submit` = **0**, `upload` = **0**, `shelf` = **378**, `catalog` = **63**;
-  **10** endpoint `/api/...`. `GET /api/plugin.json` = **297 521 B** / **782** ext / **690** giá trị `source` khác nhau.
-  Chìa khoá: `https://raw.githubusercontent.com/kychitoge/vbook-ext-admin/master/repository.json` = **3 233 B**, danh sách
-  **19** liên kết, mỗi phần tử đúng **3** khoá (`link, author, description`) ⇒ kho tổng chỉ **gộp 19 file `plugin.json`**
-  của 19 repo GitHub. `admin.html` có nguyên khối "Nguồn kho lưu trữ bổ sung / Liên kết plugin.json / Thêm nguồn đóng góp"
-  nhưng chắn sau "**Mã quản trị**". Kệ thì khác: `POST /api/registry/save` chỉ gửi `extension_ids`, và bản đã lưu
-  `GET /api/registry/vbook-f7b28d50.json` = **51 002 B** với `data` **122** phần tử **9 khoá** (snapshot theo
-  `catalog_version 0765a7015d171bd1`, `usage` **1164**) ⇒ ext chưa vào kho tổng thì kệ không có gì mà snapshot.
-  `GET /api/registry/market` = **528 260 B**, `{success, data}` **50** kệ.
-- **Nguyên nhân thật:** site là **trang lọc + lưu kệ** trên danh mục có sẵn, không phải kho chứa. Muốn hiện thẻ thì
-  `path` của mình phải nằm trong một trong 19 file `plugin.json` được `repository.json` trỏ tới — tức **qua người duyệt**,
-  không có đường tự phục vụ.
-- **Đường vòng đã mất:** đọc `sources.html`, `market.html`, `profile.html`, `admin.html` (**23 476 / 27 439 / 33 664 /
-  30 144 B**, đo bằng `curl %{size_download}`) và gitbook `danh-sach-nguon.md` (**3 016 B** / **49** dòng) trước khi kết
-  luận — gitbook chỉ dạy cách tạo kệ,
-  không hề nói chuyện đăng ext; suýt kết luận "không có cách" nếu chỉ đọc gitbook. Phải đối chiếu
-  `vbook-ext-admin` với `Darkrai9x/vbook-extensions`: **127** mục giống nhau nhưng tree sha khác
-  (`d1155de4ca8f` so với `cc18818c80e9`) ⇒ bản admin là gương cấu hình, còn đường PR sống ở repo gốc.
-- **Cách sửa:** ba tuyến, ghi đầy đủ ở `references/12-vbook-publish.md`. (1) PR vào `Darkrai9x/vbook-extensions` —
-  search `is:pr` = **89** PR, hai PR cuối merge **25-11-2026**, repo pushed **03-12-2026** ⇒ tuyến này thật sự đang chạy.
-  (2) Kho riêng theo khuôn `Moleys/vbook-ext` (`plugin.json` **9 713 B**) rồi đưa link cho `kychitoge` qua Discord `kyctg`
-  vì `vbook-ext-admin` có **0** fork / **0** issue. (3) Chưa cần web: chia sẻ thẳng `plugin.json` raw hoặc deep link
-  `vbookapp://install-source?url=...` mà chính site sinh.
-- **Chắt sang đâu:** tạo `references/12-vbook-publish.md` (**7 676 B** / **96** dòng) — nơi trước đây trống hẳn (kit mới có
-  11 references, chưa ai viết về chuyện *công bố* sản phẩm). Bài học tổng quát vượt phạm vi vBook: **một web "chợ" thường
-  chỉ là mặt đọc của một file cấu hình nằm ở repo khác; tìm file cấu hình đó rồi hãy nói đến chuyện xin đăng.**
-
 ## 22. Chép skill sang repo khác: đặt ở `.agents/skills/`, đừng sửa file, hãy ghi chú nguồn gốc (case `Extransion-TTC`, 05-12)
 
-- **Triệu chứng:** người dùng bảo "dọn repo kia, xoá hết nguồn vbook + legado, rồi thêm đống skill tạo nguồn legado của
-  mình vô". Copy xong thì mở rộng kỹ năng này ra ngoài repo cha: mọi dẫn chứng trong skill (`docs/dev/...`,
+- **Triệu chứng:** người dùng bảo "dọn repo kia, xoá hết nguồn extension lẫn nguồn legado, rồi thêm đống skill tạo
+  nguồn legado của mình vô". Copy xong thì mở rộng kỹ năng này ra ngoài repo cha: mọi dẫn chứng trong skill (`docs/dev/...`,
   `.qoder/sources/...`) bỗng thành dead link, và `.qoder/` bị chính `.gitignore` của repo đích chặn nên commit không vào.
 - **Số đo:** repo đích `hongtrantiende/Extransion-TTC` public, main `5efb7b2d2`, clone `--depth 1` = **108 MB**,
   **545** file tracked / **71 601 891 B**, trong đó `plugin.json` **91 589 B** catalog **194** entry,
@@ -677,8 +618,8 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
 - **Đường vòng đã mất:** suýt sửa nội dung **27** file để đổi đường dẫn, và suýt `git checkout` hai script cũ
   (`scripts/stv_ship_v4.mjs`, `stv_drop_blocked_domain.mjs`) rồi sửa đường dẫn của chúng — cả hai hardcode
   `/root/Extransion-TTC/...` trên máy người dùng, sửa là thành sai. Đã **revert** hai file đó, giữ nguyên.
-- **Cách sửa:** (1) copy vào `.agents/skills/<ten>/SKILL.md` — chuẩn Agent Skills, cùng chỗ
-  `kychitoge/vbook-ext-admin` đặt `vbook-extensions`, Codex/Cursor/Gemini tự nhận; (2) loại `scripts/__pycache__/`
+- **Cách sửa:** (1) copy vào `.agents/skills/<ten>/SKILL.md` — chuẩn Agent Skills, cùng chỗ mà kho kit extension
+  của `kychitoge` đặt bộ skill extension của họ, Codex/Cursor/Gemini tự nhận; (2) loại `scripts/__pycache__/`
   (**11 366 B**) và thêm `__pycache__/`, `*.pyc` vào `.gitignore`; (3) viết `.agents/skills/README.md` ghi rõ
   "bản sao ngày 05-12-2026 từ `hongtrantiende/novela-md3` commit `056254597`" + bảng 3 skill + mục "đường dẫn chéo thuộc
   repo nào"; (4) cập nhật `README.md`, `.agents/AGENTS.md`, `docs/README.md` của repo đích chứ không để chúng nói dối;
@@ -690,27 +631,30 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
 ## 23. Tái cấu trúc `Extransion-TTC` thành hai lane: gộp skill một chỗ, vendor kit người khác, và cái giá của `__dirname` (05-12)
 
 - **Triệu chứng:** sau lượt chép skill sang `hongtrantiende/Extransion-TTC`, repo đó có **ba** folder skill
-  (`.agents/skills/legado-source-kit|creation|devtools/`) nhưng nguồn vBook lại nằm ở `extensions/` — tức hai "lane" bị
-  trộn. Người dùng yêu cầu một folder skill Legado, một folder skill vbook-ext lấy từ `kychitoge/vbook-ext`, hai mục
+  (`.agents/skills/legado-source-kit|creation|devtools/`) nhưng nguồn extension lại nằm ở `extensions/` — tức hai "lane" bị
+  trộn. Người dùng yêu cầu một folder skill Legado, một folder skill cho bộ kit extension của `kychitoge`, hai mục
   nguồn riêng, dọn rác, và **không** xoá `dict.zip` (app dùng tải file qt).
-- **Số đo:** trước **65 file / 54 341 972 B** → sau **458 file / 58 092 362 B** (main `33f1f97`). Vendor
-  `kychitoge/vbook-ext` @ `6538d15` = **383 file / 3 721 815 B** vào `vbook/skill/` (`rsync -a --exclude .git`, copy xong
-  `git ls-files vbook/skill` vẫn **383** ⇒ `.gitignore` của họ không chặn file nào). Gộp skill: 3 folder (20 + 3 + 4
+- **Số đo:** trước **65 file / 54 341 972 B** → sau **458 file / 58 092 362 B** (main `33f1f97`). Copy nguyên trạng
+  bộ kit extension của `kychitoge` @ `6538d15` = **383 file / 3 721 815 B** vào thư mục skill của lane extension
+  (`rsync -a --exclude .git`, copy xong
+  đếm file được git theo dõi vẫn **383** ⇒ `.gitignore` của họ không chặn file nào). Gộp skill: 3 folder (20 + 3 + 4
   file) → `legado/skill/` **28 file / 211 383 B**, sửa đúng **9** chỗ link nội bộ. Quét rác thật: **0** `.DS_Store`,
   **0** `.pyc`, **0** `.log`, **0** `node_modules` tracked, **0** thư mục rỗng — nên "dọn rác" chỉ nghĩa là dọn layout.
 - **Bài học 1 — đừng tin folder trống, hãy đọc cách nó sinh đường dẫn:** `studio.js` (**34 664 B** sau sửa) đặt
-  `REPO_DIR = STUDIO_DIR/../..` và mọi thư mục con suy từ đó. Dời `extensions/studio` → `vbook/studio` mà không sửa
-  hằng số thì `pack` ghi zip sai chỗ. Kiểm chứng không cần điện thoại: `node --check`, chạy `studio.js help` (in đủ 5
+  `REPO_DIR = STUDIO_DIR/../..` và mọi thư mục con suy từ đó. Dời `extensions/studio` sang thư mục lane extension mà
+  không sửa hằng số thì `pack` ghi zip sai chỗ. Kiểm chứng không cần điện thoại: `node --check`, chạy `studio.js help` (in đủ 5
   lệnh) và `scan` (chỉ chết ở bước `adb: not found`, tức phần đường dẫn đã sống), cộng in `path.resolve` của 6 hằng.
 - **Bài học 2 — catalog là URL tuyệt đối, không phải đường dẫn repo:** 194 entry cũ trỏ
   `.../main/extensions/zips/<id>.zip`; đổi tên folder làm mọi entry mất tác dụng. Phải ghi thẳng vào README/decisions.
 - **Bài học 3 — verify có thể làm bẩn repo:** để chạy studio phải `npm i jszip`, npm lập tức nâng `package.json`
   `^3.10.1` → `^3.10.2` và viết lại `package-lock.json`. Chỉ thấy khi đọc `git diff` trước commit; khôi phục 2 file từ
   commit trước, xoá `node_modules`. Luật mới: **mọi lần cài dependency để verify đều phải soi diff file khoá trước khi commit**.
-- **Bài học 4 — hai chỗ dễ nhầm khi "làm cho sạch":** (a) suýt gitignore `vbook/zips/` + `vbook/icons/` — sai, đó là sản
-  phẩm app tải qua raw URL; (b) `sed --include="*.md"` bỏ qua file không đuôi nên `.gitignore` không được đổi — chỉ ra
+- **Bài học 4 — hai chỗ dễ nhầm khi "làm cho sạch":** (a) suýt gitignore hai thư mục zips + icons của lane extension
+  — sai, đó là sản phẩm app tải qua raw URL; (b) `sed --include="*.md"` bỏ qua file không đuôi nên `.gitignore` không
+  được đổi — chỉ ra
   bằng `git check-ignore -v` trả rỗng. Kết luận: luôn verify rule ignore bằng `git check-ignore -v`.
-- **Bài học 5 — vendor thì chép nguyên trạng + một file ghi nguồn:** `vbook/UPSTREAM.md` (**3 216 B**) ghi commit,
+- **Bài học 5 — copy kit người khác thì chép nguyên trạng + một file ghi nguồn:** file ghi nguồn của lane extension
+  (**3 216 B**) ghi commit,
   số đo từng nhánh, quy ước `extensions-src/` vs `extensions/`, và việc repo gốc **không có LICENSE**. Trong 20 788 dòng
   vendor có CJK và một emoji U+1F44D (file `extension-api.md`) — giữ nguyên, vì sửa là mất khả năng đối chiếu; ràng buộc
   "0 CJK/emoji" chỉ áp cho **598** dòng mình viết.

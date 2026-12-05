@@ -56,7 +56,7 @@ Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 145 428 B,
   `.qoder/skills/legado-source-devtools/scripts/bridge_debug.py`. Không sửa 27 file — thay vào đó viết một
   `.agents/skills/README.md` (~1,5 KB) ghi rõ "bản sao từ commit nào, đường dẫn đó thuộc repo nào".
 - **`.qoder/` thường bị gitignore ở repo khác**: `.gitignore` của Extransion-TTC có dòng `.qoder/` ⇒ đặt skill ở
-  `.agents/skills/<ten>/SKILL.md`, đúng chuẩn mà `kychitoge/vbook-ext-admin` dùng cho `vbook-extensions` và cũng là
+  `.agents/skills/<ten>/SKILL.md`, đúng chuẩn mà kho skill của tác giả khác dùng cho bộ extension của họ và cũng là
   chuẩn Codex / Cursor / Gemini CLI tự nhận.
 - **Phải có bản dựng lại được**: trước khi xoá gì ở repo người khác, đẩy branch + tag `backup/pre-cleanup-20261205`
   (giữ nguyên `5efb7b2d2`), rồi mới commit dọn — repo đó đi từ **545 file / 71 601 891 B** xuống **65 file /
@@ -64,7 +64,8 @@ Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 145 428 B,
 - **Đính chính cho chính mục này (lượt sau, xem §23):** câu "không sửa 27 file" chỉ đúng khi **chưa có lý do cấu trúc**.
   Khi repo đích yêu cầu gộp skill về MỘT folder thì buộc phải sửa: **9** chỗ link nội bộ (`../legado-source-creation/` →
   `creation/`, `../legado-source-kit/` → `../`), riêng đổi link làm **27 file** giảm **159 B** (202 728 → 202 569).
-  Cùng lượt đó vendor `kychitoge/vbook-ext` @ `6538d15` nguyên trạng vào `vbook/skill/` (**383 file / 3 721 815 B**,
-  repo gốc **không LICENSE**) kèm `vbook/UPSTREAM.md` (**3 216 B**). Sau cả hai việc, folder skill bên kia là
+  Cùng lượt đó copy nguyên trạng bộ kit extension của `kychitoge` @ `6538d15` (**383 file / 3 721 815 B**, repo gốc
+  **không LICENSE**) vào thư mục lane thứ hai kèm một file ghi nguồn (**3 216 B**); cả lane đó đã bị gỡ hẳn ở lượt
+  sau. Sau cả hai việc, folder skill bên kia là
   **28 file / 211 383 B**. Luật rút ra bản chỉnh: **bản sao thì không sửa nội dung; nếu buộc phải sửa vì cấu trúc, sửa
   đúng phần đường dẫn, đếm số chỗ thay, và đo byte trước/sau để chứng minh không mất chữ.**

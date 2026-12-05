@@ -1,18 +1,18 @@
 # Lane Legado — book source / RSS source cho app mã nguồn mở Legado (và fork Novela-MD3)
 
 Thư mục này chứa **toàn bộ** những gì liên quan tới nguồn dạng Legado JSON: kỹ năng làm nguồn, book source, RSS
-source. Nguồn vBook extension nằm ở `../vbook/`.
+source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 ## Cấu trúc
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§23), `references/01`–`12`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§23), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
 | `books/` | mỗi book source một file `<slug>.json` — hiện có **19** nguồn, **284 812 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 
-Số đo cả lane (tính cả `README.md`, `os.walk`, 05-12-2026): **53 file / 546 962 B** — `skill/` **28 file /
-214 633 B**, `books/` **20 file / 289 105 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 05-12-2026): **52 file / 532 767 B** — `skill/` **27 file /
+200 492 B**, `books/` **20 file / 289 105 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
 Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**292 433 B**, **19** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
@@ -32,17 +32,15 @@ python3 scripts/catalog.py build      # từ root repo
 python3 scripts/catalog.py validate
 ```
 
-Kết quả hiện tại (05-12-2026, sau khi dựng lại nguồn):
+Kết quả hiện tại (05-12-2026, sau khi dựng lại nguồn và gỡ lane extension):
 
 ```text
-plugin: 0 entries, 0 zips, 0 icons, 0 empty icons
 books: 19 active, 0 skipped
 rss: 2 active (manga18fx-rss, sang-tac-viet-rss)
-index: khong ton tai (web catalog da go, bo qua)
 OK: 0 errors, 0 warning(s)
 ```
 
-`plugin: 0 entries` là **đúng**: lane `vbook/` đang trống vì toàn bộ extension đã gỡ ngày 05-12.
+`catalog.py` giờ chỉ kiểm hai lane trên: không còn đọc catalog extension, zip hay icon nào.
 
 ## Nguồn gốc dữ liệu và đường dẫn chéo
 

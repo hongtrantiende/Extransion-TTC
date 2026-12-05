@@ -33,7 +33,9 @@ This document records the architectural decisions made during development.
 
 ### Decision: Replace Wikidich Convert (wikicv.net) with version from custom registry
 - **Status**: Approved & Executed.
-- **Context**: The user requested to delete the `wikidich.org` rename and replace it with a verified custom registry version of "Wiki Dịch" (wikicv.org) from `https://www.vbookext.me/api/registry/vbook-175573b4.json`.
+- **Context**: (ghi chú lại sau khi gỡ lane extension) Người dùng yêu cầu bỏ bản đổi tên `wikidich.org` và thay bằng
+  bản "Wiki Dịch" (wikicv.org) đã kiểm chứng, tải từ kho registry tùy chỉnh của chợ extension qua endpoint
+  `api/registry` với định danh kệ lưu_trữ gốc (`...175573b4.json`).
 - **Decision**: Download the zip from the custom registry, extract it to `extensions/wikicv.net` (matching the original name in the catalog), update its author to `Novela` inside its metadata, bump its version to 28, rebuild the zip `wikicv.net.zip`, and update the root `plugin.json` to map name "Wiki Dịch" and source "https://wikicv.org".
 - **Consequences**:
   - The repository's "Wiki Dịch" (wikicv.net) extension is now replaced with the custom registry version using `wikicv.org`.
@@ -57,7 +59,9 @@ This document records the architectural decisions made during development.
 
 ### Decision: Update Hentai Extensions from custom registry
 - **Status**: Approved & Executed.
-- **Context**: The user requested replacement of the old `hentaivietsub.com` and addition of a new `HentaiZBot` extension from `https://www.vbookext.me/api/registry/vbook-d77fb523.json`.
+- **Context**: (ghi chú lại sau khi gỡ lane extension) Người dùng yêu cầu thay bản `hentaivietsub.com` cũ và thêm mới
+  extension `HentaiZBot`, cả hai tải từ cùng kho registry tùy chỉnh của chợ extension qua endpoint `api/registry`
+  (định danh `...d77fb523.json`).
 - **Decision**: Downloaded the custom registry zips, extracted them to `extensions/hentaivietsub-com` and `extensions/hentaizbot`, updated metadata author to `Novela`, incremented versions, packaged them, extracted/updated icons, and synced root `plugin.json` index.
 - **Consequences**:
   - Updated `HentaiVietsub.com` and new `HentaiZBot` are now available in the master catalog.
@@ -113,18 +117,19 @@ This document records the architectural decisions made during development.
 
 ### Decision: Add Truyện QQ RSS source
 - **Status**: Installed on device; debug verified.
-- **Context**: Extension Truyện QQ existed (`vbook/zips/truyenqq.zip`) but `legado/rss/` only had Báo Mới. Site has no public RSS; listing is HTML and chapter content is lazy-loaded images.
+- **Context**: (ghi chú lại sau khi gỡ lane extension) Extension Truyện QQ đã tồn tại dưới dạng zip trong thư mục
+  package của lane extension, nhưng `legado/rss/` lúc đó mới chỉ có Báo Mới. Site không có RSS công khai; danh sách là HTML và ảnh chương tải trễ.
 - **Decision**: Add `legado/rss/truyenqq.json` with 7 tabs, `class.list_grid@tag.li` article selector, `last_chapter` as article link, and an ES5 `@js:` content rule that extracts `img.lazy` chapter images. Keep `ruleDescription` empty. Add source to `legado/rss/sources.json`.
 - **Consequences**: RSS aggregate is 2 sources; each feed item opens the latest chapter with all images. Validated locally and installed to the phone via `saveRssSources`; RSS debug WebSocket returned 42 list items and 32 chapter images. List/content parsing verified on-device; visual image rendering still relies on the app WebView/source headers.
 
 ### Decision: Reorganize repo into extension, book and RSS lanes
 - **Status**: Approved & executed locally; final push pending.
-- **Context**: Root mixed 248 book sources, 195 zips, icons, studio and an obsolete nested `ext-novela/vbook-tool`; `index.html` hardcoded 195 mock entries and `sources.json` contained mostly mock sources.
+- **Context**: (ghi chú lại sau khi gỡ lane extension) Root trộn lẫn 248 book source, 195 zip, icon, studio và một script CLI cũ nằm lồng trong `ext-novela/`; `index.html` hardcode 195 mục mock còn `sources.json` phần lớn là nguồn mock.
 - **Decision**: Keep root entry points (`plugin.json`, `sources.json`, `index.html`, dictionaries). Move packages/icons/studio into `extensions/`, book sources into `legado/books/`, RSS into `legado/rss/`. Keep 5 real book sources, move 2 sangtacviet to `skipped/`, remove 246 mock. Delete `ext-novela` after salvaging four reference docs. Replace web hardcode with `fetch('plugin.json')`.
 - **Consequences**:
   - Catalog remains 192 extensions / 192 zips / 190 icons; two extensions intentionally have no icon at that time (later repaired).
   - Old raw URLs under `main/zips/` and `main/icons/` are gone; app reads `plugin.json`.
-  - `studio` is the only tool; `vbook-tool` commands are obsolete.
+  - `studio` là tool duy nhất; các lệnh của script CLI cũ không còn hiệu lực.
   - Canonical knowledge moved to `docs/`; `scripts/catalog.py` builds/validates the aggregate.
 
 ### Decision: Normalize extension metadata without breaking encrypted sources
@@ -148,7 +153,7 @@ This document records the architectural decisions made during development.
 
 ### Decision: Add HHTQ video extension
 - **Status**: Built, tested on device, catalog updated locally; push pending.
-- **Context**: User requested a VBook extension for `hhtq.io`, a Chinese-anime site with home/search/detail/TOC and multi-layer video embeds.
+- **Context**: (ghi chú lại sau khi gỡ lane extension) Người dùng yêu cầu một extension cho `hhtq.io`, trang anime Trung Quốc có trang chủ/tìm kiếm/chi tiết/mục lục và nhúng video nhiều lớp.
 - **Decision**: Add `hhtq` source, icon, and zip. Home exposes "Phim mới cập nhật" (paginated) and "Tập mới hôm nay" (page 1 only). TOC dedupes server tiles and prefers vietsub. `chap.js` resolves episode iframe → embed iframe → player page → first `.m3u8`. Import as `HHTQ` version 1.
 - **Consequences**: Catalog grows to 193 entries / 193 zips / 193 icons. Search and today list intentionally stop at page 1 because the site returns 404 for page 2. Full pipeline tested: 24 home items, 24 page-2 items, 7 today items, 12 search results, 9 TOC entries, m3u8 resolved.
 

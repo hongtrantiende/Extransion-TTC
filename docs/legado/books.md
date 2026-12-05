@@ -71,7 +71,7 @@ mất toàn bộ truyện đã lưu trên kệ và gãy cả nút thêm từ ngu
 
 ```bash
 python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 19 book sources"
-python3 scripts/catalog.py validate   # kiểm book + RSS + catalog vBook
+python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 
 Script bỏ qua file tên `sources.json` và mọi file trong `books/skipped/`, ghi indent 4, giữ nguyên dấu tiếng Việt
