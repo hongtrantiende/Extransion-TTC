@@ -1,11 +1,11 @@
 # Skill tạo nguồn Legado
 
-Bản sao ngày **05-12-2026** từ repo `hongtrantiende/novela-md3`, commit `056254597`, đường dẫn gốc
-`.qoder/skills/`. **27 file / 197 815 B.**
+Bản sao ngày **05-12-2026** từ repo `hongtrantiende/novela-md3`, commit `f23c8e53c`, đường dẫn gốc
+`.qoder/skills/`. **27 file / 202 728 B** (đo lại sau khi thêm §22; cả folder `.agents/skills/` = 28 file / 204 929 B).
 
 | Skill | File | Byte | Dùng khi |
 |---|---:|---:|---|
-| `legado-source-kit/` | 20 | 145 428 | Hub chính: quy trình 8 bước cho một lượt làm nguồn, **12** tài liệu tham chiếu (`references/01`–`12`), **6** khuôn mẫu (`templates/`), và `experience.md` — nhật ký bài học §1–§21 theo khuôn §0 |
+| `legado-source-kit/` | 20 | 150 341 | Hub chính: quy trình 8 bước cho một lượt làm nguồn, **12** tài liệu tham chiếu (`references/01`–`12`), **6** khuôn mẫu (`templates/`), và `experience.md` — nhật ký bài học §1–§22 theo khuôn §0 |
 | `legado-source-creation/` | 3 | 31 355 | Chi tiết cú pháp rule: `css` / `xpath` / `json` / `@js:` / `||` / `&&`, các mục trong "Sửa nguồn sách", `examples.md`, `reference.md` |
 | `legado-source-devtools/` | 4 | 21 032 | Kết nối máy thật: dịch vụ web HTTP `1122`, WebSocket debug `1123`, POST `/saveBookSource`, script `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1` |
 
@@ -14,7 +14,7 @@ Bản sao ngày **05-12-2026** từ repo `hongtrantiende/novela-md3`, commit `05
 1. `legado-source-kit/SKILL.md` — nó là mục lục, chỉ đường sang từng `references/NN`.
 2. Cần hiểu rule sâu hơn → `legado-source-creation/SKILL.md`.
 3. Cần test trên máy → `legado-source-devtools/SKILL.md`.
-4. Làm xong một nguồn → **ghi bài học mới** vào `legado-source-kit/experience.md` theo khuôn §0 (mục kế tiếp **§22**),
+4. Làm xong một nguồn → **ghi bài học mới** vào `legado-source-kit/experience.md` theo khuôn §0 (mục kế tiếp **§23**),
    rồi chắt phần tái sử dụng sang `references/` tương ứng.
 
 ## Lưu ý về đường dẫn chéo

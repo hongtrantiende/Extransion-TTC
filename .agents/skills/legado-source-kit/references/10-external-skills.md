@@ -44,3 +44,21 @@ và `experience.md` của ta dài hơn mọi tài liệu lẻ của họ (**56 2
 sau khi thêm §18 và khối §0; tài liệu lẻ lớn nhất của họ là 24 353 B). Ngược lại họ hơn ta ở
 **dụng cụ có kiểm định** — JAR validator, state machine có test 147 885 B, fixture. Folder này sinh ra để lấy phần hơn đó
 mà không phải nhập code của họ.
+
+## E. Chiều ngược lại: phát hành bản sao skill sang repo khác
+
+Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 145 428 B, `legado-source-creation` 3 / 31 355,
+`legado-source-devtools` 4 / 21 032 — **loại** `scripts/__pycache__/` 11 366 B) sang
+`hongtrantiende/Extransion-TTC`, repo public. Ba điều rút ra, đo được:
+
+- **Đường dẫn chéo thành dead link ngay**: quét 3 folder thấy **9** tham chiếu `.qoder/sources/`, **5**
+  `docs/dev/operating-knowledge.md`, **4** `docs/dev/source-knowledge.md`, **2** `.qoder/sources/fixtures/`, **2**
+  `.qoder/skills/legado-source-devtools/scripts/bridge_debug.py`. Không sửa 27 file — thay vào đó viết một
+  `.agents/skills/README.md` (~1,5 KB) ghi rõ "bản sao từ commit nào, đường dẫn đó thuộc repo nào".
+- **`.qoder/` thường bị gitignore ở repo khác**: `.gitignore` của Extransion-TTC có dòng `.qoder/` ⇒ đặt skill ở
+  `.agents/skills/<ten>/SKILL.md`, đúng chuẩn mà `kychitoge/vbook-ext-admin` dùng cho `vbook-extensions` và cũng là
+  chuẩn Codex / Cursor / Gemini CLI tự nhận.
+- **Phải có bản dựng lại được**: trước khi xoá gì ở repo người khác, đẩy branch + tag `backup/pre-cleanup-20261205`
+  (giữ nguyên `5efb7b2d2`), rồi mới commit dọn — repo đó đi từ **545 file / 71 601 891 B** xuống **65 file /
+  54 336 975 B**, xoá **502 file / 17 427 611 B**, thêm **28 file / 199 945 B**.
+

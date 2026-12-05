@@ -50,6 +50,7 @@ Quy ước cứng:
 | 19 | Web khó: gọi đúng tên lớp chặn trước khi đụng rule, captcha thì dừng | `references/11` |
 | 20 | Muốn sang hệ khác (vBook): tải 1 gói thật đọc manifest trước khi đoán | `references/03` |
 | 21 | Chợ VBook chỉ là mặt đọc của `repository.json`; muốn hiện thẻ phải qua kho được liệt kê | `references/12` |
+| 22 | Chép skill sang repo khác: `.agents/skills/` + README ghi rõ bản sao, đừng sửa 27 file | `references/10` mục E |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -655,3 +656,32 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
 - **Chắt sang đâu:** tạo `references/12-vbook-publish.md` (**7 676 B** / **96** dòng) — nơi trước đây trống hẳn (kit mới có
   11 references, chưa ai viết về chuyện *công bố* sản phẩm). Bài học tổng quát vượt phạm vi vBook: **một web "chợ" thường
   chỉ là mặt đọc của một file cấu hình nằm ở repo khác; tìm file cấu hình đó rồi hãy nói đến chuyện xin đăng.**
+
+## 22. Chép skill sang repo khác: đặt ở `.agents/skills/`, đừng sửa file, hãy ghi chú nguồn gốc (case `Extransion-TTC`, 05-12)
+
+- **Triệu chứng:** người dùng bảo "dọn repo kia, xoá hết nguồn vbook + legado, rồi thêm đống skill tạo nguồn legado của
+  mình vô". Copy xong thì mở rộng kỹ năng này ra ngoài repo cha: mọi dẫn chứng trong skill (`docs/dev/...`,
+  `.qoder/sources/...`) bỗng thành dead link, và `.qoder/` bị chính `.gitignore` của repo đích chặn nên commit không vào.
+- **Số đo:** repo đích `hongtrantiende/Extransion-TTC` public, main `5efb7b2d2`, clone `--depth 1` = **108 MB**,
+  **545** file tracked / **71 601 891 B**, trong đó `plugin.json` **91 589 B** catalog **194** entry,
+  `extensions/` **484** file / **15 571 798 B**, `legado/` **15** file / **299 215 B**, `yckceo_sources.json`
+  **1 315 193 B** chứa **4 809** nguồn của người khác. Quét 3 folder skill trước khi copy: **9** chuỗi `.qoder/sources/`,
+  **5** `docs/dev/operating-knowledge.md`, **4** `docs/dev/source-knowledge.md`, **2** `.qoder/sources/fixtures/`,
+  **2** `.qoder/skills/legado-source-devtools/scripts/bridge_debug.py`. Sau dọn: **65** file / **54 336 975 B**;
+  xoá **502** file / **17 427 611 B**; thêm **28** file / **199 945 B** (27 file skill + 1 README).
+  `python3 scripts/catalog.py validate` in ra đúng **3** dòng ERROR (`missing plugin.json`, `missing sources.json`,
+  `missing index.html`) rồi `FAILED: 3 error(s), 0 warning(s)` — hợp lệ với repo đã dọn.
+- **Nguyên nhân thật:** skill viết trong repo cha nên dẫn chứng là file của repo cha; đó là **nợ thiết kế** chứ không phải
+  lỗi copy. Repo kia còn gitignore `.qoder/` (dòng `.qoder/` trong `.gitignore`).
+- **Đường vòng đã mất:** suýt sửa nội dung **27** file để đổi đường dẫn, và suýt `git checkout` hai script cũ
+  (`scripts/stv_ship_v4.mjs`, `stv_drop_blocked_domain.mjs`) rồi sửa đường dẫn của chúng — cả hai hardcode
+  `/root/Extransion-TTC/...` trên máy người dùng, sửa là thành sai. Đã **revert** hai file đó, giữ nguyên.
+- **Cách sửa:** (1) copy vào `.agents/skills/<ten>/SKILL.md` — chuẩn Agent Skills, cùng chỗ
+  `kychitoge/vbook-ext-admin` đặt `vbook-extensions`, Codex/Cursor/Gemini tự nhận; (2) loại `scripts/__pycache__/`
+  (**11 366 B**) và thêm `__pycache__/`, `*.pyc` vào `.gitignore`; (3) viết `.agents/skills/README.md` ghi rõ
+  "bản sao ngày 05-12-2026 từ `hongtrantiende/novela-md3` commit `056254597`" + bảng 3 skill + mục "đường dẫn chéo thuộc
+  repo nào"; (4) cập nhật `README.md`, `.agents/AGENTS.md`, `docs/README.md` của repo đích chứ không để chúng nói dối;
+  (5) **luôn** đẩy branch + tag `backup/pre-cleanup-20261205` trước khi xoá ở repo public.
+- **Chắt sang đâu:** thêm mục **E** vào `references/10-external-skills.md` (4 334 → **5 828 B**) — file nói về skill của
+  dự án khác, giờ có thêm chiều ngược lại là phát hành skill của mình. Luật rút ra: **một skill chỉ đáng gọi là tái sử
+  dụng khi nó sống được ngoài repo đã sinh ra nó.**

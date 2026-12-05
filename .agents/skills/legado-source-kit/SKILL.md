@@ -6,7 +6,7 @@ description: Bộ quy trình TRỌN GÓI tạo - sửa - test nguồn truyện c
 # Legado source kit — một folder duy nhất cho việc làm nguồn
 
 Folder này là **bản tổng hợp**, gồm cả **nhật ký kinh nghiệm** (`experience.md`, nhận §1–§18 khi chuyển từ
-`../legado-source-creation/` sang đây, nay đã tới **§21**) — nghĩa là folder này vừa là quy trình, vừa là **nơi ghi kiến thức mới**.
+`../legado-source-creation/` sang đây, nay đã tới **§22**) — nghĩa là folder này vừa là quy trình, vừa là **nơi ghi kiến thức mới**.
 Những chỗ sâu vẫn giữ nguyên và được dẫn chiếu: `../legado-source-creation/` (viết rule + nguồn mẫu),
 `../legado-source-devtools/` (công cụ kết nối máy), `docs/dev/source-knowledge.md` + `docs/dev/operating-knowledge.md`
 (số liệu từng case).
@@ -97,5 +97,5 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
   `Nmkl` **chưa** được đẩy vào DB dù file đã có.
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
 - Folder này: **20** file = 1 hub + **12** references + **6** templates + 1 nhật ký kinh nghiệm (đo `find -type f -printf '%s'`).
-- `experience.md`: **72 944 B**, **23** heading (`## 0`, `## 0.1`, `## 1`…`## 21`) — mục kế tiếp là **§22**, ghi theo khuôn §0.
-- Tổng byte folder: **145 428 B** / **20** file (đo 05-12-2026).
+- `experience.md`: **76 363 B**, **24** heading (`## 0`, `## 0.1`, `## 1`…`## 22`) — mục kế tiếp là **§23**, ghi theo khuôn §0.
+- Tổng byte folder: **150 341 B** / **20** file (đo 05-12-2026).

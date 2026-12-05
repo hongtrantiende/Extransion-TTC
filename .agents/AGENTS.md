@@ -31,7 +31,7 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - **Repo không còn chứa nguồn nào.** Toàn bộ 194 extension (zip + icon + 91 file `extensions/sources/`), 11 book source,
   4 file RSS, `plugin.json`, `sources.json`, `yckceo_sources.json`, `index.html` đã xoá: **502 file / 17 427 611 B**.
   Bản đầy đủ nằm ở branch `backup/pre-cleanup-20261205` và tag `backup-pre-cleanup-20261205` (commit `5efb7b2d2`).
-- Còn lại: `docs/` (13 file), `memory/` (4), `.agents/` + `.agents/skills/` (27 file / 197 815 B), `scripts/` (5),
+- Còn lại: `docs/` (13 file), `memory/` (4), `.agents/` + `.agents/skills/` (27 file / 202 728 B), `scripts/` (5),
   `extensions/studio/` (5), dữ liệu ngôn ngữ ở root.
 - Repo bây giờ là **xưởng làm nguồn**, không phải kho phát hành. Muốn phát hành lại thì dựng theo khuôn trong
   `.agents/skills/legado-source-kit/` và `docs/vbook/extensions.md`.
@@ -98,7 +98,7 @@ node extensions/studio/studio.js scan [limit]
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
 Skill nằm trong `.agents/skills/` (ba folder, xem `.agents/skills/README.md`):
 
-- Quy trình đầy đủ một lượt làm nguồn + 12 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§21:
+- Quy trình đầy đủ một lượt làm nguồn + 12 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§22:
   `.agents/skills/legado-source-kit/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `experience.md` theo khuôn §0).
 - Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
   `.agents/skills/legado-source-creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
