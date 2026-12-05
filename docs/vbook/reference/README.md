@@ -12,6 +12,6 @@ Bốn file trong thư mục này được cứu từ `ext-novela/vbook-tool/cont
 ## Cách đọc
 
 - Đọc cùng `docs/vbook/extensions.md` và `docs/vbook/testing.md`.
-- Đường dẫn `ext-novela/`, `vbook-tool/`, `studio/` trong các file này là đường dẫn cũ và không còn đúng; dùng `extensions/studio/` cho công cụ hiện tại.
+- Đường dẫn `ext-novela/`, `vbook-tool/`, `studio/` trong các file này là đường dẫn cũ và không còn đúng; dùng `vbook/studio/` cho công cụ hiện tại.
 - Nếu tài liệu tham chiếu mâu thuẫn với hành vi app hiện tại, test trên máy thật rồi cập nhật `docs/project/lessons.md`.
 - Không sửa trực tiếp các file này để ghi kinh nghiệm mới; ghi vào docs chính.

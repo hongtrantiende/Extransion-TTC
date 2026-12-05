@@ -44,7 +44,7 @@ Thiếu `host` thường làm mục lục rỗng hoặc chương không tải đ
 - Tên hiển thị nên là Latin/domain ngắn (`douyinxs`, `qidian`), dễ gõ trên điện thoại.
 - Thư mục source trùng ID extension.
 - `plugin.json` cục bộ dùng đường dẫn phẳng: `"home": "home.js"`, không phải `"src/home.js"`.
-- Icon lấy từ favicon/trang chủ chính thức; lưu `extensions/icons/<id>.png`.
+- Icon lấy từ favicon/trang chủ chính thức; lưu `vbook/icons/<id>.png`.
 - Favicon thường là ICO dù đặt tên `.png`; phải decode và encode lại PNG thật, đồng thời cập nhật `icon.png` trong zip.
 - Root icon và icon trong zip phải giống nhau; app có thể dùng một trong hai.
 
@@ -88,8 +88,8 @@ Thiếu `host` thường làm mục lục rỗng hoặc chương không tải đ
 ## Đóng gói và test
 
 - Không sửa zip bằng tay; sửa source rồi `pack`.
-- Trước khi test, cài dependency studio: `cd extensions/studio && npm ci`.
-- Test trên máy thật: `node extensions/studio/studio.js test <ext-id>`.
+- Trước khi test, cài dependency studio: `cd vbook/studio && npm ci`.
+- Test trên máy thật: `node vbook/studio/studio.js test <ext-id>`.
 - Test phải qua home → detail → toc → chap; không chỉ kiểm tra file JS chạy trên PC.
 - Nếu sửa JS mà app vẫn dùng code cũ, tắt/bật Web Server hoặc force-stop app để xoá cache Rhino.
 - Novela/Legado nhận extension qua `POST /uploadExtension` (multipart zip); response `{"data":true}` nhưng `/test` vẫn có thể trả code cũ theo tên extension cho tới khi khởi động lại app.

@@ -130,9 +130,9 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 
 ### Repo reorg (2026-10-21)
 - **Root catalog schema**: `plugin.json` is an object `{metadata, data[]}`; only `data` is the 192-entry array. A validator that assumes a top-level array fails.
-- **Path contract**: app/raw URLs are built from each entry's `path`/`icon`; move packages to `extensions/zips` and `extensions/icons` and update the catalog, never hardcode old `main/zips` URLs.
+- **Path contract**: app/raw URLs are built from each entry's `path`/`icon`; move packages to `vbook/zips` and `vbook/icons` and update the catalog, never hardcode old `main/zips` URLs.
 - **Mock cleanup**: build `sources.json` only from `legado/books/*.json`; keep `skipped/` out. 5 active, 2 skipped after cleanup.
-- **Studio pack limits**: `pack` increments version and creates a zip, but does not copy the icon to `extensions/icons/` or add a new catalog entry. Do those manually for new extensions.
+- **Studio pack limits**: `pack` increments version and creates a zip, but does not copy the icon to `vbook/icons/` or add a new catalog entry. Do those manually for new extensions.
 - **Web**: `index.html` must fetch `plugin.json`; it needs HTTP, not `file://`. Two empty-icon entries need fallback UI.
 - **Validation**: `python3 scripts/catalog.py validate` catches missing zips/icons, bad books/RSS and accidental `sourcesData` re-introduction.
 

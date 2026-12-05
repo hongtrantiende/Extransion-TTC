@@ -15,11 +15,11 @@
 
 ## 2026-10-21 — Bốn source extension đang phát triển
 
-**Quyết định:** chỉ giữ `extensions/sources/{baomoi,bilibili,bilibili-cn,seg18}`.
+**Quyết định:** chỉ giữ `vbook/sources/{baomoi,bilibili,bilibili-cn,seg18}`.
 
 **Lý do:** đây là các source đang được sửa/test. 188 extension còn lại đã có zip ổn định; giữ source sẽ làm repo phình và tăng nguy cơ lệch với zip.
 
-**Hệ quả:** muốn sửa một extension dạng zip, giải nén vào `extensions/sources/<id>/` rồi dùng studio.
+**Hệ quả:** muốn sửa một extension dạng zip, giải nén vào `vbook/sources/<id>/` rồi dùng studio.
 
 ## 2026-10-21 — Xoá mock book source
 
@@ -31,7 +31,7 @@
 
 ## 2026-10-21 — Xoá `ext-novela`, dùng studio làm tool duy nhất
 
-**Quyết định:** xoá toàn bộ `ext-novela/` (gồm `vbook-tool`), giữ `extensions/studio/`.
+**Quyết định:** xoá toàn bộ `ext-novela/` (gồm `vbook-tool`), giữ `vbook/studio/`.
 
 **Lý do:** hai tool chồng chức năng; `vbook-tool` cũ, đường dẫn Windows, không còn được dùng. `studio` đã hỗ trợ test/install/pack/scan/push.
 
@@ -83,3 +83,36 @@
 **Lý do:** app có thể không decode được favicon ICO/JPEG/WebP khi đuôi là `.png`, dẫn tới icon trống hoặc sai. Hai extension thiếu hẳn icon; một số zip thiếu `icon.png`.
 
 **Hệ quả:** 192/192 extension có icon PNG; root và zip khớp byte; validator pass 0 lỗi. Metadata của 55 zip mã hoá vẫn giữ nguyên.
+
+## 2026-12-05 — Xoá toàn bộ nguồn đã xuất bản, repo chỉ còn cách làm nguồn
+
+**Quyết định:** xoá 194 extension (`extensions/zips` 9 623 998 B + `extensions/icons` 5 459 585 B + 91 file
+`extensions/sources` 447 112 B), 11 book source (`legado/books`, 287 191 B), 4 file RSS (`legado/rss`, 12 024 B),
+`plugin.json` (91 589 B, 194 entry), `sources.json`, `yckceo_sources.json` (1 315 193 B, 4 809 nguồn của người khác)
+và `index.html` (28 698 B). Tổng **502 file / 17 427 611 B**. Trước khi xoá, đẩy branch + tag
+`backup/pre-cleanup-20261205` (commit `5efb7b2d2`, **545 file / 71 601 891 B**).
+
+**Lý do:** repo public chứa hàng trăm nguồn của site khác và một file tổng hợp 4 809 nguồn nhặt từ nơi khác; người dùng
+muốn repo sạch, chỉ giữ lại quy trình + công cụ + dữ liệu từ điển của app.
+
+**Hệ quả:** app không còn tải được catalog nào từ repo này cho tới khi dựng lại; `plugin.json` và `sources.json` được
+tạo lại dưới dạng rỗng; validator chuyển từ "pass 0 lỗi" sang báo lane trống. Khôi phục:
+`git checkout backup/pre-cleanup-20261205`.
+
+## 2026-12-05 — Tái cấu trúc thành hai lane `legado/` và `vbook/`, gộp skill về MỘT folder
+
+**Quyết định:** (1) gộp ba skill Legado thành một folder `legado/skill/` — **28 file / 211 383 B** (kit 20/156 017 +
+`creation` 3/31 283 + `devtools` 4/20 996 + `README` 1/3 087, đã trừ phần byte rút gọn khi sửa link nội bộ);
+(2) vendor nguyên trạng `kychitoge/vbook-ext` @ `6538d15` vào `vbook/skill/` — **383 file / 3 721 815 B**, kèm
+`vbook/UPSTREAM.md` ghi commit nguồn và việc repo gốc **không có LICENSE**; (3) đổi tên `extensions/` → `vbook/`
+(`git mv extensions/studio vbook/studio`, sửa 3 hằng đường dẫn trong `studio.js`: `studio.js` 34 642 → 34 664 B) và
+`catalog.py` (`ZIPS_DIR`, `ICONS_DIR`, làm `index.html` thành tuỳ chọn: 7 781 → 7 964 B); (4) tạo `plugin.json`
+root `{metadata, data: []}` (208 B) + `sources.json` `[]` (3 B) bằng `catalog.py build`.
+
+**Lý do:** yêu cầu "một thư mục skill Legado, một thư mục skill vBook-ext, hai mục chứa hai nguồn riêng". Để `studio/`
+ở `extensions/` thì lane vBook vẫn bị tách làm hai chỗ; `studio.js` suy mọi đường dẫn từ `__dirname` nên chỉ cần sửa
+hằng số là dời được an toàn.
+
+**Hệ quả:** repo còn **458 file / 58 092 366 B** (từ 65 file / 54 341 972 B); `.agents/` chỉ còn 2 file; URL zip/icon
+trong catalog phải dùng `.../main/vbook/zips/...`, entry cũ trong bản backup trỏ `extensions/` nên chết; folder
+`extensions/` và `.agents/skills/` biến mất, vì vậy các tham chiếu cũ chỉ còn hợp lý trong `memory/episodic/`.

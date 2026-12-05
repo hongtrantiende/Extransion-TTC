@@ -5,7 +5,7 @@
 1. Cài Node.js và Android platform-tools (`adb`).
 2. Cài dependency studio:
    ```bash
-   cd extensions/studio
+   cd vbook/studio
    npm ci
    ```
 3. Cắm điện thoại Android, bật **USB debugging**, chấp nhận RSA key.
@@ -19,10 +19,10 @@
 ## Lệnh
 
 ```bash
-node extensions/studio/studio.js test <ext-id>
-node extensions/studio/studio.js install <ext-id>
-node extensions/studio/studio.js pack <ext-id>
-node extensions/studio/studio.js scan [limit]
+node vbook/studio/studio.js test <ext-id>
+node vbook/studio/studio.js install <ext-id>
+node vbook/studio/studio.js pack <ext-id>
+node vbook/studio/studio.js scan [limit]
 ```
 
 ### `test`
@@ -41,14 +41,14 @@ node extensions/studio/studio.js scan [limit]
 
 - Tăng `metadata.version` trong `plugin.json` cục bộ lên 1.
 - Cập nhật `version` trong entry khớp ở `plugin.json` root (nếu tìm thấy).
-- Tạo `extensions/zips/<ext-id>.zip` gồm `plugin.json`, `icon.png`, `src/*.js`.
-- **Không** tự copy icon sang `extensions/icons/` và **không** tự thêm entry mới vào catalog. Việc đó làm tay.
+- Tạo `vbook/zips/<ext-id>.zip` gồm `plugin.json`, `icon.png`, `src/*.js`.
+- **Không** tự copy icon sang `vbook/icons/` và **không** tự thêm entry mới vào catalog. Việc đó làm tay.
 - **Không** pack extension có `metadata.encrypt: true`; metadata là khoá giải mã nên pack lại sẽ làm hỏng extension.
 
 ### `scan`
 
 - Quét catalog và test nhanh từng extension.
-- Báo cáo: `extensions/studio/scan_all_report.json` (đã ignore, không commit).
+- Báo cáo: `vbook/studio/scan_all_report.json` (đã ignore, không commit).
 - Có thể giới hạn số lượng: `scan 10`.
 
 ## Quy trình đạt
@@ -57,7 +57,7 @@ node extensions/studio/studio.js scan [limit]
 2. `test` pass trên máy thật.
 3. Kiểm tra thủ công UI: home cover, detail, toc, chap, phân trang.
 4. `pack`.
-5. Nếu extension mới: thêm entry vào `plugin.json` root và copy icon vào `extensions/icons/`.
+5. Nếu extension mới: thêm entry vào `plugin.json` root và copy icon vào `vbook/icons/`.
 6. `python3 scripts/catalog.py validate`.
 7. Commit.
 
@@ -82,7 +82,7 @@ Nếu sửa JS mà app vẫn chạy code cũ:
 
 | Lỗi | Xử lý |
 |---|---|
-| `Cannot find module 'jszip'` | `cd extensions/studio && npm ci` |
+| `Cannot find module 'jszip'` | `cd vbook/studio && npm ci` |
 | ADB forward thất bại | Kiểm tra cáp, USB debugging, `adb devices` |
 | Không kết nối server | Bật Dịch vụ Web trong app; kiểm tra cổng 1122 |
 | Test home rỗng | Selector sai, site chặn, hoặc cần UA/cookie |
@@ -94,4 +94,4 @@ Nếu sửa JS mà app vẫn chạy code cũ:
 
 - Không dùng `studio push` cho commit có chủ đích: lệnh đó `git add .` toàn bộ repo.
 - Không commit `node_modules/`, `.env`, log hoặc `scan_all_report.json`.
-- Chỉ có 5 source trong `extensions/sources/`; muốn test extension khác phải giải nén zip tương ứng vào đó trước.
+- Chỉ có 5 source trong `vbook/sources/`; muốn test extension khác phải giải nén zip tương ứng vào đó trước.

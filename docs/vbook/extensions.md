@@ -3,9 +3,9 @@
 ## Cấu trúc source
 
 ```text
-extensions/sources/<ext-id>/
+vbook/sources/<ext-id>/
 ├── plugin.json
-├── icon.png                  # tuỳ chọn trong source; bản publish ở extensions/icons/
+├── icon.png                  # tuỳ chọn trong source; bản publish ở vbook/icons/
 └── src/
     ├── config.js
     ├── home.js
@@ -130,25 +130,25 @@ Danh sách hiện tại gồm 55 zip, trong đó có `wiki-dich`/`wikicv.net`, `
 
 - ID/thư mục: chữ thường, không dấu, không hậu tố `-com`/`-top` nếu không cần.
 - Tên hiển thị: ngắn, Latin/domain, dễ gõ.
-- Icon: favicon/logo chính thức, lưu `extensions/icons/<id>.png`.
+- Icon: favicon/logo chính thức, lưu `vbook/icons/<id>.png`.
 - Icon phải là PNG thật (magic `89 50 4E 47`), không phải ICO/JPEG/WebP đổi đuôi `.png`; nên dùng ảnh vuông 200–512 px.
-- `icon.png` trong zip phải giống byte với `extensions/icons/<id>.png`.
+- `icon.png` trong zip phải giống byte với `vbook/icons/<id>.png`.
 - Không dùng tên tiếng Trung làm `name` nếu không có lý do đặc biệt.
 
 ## Quy trình sửa
 
-1. Chọn source trong `extensions/sources/` hoặc giải nén zip vào đó.
+1. Chọn source trong `vbook/sources/` hoặc giải nén zip vào đó.
 2. Sửa `src/*.js`; giữ ES5.
 3. Test:
    ```bash
-   cd extensions/studio && npm ci   # lần đầu
+   cd vbook/studio && npm ci   # lần đầu
    cd ../..
-   node extensions/studio/studio.js test <ext-id>
+   node vbook/studio/studio.js test <ext-id>
    ```
 4. Kiểm tra trang 2+ nếu có phân trang.
 5. Pack:
    ```bash
-   node extensions/studio/studio.js pack <ext-id>
+   node vbook/studio/studio.js pack <ext-id>
    ```
 6. Chạy validator:
    ```bash
@@ -167,7 +167,7 @@ Danh sách hiện tại gồm 55 zip, trong đó có `wiki-dich`/`wikicv.net`, `
 | Trang 2 không tải | `nextPage` sai kiểu; API cần cookie/CSRF |
 | Home không có cover | Site không có ảnh tĩnh; cần API/công thức |
 | Sửa code mà app không đổi | Cache Rhino; tắt/bật Web Server hoặc force-stop app |
-| Studio báo thiếu `jszip` | Chưa chạy `npm ci` trong `extensions/studio/` |
+| Studio báo thiếu `jszip` | Chưa chạy `npm ci` trong `vbook/studio/` |
 
 ## Tham chiếu
 

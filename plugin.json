@@ -1,0 +1,10 @@
+{
+  "metadata": {
+    "author": "Thiên Thư Các",
+    "description": "Community aggregate manifest",
+    "name": "VBook Extension Catalog",
+    "is_virtual": true,
+    "is_master": true
+  },
+  "data": []
+}

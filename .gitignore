@@ -1,7 +1,7 @@
 node_modules/
 .env
 *.log
-extensions/studio/scan_all_report.json
+vbook/studio/scan_all_report.json
 
 # editor / tooling local state
 .qoder/

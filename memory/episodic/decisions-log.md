@@ -113,7 +113,7 @@ This document records the architectural decisions made during development.
 
 ### Decision: Add Truyện QQ RSS source
 - **Status**: Installed on device; debug verified.
-- **Context**: Extension Truyện QQ existed (`extensions/zips/truyenqq.zip`) but `legado/rss/` only had Báo Mới. Site has no public RSS; listing is HTML and chapter content is lazy-loaded images.
+- **Context**: Extension Truyện QQ existed (`vbook/zips/truyenqq.zip`) but `legado/rss/` only had Báo Mới. Site has no public RSS; listing is HTML and chapter content is lazy-loaded images.
 - **Decision**: Add `legado/rss/truyenqq.json` with 7 tabs, `class.list_grid@tag.li` article selector, `last_chapter` as article link, and an ES5 `@js:` content rule that extracts `img.lazy` chapter images. Keep `ruleDescription` empty. Add source to `legado/rss/sources.json`.
 - **Consequences**: RSS aggregate is 2 sources; each feed item opens the latest chapter with all images. Validated locally and installed to the phone via `saveRssSources`; RSS debug WebSocket returned 42 list items and 32 chapter images. List/content parsing verified on-device; visual image rendering still relies on the app WebView/source headers.
 

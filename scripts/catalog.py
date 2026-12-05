@@ -9,8 +9,8 @@ PLUGIN_PATH = ROOT / "plugin.json"
 SOURCES_PATH = ROOT / "sources.json"
 BOOKS_DIR = ROOT / "legado" / "books"
 RSS_DIR = ROOT / "legado" / "rss"
-ZIPS_DIR = ROOT / "extensions" / "zips"
-ICONS_DIR = ROOT / "extensions" / "icons"
+ZIPS_DIR = ROOT / "vbook" / "zips"
+ICONS_DIR = ROOT / "vbook" / "icons"
 INDEX_PATH = ROOT / "index.html"
 
 
@@ -199,7 +199,7 @@ def validate():
     errors = []
     warnings = []
 
-    for path in (PLUGIN_PATH, SOURCES_PATH, INDEX_PATH):
+    for path in (PLUGIN_PATH, SOURCES_PATH):
         if not path.is_file():
             errors.append(f"missing {path.relative_to(ROOT)}")
     if errors:
@@ -208,7 +208,11 @@ def validate():
     validate_plugin(errors, warnings)
     validate_books(errors)
     validate_rss(errors)
-    validate_index(errors)
+    if INDEX_PATH.is_file():
+        validate_index(errors)
+    else:
+        # index.html (web catalog) đã gỡ bỏ ngày 05-12-2026, không coi là lỗi nữa.
+        print("index: khong ton tai (web catalog da go, bo qua)")
     return report(errors, warnings)
 
 
