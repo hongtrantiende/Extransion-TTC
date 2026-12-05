@@ -1,6 +1,6 @@
 # Extransion-TTC
 
-Xưởng làm **nguồn đọc** cho VBook/Novela,
+Xưởng làm **nguồn đọc** cho VBook/Novela
 ## Cấu trúc
 
 ```text
