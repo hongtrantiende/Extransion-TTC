@@ -1,22 +1,6 @@
 # Extransion-TTC
 
-Xưởng làm **nguồn đọc** cho VBook/Novela, tổ chức thành **hai lane riêng biệt**:
-
-| Lane | Chứa | Số đo (05-12-2026) |
-|---|---|---|
-| `legado/` | skill tạo nguồn + book source + RSS source (dạng Legado JSON) | 31 file / 215 523 B |
-| `vbook/` | bộ kit vBook-ext + studio + chỗ soạn extension + zip/icon phát hành | 393 file / 3 770 920 B |
-
-Ngày **05-12-2026** repo đã được dọn: **toàn bộ nguồn đã xuất bản bị xoá** — 502 file / 17 427 611 B, gồm 194 extension
-(`vbook/zips/` + `vbook/icons/` + 91 file `vbook/sources/`), 11 book source và 4 file RSS trong `legado/`,
-`plugin.json` (catalog 194 entry), `sources.json`, `yckceo_sources.json` (4 809 nguồn nhặt từ yckceo) và `index.html`.
-Repo bây giờ chứa **cách làm nguồn**, không chứa nguồn. Muốn lấy lại bản cũ:
-
-```bash
-git fetch origin
-git checkout backup/pre-cleanup-20261205      # hoac tag backup-pre-cleanup-20261205 (commit 5efb7b2d2)
-```
-
+Xưởng làm **nguồn đọc** cho VBook/Novela,
 ## Cấu trúc
 
 ```text
