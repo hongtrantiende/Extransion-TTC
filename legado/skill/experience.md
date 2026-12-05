@@ -693,7 +693,7 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
   (`.agents/skills/legado-source-kit|creation|devtools/`), còn nguồn vBook thì nằm ở `extensions/` trong khi
   `docs/vbook/`, `memory/` gọi nó là "lane vBook". Người dùng yêu cầu: một thư mục skill Legado, một thư mục skill
   vbook-ext lấy từ `kychitoge/vbook-ext`, hai mục chứa hai loại nguồn riêng, dọn rác, **không** xoá `dict.zip`.
-- **Số đo trước/sau:** 65 file / 54 341 972 B → **458 file / 58 092 366 B**. Phần thêm gần như đúng bằng bản vendor:
+- **Số đo trước/sau:** 65 file / 54 341 972 B → **458 file / 58 092 362 B**. Phần thêm gần như đúng bằng bản vendor:
   `vbook/skill/` **383 file / 3 721 815 B** (đo `du -cb` bản clone, khớp 100% sau copy; `git ls-files vbook/skill`
   cũng ra **383** ⇒ `.gitignore` đi kèm không chặn file nào). Phần gộp: 3 folder skill (20 + 3 + 4 file) →
   **một** folder `legado/skill/` **28 file / 211 383 B**. Quét rác thật: **0** file `.DS_Store` / `.pyc` / `.log`,

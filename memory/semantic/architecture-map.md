@@ -12,7 +12,7 @@ Extransion-TTC/
 │   ├── skill/                   # MỘT folder skill Legado: 28 file / 211 383 B
 │   ├── books/                   # trống (11 file cũ đã xoá)
 │   └── rss/                     # trống (4 file cũ đã xoá)
-├── vbook/                       # LANE 2: 393 file / 3 770 924 B
+├── vbook/                       # LANE 2: 393 file / 3 770 920 B
 │   ├── skill/                   # vendor kychitoge/vbook-ext @ 6538d15: 383 file / 3 721 815 B
 │   ├── UPSTREAM.md              # commit nguồn + số đo + quy ước + LICENSE
 │   ├── studio/                  # 5 file — test/install/pack/scan/push

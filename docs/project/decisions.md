@@ -113,6 +113,6 @@ root `{metadata, data: []}` (208 B) + `sources.json` `[]` (3 B) bằng `catalog.
 ở `extensions/` thì lane vBook vẫn bị tách làm hai chỗ; `studio.js` suy mọi đường dẫn từ `__dirname` nên chỉ cần sửa
 hằng số là dời được an toàn.
 
-**Hệ quả:** repo còn **458 file / 58 092 366 B** (từ 65 file / 54 341 972 B); `.agents/` chỉ còn 2 file; URL zip/icon
+**Hệ quả:** repo còn **458 file / 58 092 362 B** (từ 65 file / 54 341 972 B); `.agents/` chỉ còn 2 file; URL zip/icon
 trong catalog phải dùng `.../main/vbook/zips/...`, entry cũ trong bản backup trỏ `extensions/` nên chết; folder
 `extensions/` và `.agents/skills/` biến mất, vì vậy các tham chiếu cũ chỉ còn hợp lý trong `memory/episodic/`.

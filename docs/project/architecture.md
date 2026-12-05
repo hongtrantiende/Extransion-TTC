@@ -35,7 +35,7 @@ Extransion-TTC/
 │   │   └── README.md
 │   ├── books/                   # book source <slug>.json (trống + README)
 │   └── rss/                     # RSS source <slug>.json + sources.json (trống + README)
-├── vbook/                       # LANE 2 (393 file / 3 770 924 B)
+├── vbook/                       # LANE 2 (393 file / 3 770 920 B)
 │   ├── skill/                   # vendor kychitoge/vbook-ext @ 6538d15 (383 file / 3 721 815 B)
 │   ├── UPSTREAM.md              # nguồn gốc, số đo, quy ước, vấn đề LICENSE
 │   ├── studio/                  # 5 file — test/install/pack/scan/push

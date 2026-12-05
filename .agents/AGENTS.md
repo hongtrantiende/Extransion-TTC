@@ -32,7 +32,7 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   4 file RSS, `plugin.json`, `sources.json`, `yckceo_sources.json`, `index.html` đã xoá: **502 file / 17 427 611 B**.
   Bản đầy đủ nằm ở branch `backup/pre-cleanup-20261205` và tag `backup-pre-cleanup-20261205` (commit `5efb7b2d2`).
 - Còn lại sau đợt **tái cấu trúc 2 lane** cùng ngày: `legado/` (31 file / 215 523 B) và `vbook/` (393 file /
-  3 770 924 B), cộng `docs/` (13 file / 63 194 B), `memory/` (4), `.agents/` (2), `scripts/` (5),
+  3 770 920 B), cộng `docs/` (13 file / 63 194 B), `memory/` (4), `.agents/` (2), `scripts/` (5),
   dữ liệu ngôn ngữ ở root. Repo **không** còn folder `.agents/skills/` và không còn folder `extensions/`.
 - Repo bây giờ là **xưởng làm nguồn**, không phải kho phát hành. Muốn phát hành lại thì dựng theo khuôn trong
   `legado/skill/` (Legado) và `vbook/skill/` + `docs/vbook/extensions.md` (vBook).
