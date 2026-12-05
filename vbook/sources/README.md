@@ -4,9 +4,9 @@ Mỗi extension một thư mục con, tên **chữ thường, không dấu, khô
 
 ```text
 vbook/sources/<ext-id>/
-├── plugin.json      # metadata (9 khoa) + script (7 ham)
+├── plugin.json      # metadata (9 khoá) + script (7 hàm)
 ├── icon.png
-└── src/*.js         # ES5 thuan
+└── src/*.js         # ES5 thuần
 ```
 
 Đây là chỗ làm việc, **không phải** chỗ phát hành. Phát hành là `vbook/zips/<ext-id>.zip` do

@@ -1,0 +1,58 @@
+{
+  "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Sto9. Nhan cu dung khi lam nguon: Tư Thố Đọc (sto9). Tư Thố Đọc — sto9.com (思兔閱讀), site Trung phồn thể chạy Jieqi, nằm sau Cloudflare nên sandbox bị 403; mọi rule được kiểm chứng bằng debug trên máy thật qua cầu nối Termux.\n- Tìm kiếm: /search/<từ khoá>/<page>.html. Mỗi item = <li> chứa <a><img></a> + <h3> + một dòng 'tác giả / thể loại / trạng thái' + đoạn giới thiệu + a[href^=/txt/].\n- Khám phá: /novels/class/<id>_<page>.html (id 0..10) và /novels/<newhot|weekvisit|allvote|lastupdate>_<class>_<status>_<page>.html, status 0 = đang ra, 1 = đã hoàn thành. 11 thể loại: 0 tất cả, 1 huyền huyễn, 2 võ hiệp, 3 đô thị, 4 lịch sử, 5 khoa học, 6 game, 7 kinh dị, 8 ngôn tình, 9 đam mỹ, 10 khác.\n- Mục lục: /book/<id>/index.html chỉ hiện một phần → dùng ajax_novels/chapterlist/<id>.html (đo được 1383 chương).\n- Bìa: /files/article/image/<pre>/<id>/<id>s.jpg. Rule KHÔNG dùng tên class (app không lấy được HTML gốc), chỉ dựa trên thẻ html + mẫu URL đã kiểm chứng.\n- Đã kiểm chứng trên máy thật (lượt 26-11-2026): Search 20 kết quả, Explore 15, Info đủ tên/tác giả/thể loại/số chữ/chương mới/bìa, Mục lục 1383 chương, Nội dung 2 chương đầy đủ và không còn nối chương. Xem docs/dev/source-knowledge.md §4.30.\n- Lưu ý nextContentUrl: div.page1 là điều hướng SANG CHƯƠNG KẾ tiếp (9341721 → 9341722), không phải trang 2 của cùng một chương; khai ở đây khiến BookContent dán nhầm chương kế → ĐÃ XÓA.\n- Tên nguồn: bản trước ghi 'Tu Thu Doc' là roman hoá sai, dễ lẫn với 子兔; tên thật trong <title> và footer của site là 思兔閱讀 (Hán Việt: Tư Thố Duyệt Độc — đọc sách Tư Thố) → hiển thị là 'Tư Thố Đọc (sto9)'. bookSourceUrl giữ nguyên https://sto9.com nên POST /saveBookSource ghi đè đúng dòng cũ (bookSourceUrl là @PrimaryKey, insert() dùng OnConflictStrategy.REPLACE).\n- Lưu ý kỹ thuật: @js: trong rule DANH SÁCH (bookList/chapterList) phải trả về List, không trả String; chapterList từng phải chuyển sang <js>...</js> + tag.a. bookList dùng container li/div:has(h3 ...):not(li li) để không bắt nhầm mục điều hướng.",
+  "bookSourceGroup": "Tiếng Trung; sto9",
+  "bookSourceName": "Sto9",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://sto9.com",
+  "bookUrlPattern": "https?://sto9\\.com/book/\\d+\\.html",
+  "customOrder": 0,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "exploreUrl": "[{\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Tất cả\", \"url\": \"https://sto9.com/novels/class/0_{{page}}.html\"}, {\"title\": \"Huyền huyễn\", \"url\": \"https://sto9.com/novels/class/1_{{page}}.html\"}, {\"title\": \"Võ hiệp\", \"url\": \"https://sto9.com/novels/class/2_{{page}}.html\"}, {\"title\": \"Đô thị\", \"url\": \"https://sto9.com/novels/class/3_{{page}}.html\"}, {\"title\": \"Lịch sử\", \"url\": \"https://sto9.com/novels/class/4_{{page}}.html\"}, {\"title\": \"Khoa học\", \"url\": \"https://sto9.com/novels/class/5_{{page}}.html\"}, {\"title\": \"Game\", \"url\": \"https://sto9.com/novels/class/6_{{page}}.html\"}, {\"title\": \"Kinh dị\", \"url\": \"https://sto9.com/novels/class/7_{{page}}.html\"}, {\"title\": \"Ngôn tình\", \"url\": \"https://sto9.com/novels/class/8_{{page}}.html\"}, {\"title\": \"Đam mỹ\", \"url\": \"https://sto9.com/novels/class/9_{{page}}.html\"}, {\"title\": \"Khác\", \"url\": \"https://sto9.com/novels/class/10_{{page}}.html\"}, {\"title\": \"☆ BẢNG XẾP HẠNG ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Mới hot\", \"url\": \"https://sto9.com/novels/newhot_0_0_{{page}}.html\"}, {\"title\": \"Đọc nhiều (tuần)\", \"url\": \"https://sto9.com/novels/weekvisit_0_0_{{page}}.html\"}, {\"title\": \"Được đề cử\", \"url\": \"https://sto9.com/novels/allvote_0_0_{{page}}.html\"}, {\"title\": \"Cập nhật gần đây\", \"url\": \"https://sto9.com/novels/lastupdate_0_0_{{page}}.html\"}, {\"title\": \"☆ KHÁC ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Xem nhiều nhất\", \"url\": \"https://sto9.com/novels/hot\"}, {\"title\": \"Đã hoàn thành\", \"url\": \"https://sto9.com/novels/full\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://sto9.com/\"}",
+  "lastUpdateTime": 1795673322334,
+  "loginUrl": "",
+  "respondTime": 180000,
+  "searchUrl": "https://sto9.com/search/{{key}}/{{page}}.html",
+  "ruleSearch": {
+    "bookList": "@css:div.newnav||ul#article_list_content li||li:has(h3 a[href*=\"/book/\"])",
+    "name": "@css:h3 a@text||h3@text",
+    "bookUrl": "@css:h3 a@href||a[href*=\"/book/\"]@href",
+    "author": "@css:.labelbox label:eq(0)@text",
+    "kind": "@css:.labelbox label:gt(0)@text",
+    "intro": "@css:ol@textNodes",
+    "lastChapter": "@css:.zxzj a@text",
+    "coverUrl": "@js:var e=result;var g=\"\";for(var i=0;i<4&&e;i++){var im=e.select(\"img[data-src]\").first();if(!im){im=e.select(\"img\").first();}if(im){var a=String(im.attr(\"data-src\"));var b=String(im.attr(\"src\"));g=(a&&a.indexOf(\"nocover\")<0)?a:b;break;}e=e.parent();}g"
+  },
+  "ruleExplore": {
+    "bookList": "@css:div.newnav||ul#article_list_content li||li:has(h3 a[href*=\"/book/\"])",
+    "name": "@css:h3 a@text||h3@text",
+    "bookUrl": "@css:h3 a@href||a[href*=\"/book/\"]@href",
+    "author": "@css:.labelbox label:eq(0)@text",
+    "kind": "@css:.labelbox label:gt(0)@text",
+    "intro": "@css:ol@textNodes",
+    "lastChapter": "@css:.zxzj a@text",
+    "coverUrl": "@js:var e=result;var g=\"\";for(var i=0;i<4&&e;i++){var im=e.select(\"img[data-src]\").first();if(!im){im=e.select(\"img\").first();}if(im){var a=String(im.attr(\"data-src\"));var b=String(im.attr(\"src\"));g=(a&&a.indexOf(\"nocover\")<0)?a:b;break;}e=e.parent();}g"
+  },
+  "ruleBookInfo": {
+    "name": "@css:h1 a@text||meta[property=\"og:novel:book_name\"]@content",
+    "author": "@css:a[href*=\"/author/\"]@text",
+    "kind": "@css:div.booknav2 a[href*=\"/novels/class/\"]@text",
+    "wordCount": "@css:.booknav2 p:containsOwn(字數)@text##^.*字數[：:]\\s*##",
+    "intro": "@css:div.navtxt p@textNodes",
+    "coverUrl": "@css:div.bookimg2 img@src",
+    "lastChapter": "@css:ul.qustime li:first-child a span@text",
+    "tocUrl": "@js:var m=String(baseUrl).match(/\\/book\\/(\\d+)/);m?'https://sto9.com/ajax_novels/chapterlist/'+m[1]+'.html':''"
+  },
+  "ruleToc": {
+    "chapterList": "@css:a[href*=\"/txt/\"]",
+    "chapterName": "text",
+    "chapterUrl": "href"
+  },
+  "ruleContent": {
+    "content": "@css:div.txtnav@textNodes",
+    "replaceRegex": "##[（(](?:本章完|還有更新耶|还有更新耶)[）)]\\s*##"
+  },
+  "weight": 0
+}

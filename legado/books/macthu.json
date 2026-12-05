@@ -1,0 +1,55 @@
+{
+  "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Macthu. Nhan cu dung khi lam nguon: Mặc Thư. Nguồn Mặc Thư (macthu.fun/v3) — truyện chữ Trung Quốc dịch sang tiếng Việt, kho 4.070 bộ. Toàn bộ trang do server render nên tìm kiếm, khám phá, mục lục và nội dung đều đọc HTML trực tiếp, không cần chạy JavaScript. Tìm kiếm GET /v3/tim?q=…&p=… nhận cả từ khoá không dấu, 48 kết quả mỗi trang. Khám phá gồm tab Mới cập nhật (/v3/thu-vien, 48 bộ mỗi trang, 85 trang), tab Bảng xếp hạng (một trang duy nhất, app tự lọc trùng khi cuộn) và 36 tab thể loại (48 bộ mỗi trang). Mục lục phân trang 100 chương mỗi trang qua ?tab=chuong&p=N&order=asc; nextTocUrl sinh một lần toàn bộ trang còn lại để app tải song song — đo truyện 4.351 chương: trang 1 nhả 43 URL, 43 trang x 100 + trang cuối 51 = 4351 mục, khớp đúng số site công bố. Nội dung nằm trong article.r-text, bên trong chỉ có thẻ đoạn văn, không quảng cáo; số chữ lấy được khớp chính xác nhãn 'Bản dịch · N chữ' của site ở 4/4 chương đã đo nên không bị nối hai chương làm một. KHÔNG đặt nextContentUrl vì nút 'Tiếp' trên trang dẫn sang CHƯƠNG KẾ, không phải trang kế. Để trống wordCount vì giao diện fork in nhãn 'Số từ' còn site chỉ công bố số chương; ruleSearch/ruleExplore cũng để trống author vì card danh sách của site không hề có tên tác giả (chỉ trang sách mới có). Truyện đọc tự do, không đăng nhập, không chương trả phí; riêng Tủ sách /v3/tu-sach cần tài khoản nên nguồn không dùng tới. Đo ngày 02-12-2026: 10 request liên tiếp không nghỉ, tất cả đều HTTP 200, không gặp 429 hay 403. Bìa danh sách + kết quả tìm kiếm được đổi trực tiếp từ bản nhỏ (/v3/img/covers/nho/<ten>.webp, đo thật 180x240) sang bản gốc cùng tên (/v3/img/covers/real/<ten>.jpg, 225x300) bằng regex ## — chuyển đổi thuần chuỗi, không tốn request nào; bản đã lớn sẵn (đuôi .jpg.webp) không khớp mẫu nên giữ nguyên.",
+  "bookSourceGroup": "Tiếng Việt; macthu",
+  "bookSourceName": "Macthu",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://macthu.fun",
+  "bookUrlPattern": "https?://macthu\\.fun/v3/truyen/[^/?#]+/?$",
+  "concurrentRate": 0,
+  "customOrder": 97,
+  "enabled": true,
+  "enabledExplore": true,
+  "enabledCookieJar": false,
+  "exploreUrl": "[{\"title\": \"☆ TỔNG HỢP ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Mới cập nhật\", \"url\": \"https://macthu.fun/v3/thu-vien?p={{page}}\"}, {\"title\": \"Bảng xếp hạng\", \"url\": \"https://macthu.fun/v3/bang-xep-hang\"}, {\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Xuyên Không\", \"url\": \"https://macthu.fun/v3/the-loai/xuyen-khong?p={{page}}\"}, {\"title\": \"Hệ Thống\", \"url\": \"https://macthu.fun/v3/the-loai/he-thong?p={{page}}\"}, {\"title\": \"Đô Thị\", \"url\": \"https://macthu.fun/v3/the-loai/do-thi?p={{page}}\"}, {\"title\": \"Tiên Hiệp\", \"url\": \"https://macthu.fun/v3/the-loai/tien-hiep?p={{page}}\"}, {\"title\": \"Khác\", \"url\": \"https://macthu.fun/v3/the-loai/khac?p={{page}}\"}, {\"title\": \"Huyền Huyễn\", \"url\": \"https://macthu.fun/v3/the-loai/huyen-huyen?p={{page}}\"}, {\"title\": \"Trọng Sinh\", \"url\": \"https://macthu.fun/v3/the-loai/trong-sinh?p={{page}}\"}, {\"title\": \"Trinh Thám\", \"url\": \"https://macthu.fun/v3/the-loai/trinh-tham?p={{page}}\"}, {\"title\": \"Ngôn Tình\", \"url\": \"https://macthu.fun/v3/the-loai/ngon-tinh?p={{page}}\"}, {\"title\": \"Khoa Huyễn\", \"url\": \"https://macthu.fun/v3/the-loai/khoa-huyen?p={{page}}\"}, {\"title\": \"Mạt Thế\", \"url\": \"https://macthu.fun/v3/the-loai/mat-the?p={{page}}\"}, {\"title\": \"Lịch Sử\", \"url\": \"https://macthu.fun/v3/the-loai/lich-su?p={{page}}\"}, {\"title\": \"Võng Du\", \"url\": \"https://macthu.fun/v3/the-loai/vong-du?p={{page}}\"}, {\"title\": \"Sủng\", \"url\": \"https://macthu.fun/v3/the-loai/sung?p={{page}}\"}, {\"title\": \"Thể Thao\", \"url\": \"https://macthu.fun/v3/the-loai/the-thao?p={{page}}\"}, {\"title\": \"Gia Tộc\", \"url\": \"https://macthu.fun/v3/the-loai/gia-toc?p={{page}}\"}, {\"title\": \"Linh Dị\", \"url\": \"https://macthu.fun/v3/the-loai/linh-di?p={{page}}\"}, {\"title\": \"Kỳ Huyễn\", \"url\": \"https://macthu.fun/v3/the-loai/ky-huyen?p={{page}}\"}, {\"title\": \"Cổ Đại\", \"url\": \"https://macthu.fun/v3/the-loai/co-dai?p={{page}}\"}, {\"title\": \"Hiện Đại\", \"url\": \"https://macthu.fun/v3/the-loai/hien-dai?p={{page}}\"}, {\"title\": \"Dị Giới\", \"url\": \"https://macthu.fun/v3/the-loai/di-gioi?p={{page}}\"}, {\"title\": \"Dị Năng\", \"url\": \"https://macthu.fun/v3/the-loai/di-nang?p={{page}}\"}, {\"title\": \"Xuyên Nhanh\", \"url\": \"https://macthu.fun/v3/the-loai/xuyen-nhanh?p={{page}}\"}, {\"title\": \"Quân Sự\", \"url\": \"https://macthu.fun/v3/the-loai/quan-su?p={{page}}\"}, {\"title\": \"Hài Hước\", \"url\": \"https://macthu.fun/v3/the-loai/hai-huoc?p={{page}}\"}, {\"title\": \"Nữ Cường\", \"url\": \"https://macthu.fun/v3/the-loai/nu-cuong?p={{page}}\"}, {\"title\": \"Đam Mỹ\", \"url\": \"https://macthu.fun/v3/the-loai/dam-my?p={{page}}\"}, {\"title\": \"Cung Đấu\", \"url\": \"https://macthu.fun/v3/the-loai/cung-dau?p={{page}}\"}, {\"title\": \"Quan Trường\", \"url\": \"https://macthu.fun/v3/the-loai/quan-truong?p={{page}}\"}, {\"title\": \"Ngược\", \"url\": \"https://macthu.fun/v3/the-loai/nguoc?p={{page}}\"}, {\"title\": \"Bách Hợp\", \"url\": \"https://macthu.fun/v3/the-loai/bach-hop?p={{page}}\"}, {\"title\": \"Gia Đấu\", \"url\": \"https://macthu.fun/v3/the-loai/gia-dau?p={{page}}\"}, {\"title\": \"Điền Văn\", \"url\": \"https://macthu.fun/v3/the-loai/dien-van?p={{page}}\"}, {\"title\": \"Giải Trí\", \"url\": \"https://macthu.fun/v3/the-loai/giai-tri?p={{page}}\"}, {\"title\": \"Thám Hiểm\", \"url\": \"https://macthu.fun/v3/the-loai/tham-hiem?p={{page}}\"}, {\"title\": \"Nữ Phụ\", \"url\": \"https://macthu.fun/v3/the-loai/nu-phu?p={{page}}\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\", \"Accept-Language\": \"vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7\", \"Referer\": \"https://macthu.fun/v3\"}",
+  "lastUpdateTime": 1796238324707,
+  "respondTime": 180000,
+  "searchUrl": "https://macthu.fun/v3/tim?q={{key}}&p={{page}}",
+  "weight": 0,
+  "ruleSearch": {
+    "bookList": "@css:a.card[href^=\"/v3/truyen/\"]",
+    "name": "@css:.card-title@textNodes",
+    "bookUrl": "href",
+    "kind": "@css:.card-sub@textNodes",
+    "intro": "@css:.card-desc@textNodes",
+    "coverUrl": "@css:img@src##^/v3/img/covers/nho/(.+)\\.webp$##/v3/img/covers/real/$1.jpg",
+    "checkKeyWord": "tình",
+    "author": ""
+  },
+  "ruleExplore": {
+    "bookList": "@css:a.card[href^=\"/v3/truyen/\"],a.row[href^=\"/v3/truyen/\"],a.top[href^=\"/v3/truyen/\"]",
+    "name": "@css:.card-title,.row-title,.top-ten@textNodes",
+    "bookUrl": "href",
+    "kind": "@css:.card-sub,.row-sub,.top-phu@textNodes",
+    "intro": "@css:.card-desc@textNodes",
+    "coverUrl": "@css:img@src##^/v3/img/covers/nho/(.+)\\.webp$##/v3/img/covers/real/$1.jpg"
+  },
+  "ruleBookInfo": {
+    "name": "@css:h1.novel-title@text",
+    "author": "@css:p.novel-author@text",
+    "kind": "@js:(function(){var h=String(src||result||'');var m=h.match(/<p class=\"kicker\">([\\s\\S]{1,400}?)<\\/p>/);if(!m)return '';var p=m[1].replace(/<i[^>]*>\\s*<\\/i>/g,'\\u0001').replace(/<i[^>]*\\/>/g,'\\u0001').split('\\u0001');var o=[];for(var i=0;i<p.length;i++){var t=p[i].replace(/<[^>]+>/g,' ').replace(/&[^;]+;/g,' ').replace(/\\s+/g,' ').trim();if(t&&o.indexOf(t)<0)o.push(t);}return o.join(', ');})()",
+    "intro": "@css:div.intro-text p@textNodes",
+    "coverUrl": "@css:span.novel-cover img@src",
+    "lastChapter": "@js:(function(){var h=String(src||result||'');var m=h.match(/<span class=\"stat\">([0-9.]+)<small>\\s*chương đã dịch/);if(!m){m=h.match(/<span class=\"ch-count\">([0-9.]+)\\s*chương/);}if(!m)return '';return 'Chương '+m[1].replace(/\\./g,'');})()",
+    "tocUrl": "@js:(function(){var b=String(baseUrl||'');var m=b.match(/(https?:\\/\\/[^\\/]+)\\/v3\\/truyen\\/([^\\/?#]+)/);if(!m)return '';return m[1]+'/v3/truyen/'+m[2]+'?tab=chuong&order=asc';})()"
+  },
+  "ruleToc": {
+    "chapterList": "@css:div#dsc a.ch",
+    "chapterName": "@css:.ch-title@text",
+    "chapterUrl": "href",
+    "nextTocUrl": "@js:(function(){var h=String(src||result||'');var b=String(baseUrl||'');var m=b.match(/[?&]p=([0-9]+)/);var cur=1;if(m)cur=parseInt(m[1],10);if(cur!==1)return '';var mx=0,r=/p=([0-9]+)[^\"']*order=asc/g,x;while((x=r.exec(h))){var n=parseInt(x[1],10);if(n>mx)mx=n;}if(mx<2)return '';var base=b.split('#')[0].split('?')[0];var out=[];for(var i=2;i<=mx;i++){out.push(base+'?tab=chuong&p='+i+'&order=asc');}return out.join('\\n');})()"
+  },
+  "ruleContent": {
+    "content": "@css:article.r-text p@textNodes"
+  }
+}

@@ -169,8 +169,12 @@ def validate_rss(errors):
             errors.append(f"rss/{path.name}: missing sourceUrl")
         if source.get("ruleDescription", "") != "":
             errors.append(f"rss/{path.name}: ruleDescription must stay empty")
-        if not str(source.get("ruleContent", "")).startswith("@js:"):
-            errors.append(f"rss/{path.name}: ruleContent must start with @js:")
+        # ruleContent được phép RỖNG có chủ đích: để trống thì app mở article bằng
+        # WebView của chính nguồn RSS (nơi preloadJs gắn nút "+ Thêm vào kệ");
+        # nếu có nội dung thì bắt buộc là khối @js: — CSS/JSON thuần không đủ.
+        rule_content = str(source.get("ruleContent", ""))
+        if rule_content.strip() and not rule_content.startswith("@js:"):
+            errors.append(f"rss/{path.name}: ruleContent must be empty or start with @js:")
         if not source.get("ruleArticles"):
             errors.append(f"rss/{path.name}: missing ruleArticles")
 

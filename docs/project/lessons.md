@@ -102,6 +102,19 @@ Thiếu `host` thường làm mục lục rỗng hoặc chương không tải đ
 - Chỉ build từ `legado/books/*.json`; bỏ qua `skipped/`.
 - Source chưa test không nên vào aggregate.
 - Sau khi sửa, chạy `python3 scripts/catalog.py validate`.
+- Không có `bookSourceUrl` là validator loại cả nguồn khỏi aggregate mà không báo thành lỗi riêng; kiểm tra số phần
+  tử của `sources.json` sau mỗi lần `build` (hiện phải là **19**).
+
+### Dựng lại kho nguồn 05-12-2026
+
+- Kho nguồn hiện tại **copy nguyên trạng** từ repo nội bộ `hongtrantiende/novela-md3` (`eac542e88`), không viết lại
+  rule: 19 nguồn / 284 812 B. Viết lại rule từ đầu sẽ đánh mất các bẫy chỉ tìm ra được bằng cách chạy thật.
+- Hai khuôn `exploreUrl`: **mảng JSON** (17/19 nguồn, app render được flexbox tab) và **chuỗi** `Tên::URL`
+  (wikicv 3 tab, damconuong nối bằng `&&` nên thành 207 tab trong một chuỗi 13 709 ký tự).
+- `||` là "hoạc" nhưng `@css:` đứng sau `||` không được JSoup xử lý như CSS thật — đó là chỗ `hentaiz` và
+  `hentaivietsub` còn nợ.
+- Nguồn chưa bật trong `sources.json` của app trên máy (`nmkl`) vẫn nên nằm trong `legado/books/` kèm `customOrder`
+  hợp lệ; đây là kho, hàng đợi đẩy lên app là việc riêng.
 
 ### Cherrymist Cafe (cherrymist.cafe) — nội dung mã hoá bằng font
 
@@ -116,12 +129,18 @@ Thiếu `host` thường làm mục lục rỗng hoặc chương không tải đ
 
 - Rule mặc định là JSoup, dùng `@`; không phải CSS thuần.
 - `ruleDescription` không rỗng sẽ được app dùng làm nội dung và **không fetch trang bài**. Muốn đọc full content, để `ruleDescription: ""` và dùng `ruleContent`.
-- `ruleContent` có thể là `@js:`; chạy trong Rhino với `src`, `baseUrl`, `rssArticle`, `source`, `cookie`, `cache`, `java`.
-- Báo Mới không có RSS công khai; body nằm trong `__NEXT_DATA__`; ảnh lazy là placeholder 1px, URL thật nằm trong `props.pageProps.resp.data.content.bodys`.
-- `header` trong JSON Báo Mới là **string**, không phải object.
-- `POST /saveRssSources` không update source đã tồn tại; phải `deleteRssSources` trước.
+- `ruleContent` **được phép rỗng**: khi rỗng, app mở article bằng WebView của chính nguồn RSS — đây là chỗ duy nhất
+  `preloadJs` có biến `java` để gắn nút "Thêm vào kệ". Nếu có nội dung thì phải là `@js:`; CSS/JSON thuần không đủ.
+  Validator đã nới theo đúng thực tế này.
+- Khi `ruleContent` là `@js:`, code chạy trong Rhino với `src`, `baseUrl`, `rssArticle`, `source`, `cookie`, `cache`, `java`.
+- File xuất từ app là **array một phần tử**. Đặt thẳng vào `legado/rss/` thì validator báo "source must be an object";
+  phải bóc `data[0]` ra object rồi mới lưu.
+- `POST /saveRssSources` **không upsert**; phải `deleteRssSources` trước khi push lại source đã tồn tại.
 - WS debug `ws://<phone>:1123/rssSourceDebug` nhận `{"tag":"<sourceUrl>"}`, chỉ test item đầu.
-- Dùng desktop UA cho Báo Mới.
+- Chi tiết hai nguồn đang có (27 tab / 33 tab, selector, `preloadJs`): `docs/legado/rss.md`.
+- Lịch sử — `baomoi` (17 tab, desktop UA, parse `__NEXT_DATA__`, ảnh lazy trong `props.pageProps.resp.data.content.bodys`,
+  `header` là **string**) và `truyenqq` (feed chapter mới, ảnh `img.lazy`): nằm ở backup
+  `backup/pre-cleanup-20261205`, không còn trong repo.
 
 ## Vận hành repo
 

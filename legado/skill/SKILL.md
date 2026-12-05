@@ -96,7 +96,11 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - DB máy: **33** nguồn (`GET /getBookSources`, 986 141 B); `Feixingwen` order **96**, `Macthu` **97**, `Lcread` **18**;
   `Nmkl` **chưa** được đẩy vào DB dù file đã có.
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
-- Folder này (từ 05-12 gộp **một** chỗ): **28** file = 1 hub + **12** references + **6** templates + 1 nhật ký kinh
-  nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 05-12-2026).
-- `experience.md`: **80 810 B**, **25** heading (`## 0`, `## 0.1`, `## 1`…`## 23`) — mục kế tiếp là **§24**, ghi theo khuôn §0.
-- Tổng byte folder: **211 383 B** / **28** file; riêng phần kit (hub + references + templates + nhật ký) **156 017 B** / **20** file.
+- Folder này (bản sao đã gộp **một** chỗ): **28** file = 1 hub + **12** references + **6** templates + 1 nhật ký
+  kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 05-12-2026).
+- `experience.md`: **80 864 B**, **25** heading (`## 0`, `## 0.1`, `## 1`…`## 23`) — mục kế tiếp là **§24**, ghi theo khuôn §0.
+- Tổng byte folder: **214 633 B** / **28** file; riêng phần kit (hub + references + templates + nhật ký)
+  **157 950 B** / **20** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — lệch nhau
+  chỉ vì đổi link nội bộ khi gộp folder, không vì thêm/bớt chữ.
+- Lane nguồn của repo này: `legado/books` **19** JSON / **284 812 B**, `legado/rss` **2** JSON / **18 948 B**;
+  chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.

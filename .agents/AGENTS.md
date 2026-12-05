@@ -24,29 +24,36 @@ Không hỏi có nên đọc không; tự load.
 
 Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đồng nghiệp: đọc code thật, sửa đúng chỗ, test trước khi báo xong. Giao tiếp tiếng Việt, ngắn và trực tiếp.
 
-## Snapshot hiện tại (sau đợt dọn 05-12-2026)
+## Snapshot hiện tại (sau ba đợt 05-12-2026: dọn — tách lane — dựng lại nguồn Legado)
 
 - Branch: `main`
 - Remote: `https://github.com/hongtrantiende/Extransion-TTC.git`
-- **Repo không còn chứa nguồn nào.** Toàn bộ 194 extension (zip + icon + 91 file `vbook/sources/`), 11 book source,
-  4 file RSS, `plugin.json`, `sources.json`, `yckceo_sources.json`, `index.html` đã xoá: **502 file / 17 427 611 B**.
-  Bản đầy đủ nằm ở branch `backup/pre-cleanup-20261205` và tag `backup-pre-cleanup-20261205` (commit `5efb7b2d2`).
-- Còn lại sau đợt **tái cấu trúc 2 lane** cùng ngày: `legado/` (31 file / 215 523 B) và `vbook/` (393 file /
-  3 770 920 B), cộng `docs/` (13 file / 63 194 B), `memory/` (4), `.agents/` (2), `scripts/` (5),
-  dữ liệu ngôn ngữ ở root. Repo **không** còn folder `.agents/skills/` và không còn folder `extensions/`.
-- Repo bây giờ là **xưởng làm nguồn**, không phải kho phát hành. Muốn phát hành lại thì dựng theo khuôn trong
-  `legado/skill/` (Legado) và `vbook/skill/` + `docs/vbook/extensions.md` (vBook).
+- Đợt **dọn** xoá **502 file / 17 427 611 B**: 194 extension (194 zip + 194 icon + 91 file nguồn), folder
+  `skill-tao-nguon-legado/`, **10** book source JSON (286 789 B) và **3** file JSON RSS (11 299 B), `plugin.json`,
+  `sources.json`, `yckceo_sources.json`, `index.html`. Bản đầy đủ ở branch + tag `backup/pre-cleanup-20261205`
+  (commit `5efb7b2d2`).
+- Đợt **tái cấu trúc** tách repo thành hai lane và gộp skill Legado vào một folder; không còn `.agents/skills/` và
+  không còn `extensions/`.
+- Đợt **dựng lại nguồn Legado** copy bộ nguồn đã test trên máy từ `hongtrantiende/novela-md3` @ `eac542e88`:
+  `legado/books` **19 JSON / 284 812 B** (896 tab khám phá, 642 `{{page}}`, 156 `@js:`), `legado/rss`
+  **2 JSON / 18 948 B** + aggregate 19 177 B, `sources.json` root **292 433 B / 19 phần tử**.
+- Số hiện tại: `legado/` **53 file / 546 962 B**, `vbook/` **393 file / 3 770 924 B**, `docs/` **13 / 73 273 B**,
+  `scripts/` **5 / 22 934 B**, `.agents/` **2 / 12 975 B**, `memory/` **4 / 52 987 B**; cả repo **480 file /
+  58 731 676 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
+- Lane **vBook vẫn trống nguồn** theo yêu cầu dọn: chỉ còn skill vendor + studio + README khuôn. Đây là **xưởng làm
+  nguồn**, không phải kho phát hành; khuôn làm nguồn Legado đọc ở `legado/skill/`, khuôn vBook ở `vbook/skill/` +
+  `docs/vbook/extensions.md`.
 - `ext-novela/` và `vbook-tool` đã bị xoá từ trước; đừng tạo lại.
 
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado
-  skill/                     28 file / 211 383 B — MỘT thư mục skill duy nhất (hub + references 01-12 +
+legado/                      LANE 1 — nguồn Legado (53 file / 546 962 B)
+  skill/                     28 file / 214 633 B — MỘT thư mục skill duy nhất (hub + references 01-12 +
                              templates + creation/ + devtools/ + README)
-  books/                     book source <slug>.json (đang trống)
-  rss/                       RSS source <slug>.json + rss/sources.json (đang trống)
-vbook/                       LANE 2 — nguồn vBook extension
+  books/                     19 book source <slug>.json + README (284 812 B JSON)
+  rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
+vbook/                       LANE 2 — nguồn vBook extension (393 file / 3 770 924 B)
   skill/                     383 file / 3 721 815 B — vendor nguyên trạng kychitoge/vbook-ext (xem UPSTREAM.md)
   UPSTREAM.md                commit nguồn, số đo, quy ước dùng đúng
   studio/                    5 file — test/install/pack/scan/push (đường dẫn suy từ vị trí này, đừng dời)
@@ -58,7 +65,7 @@ memory/                      log lịch sử
 scripts/catalog.py           build/validate catalog
 scripts/stv_*.mjs            script một việc cho Sáng Tác Việt
 plugin.json                  catalog vBook ở root ({metadata, data[]}) — app đăng ký bằng raw URL này
-sources.json                 aggregate book source ở root — sinh bằng catalog.py build, không sửa tay
+sources.json                 aggregate 19 book source ở root — sinh bằng catalog.py build, không sửa tay
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              dữ liệu app tải về, giữ root
 ```
@@ -130,17 +137,25 @@ Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
 - Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`,
   debug qua `/bookSourceDebug`): `legado/skill/devtools/SKILL.md`; script: `legado/skill/devtools/scripts/`.
-- Sau khi có nguồn: dựng lại `legado/books/` rồi `python3 scripts/catalog.py build` để sinh `sources.json`,
-  validate, test import/tìm kiếm/toc/chap trước khi publish.
+- Danh mục 19 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
+- Sau khi có nguồn: sửa file trong `legado/books/` rồi chạy `python3 scripts/catalog.py build` để sinh
+  `sources.json`, validate, test import/tìm kiếm/toc/chap trước khi publish.
 - `sources.json` root là array object, không phải array URL; không sửa tay.
 
 ## RSS source
 
-- `ruleDescription` rỗng nếu muốn `ruleContent` được dùng.
+Repo đang có **2** nguồn RSS trong `legado/rss/`: `manga18fx-rss` (10 875 B, 27 tab, `ruleArticles`
+`@CSS:div.page-item`) và `sang-tac-viet-rss` (8 073 B, 33 tab, `ruleArticles` `@CSS:a.booksearch`). **Cả hai để trống
+`ruleContent` có chủ đích** — khi rỗng, app mở article bằng WebView của chính nguồn, nơi `preloadJs` có biến `java`
+để gắn nút "+ Thêm vào kệ". Luật của validator:
+
+- Mỗi file nguồn RSS là **object**, không phải array. Bản xuất từ app là array một phần tử → phải bóc ra.
+- `ruleDescription` rỗng nếu muốn `ruleContent` được dùng; `ruleContent` rỗng **hoặc** `@js:`, không nhận CSS thuần.
+- `legado/rss/sources.json` là array đúng số nguồn.
 - Rule mặc định JSoup, bước `@`; chỉ dùng `@css:` khi cần.
-- Báo Mới: 17 tab, desktop UA, parse `__NEXT_DATA__`, ảnh trong `bodys`.
 - API `saveRssSources` không upsert; delete trước khi sửa source đã có.
-- Debug WS chỉ test item đầu.
+- Debug WS `ws://<phone>:1123/rssSourceDebug` chỉ test item đầu.
+- Chi tiết: `docs/legado/rss.md`.
 
 ## Web catalog
 
@@ -155,9 +170,15 @@ python3 scripts/catalog.py validate
 node --check vbook/studio/studio.js
 ```
 
-Validator kiểm tra plugin/zip/icon/book/RSS/index. **Hiện tại repo không còn catalog nên validate sẽ báo thiếu** —
-đó là trạng thái đúng sau đợt dọn, không phải lỗi cần sửa. Kỳ vọng cũ (để tham chiếu khi dựng lại) nằm ở
-branch/tag `backup/pre-cleanup-20261205`.
+Validator kiểm tra `plugin.json`/zip/icon + book + RSS + `index.html` (index đã thành tuỳ chọn). Trạng thái hiện tại
+của lane Legado: `OK: 0 errors, 0 warning(s)`. Lane vBook trống nên phần catalog vBook chỉ có `data: []` — hợp lệ,
+không phải lỗi. Hợp đồng đường dẫn nằm trong `scripts/catalog.py`:
+
+- `BOOKS_DIR=legado/books`, `RSS_DIR=legado/rss`, `ZIPS_DIR=vbook/zips`, `ICONS_DIR=vbook/icons`.
+- Book phải có `bookSourceName`, `bookSourceUrl` và ít nhất một trong `ruleSearch|ruleToc|ruleContent`.
+- Root `sources.json` phải là array **đúng số file** trong `legado/books/`.
+- RSS phải có `sourceName`, `sourceUrl`, `ruleArticles`, `ruleDescription` rỗng; `ruleContent` rỗng **hoặc** `@js:`;
+  `legado/rss/sources.json` là array đúng số nguồn.
 
 ## Git
 

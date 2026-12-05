@@ -1,17 +1,20 @@
 # Lane Legado — book source / RSS source cho app mã nguồn mở Legado (và fork Novela-MD3)
 
-Thư mục này chứa **toàn bộ** những gì liên quan tới nguồn dạng Legado JSON. Nguồn vBook extension nằm ở `../vbook/`.
+Thư mục này chứa **toàn bộ** những gì liên quan tới nguồn dạng Legado JSON: kỹ năng làm nguồn, book source, RSS
+source. Nguồn vBook extension nằm ở `../vbook/`.
 
 ## Cấu trúc
 
-| Đường dẫn | Số đo (05-12) | Vai trò |
-|---|---|---|
-| `skill/` | 28 file / 211 383 B | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md` 8 865 B, `experience.md` 80 810 B, `references/01`–`12`, `templates/` (6), `creation/` (3), `devtools/` (3 script + SKILL.md) |
-| `books/` | 0 file (+ `README.md`) | mỗi book source một file `<slug>.json`; bản backup `.orig.json` / `.V*-device-backup.json` bị `.gitignore` |
-| `rss/` | 0 file (+ `README.md`) | mỗi RSS source một file `<slug>.json` + aggregate `rss/sources.json` |
+| Đường dẫn | Vai trò |
+|---|---|
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§23), `references/01`–`12`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **19** nguồn, **284 812 B** JSON |
+| `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 
-Aggregate của book source vẫn sinh ra ở **root repo**: `../sources.json`, bằng `python3 ../scripts/catalog.py build`.
-Tài liệu chữ viết cho lane này ở `../docs/legado/` (`books.md`, `rss.md`).
+Số đo cả lane (tính cả `README.md`, `os.walk`, 05-12-2026): **53 file / 546 962 B** — `skill/` **28 file /
+214 633 B**, `books/` **20 file / 289 105 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**292 433 B**, **19** phần tử) bằng
+`python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
 
@@ -19,20 +22,31 @@ Tài liệu chữ viết cho lane này ở `../docs/legado/` (`books.md`, `rss.m
 2. Cần viết rule sâu: `skill/creation/SKILL.md`, tra `skill/creation/reference.md`, mẫu ở `skill/creation/examples.md`.
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
-4. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§24**.
+4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (19 nguồn, **896** tab khám phá).
+5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§24**.
 
 ## Kiểm tra
 
 ```bash
-python3 scripts/catalog.py validate     # từ root repo
+python3 scripts/catalog.py build      # từ root repo
+python3 scripts/catalog.py validate
 ```
 
-Lane đang **trống theo thiết kế** (toàn bộ nguồn Legado đã xoá ngày 05-12, xem commit `622936d`). Vì vậy `validate`
-báo đúng 2 ERROR: `no book source JSON files found` và `no RSS source JSON files found`. Đó là trạng thái đúng,
-không phải lỗi; thêm nguồn vào `legado/books/` rồi chạy `build` là số ERROR giảm.
+Kết quả hiện tại (05-12-2026, sau khi dựng lại nguồn):
 
-## Ghi chú về đường dẫn trong tài liệu của skill
+```text
+plugin: 0 entries, 0 zips, 0 icons, 0 empty icons
+books: 19 active, 0 skipped
+rss: 2 active (manga18fx-rss, sang-tac-viet-rss)
+index: khong ton tai (web catalog da go, bo qua)
+OK: 0 errors, 0 warning(s)
+```
 
-Skill được chép từ repo `hongtrantiende/novela-md3`, nên trong `skill/` vẫn còn các chuỗi
-`.qoder/skills/...`, `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md`, `.qoder/sources/...` —
-những đường dẫn đó **thuộc repo kia**, không tồn tại ở repo này. Xem thêm `skill/README.md`.
+`plugin: 0 entries` là **đúng**: lane `vbook/` đang trống vì toàn bộ extension đã gỡ ngày 05-12.
+
+## Nguồn gốc dữ liệu và đường dẫn chéo
+
+19 book source + 2 RSS được chép nguyên trạng từ repo `hongtrantiende/novela-md3` (`.qoder/sources/`, commit
+`eac542e88`), nơi đã đo đủ 5 target trên điện thoại thật. Vì vậy trong `skill/` vẫn còn các chuỗi
+`.qoder/skills/...`, `.qoder/sources/...`, `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md` —
+**những đường dẫn đó thuộc repo kia**, không tồn tại ở repo này. Xem thêm `skill/README.md`.

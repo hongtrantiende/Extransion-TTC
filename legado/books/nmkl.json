@@ -1,0 +1,54 @@
+{
+  "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Nmkl. Nhan cu dung khi lam nguon: Nhaminh (nmkl.site). Nhaminh — nmkl.site, blog WordPress cá nhân tiếng Việt (đam mỹ / ngôn tình / đồng nhân Vong Tiện, kèm chuyên mục nấu ăn và làm bánh không liên quan truyện). Cấu trúc đã KIỂM CHỨNG trên HTML thật ngày 02-12-2026:\n- REST API bị tắt: /wp-json/ và /wp-json/wp/v2/posts trả 404, nên mọi rule dùng HTML + Jsoup.\n- MỘT TRUYỆN = MỘT BÀI GIỚI THIỆU có URL ?p=<id>: tên ở div.single-post h1, văn án + các dòng \"Tên gốc / Tác giả / Tag / Tổng cộng N chương\" nằm trong các <p>, ảnh bìa là img.wp-post-image (500x798 — đúng tỉ lệ 5:7 của app, có sẵn cho mọi truyện).\n- MỖI CHƯƠNG = MỘT BÀI VIẾT CỦA CUSTOM POST TYPE \"story\", URL ?story=<slug> (đo được 835 trang lưu trữ ~2.500 chương toàn site). Trong bài giới thiệu CÓ SẴN bảng HTML \"MỤC LỤC\" chứa toàn bộ link chương, nên ruleBookInfo cố tình KHÔNG đặt tocUrl: app dùng lại chính HTML trang sách làm trang mục lục (BookInfo.kt:164-165) và mục lục chỉ tốn ĐÚNG 1 request.\n- Đã đo chapterList trên 7 truyện: 23 / 49 / 63 / 83 / 99 / 105 / 112 link, đều là URL ?story= tuyệt đối, thứ tự tăng dần, chỉ 1 lần trùng URL (bài \"Hai hoàng đế yêu nhau thế nào\" — app khử trùng theo URL). Chương mới nhất trong bảng khớp bài chương mới nhất thực tế của site ở 3/3 truyện đối chiếu (bảng \"Tiến độ update truyện\" ?p=920 + trang tìm kiếm chuyên mục story).\n- Nội dung chương: div.single-post > div.entry-content > p, mỗi đoạn một <p>, không có <br>, không có ảnh minh hoạ, không có quảng cáo chèn giữa. Selector loại p.pvc_stats (chứa gif theo dõi lượt xem) là đủ cắt khối chấm sao (div.wpd-rating), khối \"Chương trước / Chương sau\" (div.nav-signle), khối \"Các bài viết liên quan\" (h4 + div.new-text) và bình luận (div.comments-area nằm NGOÀI div.single-post). Văn án dùng chung selector này nhưng KHÔNG được lọc theo :not([class]) vì bài giới thiệu dùng <p class=\"has-medium-font-size\">.\n- KHÔNG khai nextContentUrl: nút \"Chương sau\" chính là chương kế tiếp, khai vào sẽ dán nhầm hai chương làm một (bài học source-knowledge.md §4.30).\n- KHÔNG điền wordCount: site chỉ công bố số chương chứ không có số chữ, còn UI của fork tự in nhãn \"Số từ\".\n\nGIỚI HẠN CẦN BIẾT:\n1) Theme giới hạn đúng 3 bài mỗi trang danh sách và không ghi đè được (đã thử ?posts_per_page=100 vẫn ra 3), nên tìm kiếm/khám phá trả 3 kết quả mỗi lượt — phải cuộn để app nạp trang sau (?paged=<n> đã xác minh cả trang 1, 2, 3).\n2) Mục lục đến từ bảng MỤC LỤC do tác giả tự gõ trong bài giới thiệu. Nếu tác giả đăng chương mới mà quên thêm link vào bảng, chương đó sẽ thiếu trong app. Cách xử lý: bảng tự cập nhật khi tác giả sửa bài — mở lại trang truyện trên web rồi tải lại mục lục.\n3) Mô tả có thể ghi \"Số chương: 66\" trong khi bản Việt mới có 23 chương (truyện \"Vân Thâm nơi trở về\") — con số đó là của bản gốc tiếng Trung, đừng nhầm với số chương thật.\n4) Tìm kiếm (?post_type=post&s=) trả lẫn bài nấu ăn và bài \"Tiến độ update truyện\"; ruleSearch lọc theo danh sách class chuyên mục truyện nên đã loại đúng 2 bài món ngọt ở trang 2 từ khoá \"đam\" và loại bài tiến độ ở từ khoá \"phu quân hôm nay\". Từ khoá có dấu hoạt động (?s=vân thâm trả 3 truyện).\n5) Site không có cột trạng thái Hoàn thành / Đang ra (chỉ hé trong câu chữ văn án) nên để trống. Hai chuyên mục \"Truyện Ngôn\" (?cat=152) và \"Cổ đại\" của ngôn tình (?cat=239) hiện KHÔNG có bài nào nên không đưa vào Khám phá.\n6) Không có chống bot: 8 request liên tiếp trong 0,87 giây và 41 request khảo sát đều trả 200, không 403/429/reCAPTCHA. concurrentRate 3/1000 chỉ để lịch sự với host giá rẻ.",
+  "bookSourceGroup": "Tiếng Việt; nmkl",
+  "bookSourceName": "Nmkl",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://nmkl.site",
+  "bookUrlPattern": "https?://nmkl\\.site/\\?p=\\d+",
+  "concurrentRate": "3/1000",
+  "customOrder": 99,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "exploreUrl": "[{\"title\": \"☆ TRUYỆN ĐAM MỸ ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Truyện đam (tất cả)\", \"url\": \"https://nmkl.site/?cat=41&paged={{page}}\"}, {\"title\": \"Đam mỹ Hiện đại\", \"url\": \"https://nmkl.site/?cat=159&paged={{page}}\"}, {\"title\": \"Đam mỹ Cổ đại\", \"url\": \"https://nmkl.site/?cat=160&paged={{page}}\"}, {\"title\": \"☆ VONG TIỆN - ABO ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Vong Tiện\", \"url\": \"https://nmkl.site/?cat=156&paged={{page}}\"}, {\"title\": \"ABO\", \"url\": \"https://nmkl.site/?cat=161&paged={{page}}\"}, {\"title\": \"Sinh tử văn (không phải ABO)\", \"url\": \"https://nmkl.site/?cat=163&paged={{page}}\"}, {\"title\": \"☆ THỂ LOẠI KHÁC ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Thể loại khác\", \"url\": \"https://nmkl.site/?cat=202&paged={{page}}\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://nmkl.site/\", \"Accept-Language\": \"vi,en;q=0.8\"}",
+  "lastUpdateTime": 1796238324708,
+  "loginUrl": "",
+  "respondTime": 180000,
+  "ruleBookInfo": {
+    "name": "@css:div.single-post h1@text",
+    "author": "@js:(function(){var h=String(result);h=h.replace(/<br[^>]*>/gi,'\\n');h=h.replace(/<[^>]*>/g,'\\n');var m=h.match(/(?:Tên\\s+tác\\s+giả|Tác\\s+giả)\\s*[:\uff1a]\\s*([^\\n]{2,80})/i);if(!m){return ''}var v=m[1].split(/\\s+[\\u2013\\u2014]\\s+/)[0].replace(/\\s+/g,' ').trim();v=v.replace(/\\s*(?:Nguồn|Raw|QT|Editor|Tóm tắt|Tag|Văn án|Tổng cộng|Số chương|Chương)[\\s:\uff1a].*$/i,'').trim();v=v.replace(/\\(\\s*[^\\x00-\\x7F]{1,40}\\s*\\)/g,' ').replace(/\\s+/g,' ').trim();if(/[^\\x00-\\x7F]/.test(v)){var mm=v.match(/\\(([^()]*)\\)/);if(mm){v=mm[1]}}v=v.replace(/^[\\s()]+|[\\s()]+$/g,'').trim();if(v.length>60){v=v.slice(0,60)}return v})()",
+    "kind": "@js:(function(){var h=String(result);var t=h.replace(/<[^>]*>/g,'\\n');var m=t.match(/(?:^|\\n)\\s*Tag\\s*[:\uff1a]\\s*([^\\n]{3,220})/);var o=[];if(m){var g=m[1].replace(/\\s+/g,' ').trim().split(/[,;]/);for(var i=0;i<g.length&&i<8;i++){var x=g[i].trim();if(x&&x.length<28&&o.indexOf(x)<0){o.push(x)}}}if(o.length===0){var a=h.match(/<article[^>]+class=\"([^\"]*)\"/);var cs=a?a[1].split(/\\s+/):[];var M={'category-truyen-dammei':'Đam mỹ','category-hien-dai':'Hiện đại','category-co-dai':'Cổ đại','category-truyen-ngon':'Ngôn tình','category-vong-tien':'Vong Tiện','category-abo':'ABO','category-sinh-tu-khac':'Sinh tử văn','category-sinh-tu-van':'Sinh tử văn','category-the-loai-khac':'Thể loại khác'};for(var j=0;j<cs.length;j++){var v=M[cs[j]];if(v&&o.indexOf(v)<0){o.push(v)}}}return o.join(', ')})()",
+    "intro": "@css:div.single-post > div.entry-content > p:not(.pvc_stats)@text",
+    "coverUrl": "@css:div.single-post img.wp-post-image@src",
+    "lastChapter": "@js:(function(){var h=String(result);var i=h.indexOf('MỤC LỤC');var seg=i<0?h:h.slice(i);var re=/<a[^>]+href=\"[^\"]*[?&]story=[^\"]*\"[^>]*>([\\s\\S]*?)<\\/a>/g;var m,last='';while((m=re.exec(seg))){var x=m[1].replace(/<[^>]*>/g,'').replace(/\\s+/g,' ').trim();if(x){last=x}}return last})()"
+  },
+  "ruleContent": {
+    "content": "@css:div.single-post > div.entry-content > p:not(.pvc_stats)@text",
+    "title": "@css:div.single-post h1@text"
+  },
+  "ruleExplore": {
+    "bookList": "@css:article.category-truyen-dammei,article.category-hien-dai,article.category-co-dai,article.category-truyen-ngon,article.category-vong-tien,article.category-abo,article.category-sinh-tu-khac,article.category-sinh-tu-van,article.category-the-loai-khac",
+    "name": "@css:h2.section-title a@ownText",
+    "bookUrl": "@css:h2.section-title a@href",
+    "kind": "@js:(function(){var cs=String(result.className()).split(/\\s+/);var M={'category-truyen-dammei':'Đam mỹ','category-hien-dai':'Hiện đại','category-co-dai':'Cổ đại','category-truyen-ngon':'Ngôn tình','category-vong-tien':'Vong Tiện','category-abo':'ABO','category-sinh-tu-khac':'Sinh tử văn','category-sinh-tu-van':'Sinh tử văn','category-the-loai-khac':'Thể loại khác'};var o=[];for(var i=0;i<cs.length;i++){var v=M[cs[i]];if(v&&o.indexOf(v)<0){o.push(v)}}return o.join(', ')})()",
+    "coverUrl": "@css:img.wp-post-image@src",
+    "intro": "@css:div.entry-content p@text"
+  },
+  "ruleSearch": {
+    "bookList": "@css:article.category-truyen-dammei,article.category-hien-dai,article.category-co-dai,article.category-truyen-ngon,article.category-vong-tien,article.category-abo,article.category-sinh-tu-khac,article.category-sinh-tu-van,article.category-the-loai-khac",
+    "name": "@css:h2.section-title a@ownText",
+    "bookUrl": "@css:h2.section-title a@href",
+    "kind": "@js:(function(){var cs=String(result.className()).split(/\\s+/);var M={'category-truyen-dammei':'Đam mỹ','category-hien-dai':'Hiện đại','category-co-dai':'Cổ đại','category-truyen-ngon':'Ngôn tình','category-vong-tien':'Vong Tiện','category-abo':'ABO','category-sinh-tu-khac':'Sinh tử văn','category-sinh-tu-van':'Sinh tử văn','category-the-loai-khac':'Thể loại khác'};var o=[];for(var i=0;i<cs.length;i++){var v=M[cs[i]];if(v&&o.indexOf(v)<0){o.push(v)}}return o.join(', ')})()",
+    "coverUrl": "@css:img.wp-post-image@src",
+    "intro": "@css:div.entry-content p@text",
+    "checkKeyWord": "đam"
+  },
+  "ruleToc": {
+    "chapterList": "@css:div.single-post > div.entry-content table a[href*=\"?story=\"]",
+    "chapterName": "text",
+    "chapterUrl": "href"
+  },
+  "searchUrl": "https://nmkl.site/?post_type=post&s={{key}}&paged={{page}}",
+  "weight": 0
+}

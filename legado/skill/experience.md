@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§23)
+## 0.1. Mục lục nhanh (§1–§20)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -51,7 +51,7 @@ Quy ước cứng:
 | 20 | Muốn sang hệ khác (vBook): tải 1 gói thật đọc manifest trước khi đoán | `references/03` |
 | 21 | Chợ VBook chỉ là mặt đọc của `repository.json`; muốn hiện thẻ phải qua kho được liệt kê | `references/12` |
 | 22 | Chép skill sang repo khác: `.agents/skills/` + README ghi rõ bản sao, đừng sửa 27 file | `references/10` mục E |
-| 23 | Tái cấu trúc thành 2 lane `legado/` + `vbook/`: gộp skill một chỗ, vendor kit nguyên trạng, sửa hằng số đường dẫn chứ không sửa logic | `references/10` mục E |
+| 23 | Tái cấu trúc repo nguồn thành 2 lane + đường dẫn suy từ `__dirname` là thứ phải sửa khi dời folder | `references/10` mục E |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -550,7 +550,7 @@ Khảo sát bên ngoài — số đo đầy đủ ở `docs/dev/operating-knowle
 `Narylr350/book-source-creator-skill` (227 sao, push 02-12, **109** file trong thư mục skill, kèm
 `legado-source-validator.jar` **9 073 613 B** và `tests/bsg-state.test.mjs` **147 885 B** — họ viết test cho
 chính quy trình của skill), `cloudmantou/xiangseSkill` (114 sao, push 29-11, `xbs_tool.py` 55 943 B),
-`DandanLLab/legadoSkill` (281 sao nhưng dừng từ 21-03, bản chất là **kho nguồn** `SKILLV0.6.md` 156 017 B chứ không
+`DandanLLab/legadoSkill` (281 sao nhưng dừng từ 21-03, bản chất là **kho nguồn** `SKILLV0.6.md` 159 410 B chứ không
 phải quy trình. Một chi tiết đáng ghi: `Narylr350` dùng lại nguyên văn `SKILL.md` của `pjdkj/bookSource-generation` — cùng
 **15 774 B**, cùng **md5 `dfc45ce272d49e46c8143cf6466e077d`** — nên phần đáng xem của họ là validator + probe,
 không phải phần chữ.
@@ -687,41 +687,37 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
   dự án khác, giờ có thêm chiều ngược lại là phát hành skill của mình. Luật rút ra: **một skill chỉ đáng gọi là tái sử
   dụng khi nó sống được ngoài repo đã sinh ra nó.**
 
-## 23. Tái cấu trúc hai lane: gộp skill về MỘT folder, vendor kit người khác, và cái giá của đường dẫn suy từ `__dirname` (case `Extransion-TTC`, 05-12)
+## 23. Tái cấu trúc `Extransion-TTC` thành hai lane: gộp skill một chỗ, vendor kit người khác, và cái giá của `__dirname` (05-12)
 
-- **Triệu chứng:** sau lượt dọn, repo còn **65 file / 54 341 972 B** nhưng kỹ năng nằm ba folder khác nhau
-  (`.agents/skills/legado-source-kit|creation|devtools/`), còn nguồn vBook thì nằm ở `extensions/` trong khi
-  `docs/vbook/`, `memory/` gọi nó là "lane vBook". Người dùng yêu cầu: một thư mục skill Legado, một thư mục skill
-  vbook-ext lấy từ `kychitoge/vbook-ext`, hai mục chứa hai loại nguồn riêng, dọn rác, **không** xoá `dict.zip`.
-- **Số đo trước/sau:** 65 file / 54 341 972 B → **458 file / 58 092 362 B**. Phần thêm gần như đúng bằng bản vendor:
-  `vbook/skill/` **383 file / 3 721 815 B** (đo `du -cb` bản clone, khớp 100% sau copy; `git ls-files vbook/skill`
-  cũng ra **383** ⇒ `.gitignore` đi kèm không chặn file nào). Phần gộp: 3 folder skill (20 + 3 + 4 file) →
-  **một** folder `legado/skill/` **28 file / 211 383 B**. Quét rác thật: **0** file `.DS_Store` / `.pyc` / `.log`,
-  **0** thư mục rỗng, **0** `node_modules` được theo dõi — "dọn rác" ở đây do đó là dọn **đường dẫn và layout**,
-  không phải dung lượng.
-- **Ba cái bẫy đo được:**
-  1. `vbook/studio/studio.js` (**34 664 B** sau sửa) định nghĩa mọi đường dẫn từ `__dirname`
-     (`REPO_DIR = STUDIO_DIR/../..`), nên dời folder mà không sửa hằng số là `pack` ghi zip ra chỗ khác, `install`
-     tìm sai nguồn. Sửa đúng **3** dòng (`REBUILD_EXT_DIR`, `REPO_ZIPS_DIR`, thêm `VBOOK_DIR`), kiểm chứng bằng
-     `node --check` (OK) + chạy thật `studio.js help` (in đủ 5 lệnh) và `studio.js scan` (đi tới bước ADB rồi mới fail
-     vì sandbox không có `adb`; trước đó script sẽ chết vì path nếu sửa sai).
-  2. Catalog không lưu đường dẫn tương đối: 194 entry trong `plugin.json` cũ chứa raw URL
-     `.../main/extensions/zips/<id>.zip`. Đổi tên folder sang `vbook/` khiến **mọi entry cũ mất tác dụng** — may là chúng
-     vốn đã chết vì zip bị xoá ở lượt trước; ghi thẳng vào README/decisions để sau này không tưởng còn dùng được.
-  3. `sed` với `--include="*.md" --include="*.py"...` **bỏ qua file không đuôi**, cụ thể là `.gitignore`: sau sweep,
-     `git check-ignore -v vbook/studio/scan_all_report.json` trả rỗng ⇒ rule vẫn ghi `extensions/studio/...`.
-     Luôn xác minh ignore rule bằng `git check-ignore -v`, đừng tin rằng đã thay.
-- **Nguyên tắc hoá được ba việc:**
-  - Vendor của repo khác thì copy **nguyên trạng + một file ghi nguồn** (`vbook/UPSTREAM.md`: commit `6538d15`,
-    số đo, quy ước `extensions-src/` vs `extensions/`, và dòng "repo gốc không có LICENSE"). Không xoá file "thừa"
-    của họ (`qr.png` 185 757 B, `*.vsix` 227 600 B) khi người dùng nói "lấy hết".
-  - Lane của repo thì đặt cạnh nhau: `legado/{skill,books,rss}` và `vbook/{skill,studio,sources,zips,icons}`;
-    hai entry point mà app thật sự đọc (`plugin.json`, `sources.json`) vẫn ở root — đây là ngoại lệ có chủ đích,
-    ghi rõ trong README chứ không giấu.
-  - Thư mục trống vẫn phải có `README.md` nói khuôn file + lệnh tạo ra nó; `.gitkeep` không tự giải thích được gì.
-- **Việc suýt làm sai (đã tự bác trong lượt):** thêm `vbook/zips/`, `vbook/icons/` vào `.gitignore` — sai, vì đó là
-  **sản phẩm phát hành** app tải qua raw URL; revert ngay trong lượt, chỉ giữ ignore `scan_all_report.json`.
-- **Chắt sang đâu:** cập nhật mục **E** của `references/10` (đính chính "đừng sửa file"), `README.md`,
-  `.agents/AGENTS.md`, `docs/README.md`, `docs/project/architecture.md` (cây mới), `docs/project/decisions.md`
-  (2 mục 05-12), `memory/semantic/architecture-map.md`. `memory/episodic/*` **không** đổi — nhật ký giữ nguyên
-  đường dẫn của thời điểm nó viết.
+- **Triệu chứng:** sau lượt chép skill sang `hongtrantiende/Extransion-TTC`, repo đó có **ba** folder skill
+  (`.agents/skills/legado-source-kit|creation|devtools/`) nhưng nguồn vBook lại nằm ở `extensions/` — tức hai "lane" bị
+  trộn. Người dùng yêu cầu một folder skill Legado, một folder skill vbook-ext lấy từ `kychitoge/vbook-ext`, hai mục
+  nguồn riêng, dọn rác, và **không** xoá `dict.zip` (app dùng tải file qt).
+- **Số đo:** trước **65 file / 54 341 972 B** → sau **458 file / 58 092 362 B** (main `33f1f97`). Vendor
+  `kychitoge/vbook-ext` @ `6538d15` = **383 file / 3 721 815 B** vào `vbook/skill/` (`rsync -a --exclude .git`, copy xong
+  `git ls-files vbook/skill` vẫn **383** ⇒ `.gitignore` của họ không chặn file nào). Gộp skill: 3 folder (20 + 3 + 4
+  file) → `legado/skill/` **28 file / 211 383 B**, sửa đúng **9** chỗ link nội bộ. Quét rác thật: **0** `.DS_Store`,
+  **0** `.pyc`, **0** `.log`, **0** `node_modules` tracked, **0** thư mục rỗng — nên "dọn rác" chỉ nghĩa là dọn layout.
+- **Bài học 1 — đừng tin folder trống, hãy đọc cách nó sinh đường dẫn:** `studio.js` (**34 664 B** sau sửa) đặt
+  `REPO_DIR = STUDIO_DIR/../..` và mọi thư mục con suy từ đó. Dời `extensions/studio` → `vbook/studio` mà không sửa
+  hằng số thì `pack` ghi zip sai chỗ. Kiểm chứng không cần điện thoại: `node --check`, chạy `studio.js help` (in đủ 5
+  lệnh) và `scan` (chỉ chết ở bước `adb: not found`, tức phần đường dẫn đã sống), cộng in `path.resolve` của 6 hằng.
+- **Bài học 2 — catalog là URL tuyệt đối, không phải đường dẫn repo:** 194 entry cũ trỏ
+  `.../main/extensions/zips/<id>.zip`; đổi tên folder làm mọi entry mất tác dụng. Phải ghi thẳng vào README/decisions.
+- **Bài học 3 — verify có thể làm bẩn repo:** để chạy studio phải `npm i jszip`, npm lập tức nâng `package.json`
+  `^3.10.1` → `^3.10.2` và viết lại `package-lock.json`. Chỉ thấy khi đọc `git diff` trước commit; khôi phục 2 file từ
+  commit trước, xoá `node_modules`. Luật mới: **mọi lần cài dependency để verify đều phải soi diff file khoá trước khi commit**.
+- **Bài học 4 — hai chỗ dễ nhầm khi "làm cho sạch":** (a) suýt gitignore `vbook/zips/` + `vbook/icons/` — sai, đó là sản
+  phẩm app tải qua raw URL; (b) `sed --include="*.md"` bỏ qua file không đuôi nên `.gitignore` không được đổi — chỉ ra
+  bằng `git check-ignore -v` trả rỗng. Kết luận: luôn verify rule ignore bằng `git check-ignore -v`.
+- **Bài học 5 — vendor thì chép nguyên trạng + một file ghi nguồn:** `vbook/UPSTREAM.md` (**3 216 B**) ghi commit,
+  số đo từng nhánh, quy ước `extensions-src/` vs `extensions/`, và việc repo gốc **không có LICENSE**. Trong 20 788 dòng
+  vendor có CJK và một emoji U+1F44D (file `extension-api.md`) — giữ nguyên, vì sửa là mất khả năng đối chiếu; ràng buộc
+  "0 CJK/emoji" chỉ áp cho **598** dòng mình viết.
+- **Bài học 6 — script quét số tự tham chiếu phải khoanh vùng theo mục:** ở lượt này vòng fixpoint cập nhật các con
+  số byte của folder skill đã **sửa cả dòng lịch sử** trong `docs/dev/operating-knowledge.md` (đổi `## 1`…`## 18` thành
+  `## 23`, đổi "66 344 B / 21 heading" thành số hiện tại). Ba chỗ đó được khôi phục nguyên văn HEAD; số mới chỉ ghi ở
+  mục mới. Luật: mỗi mục nhật ký là ảnh chụp tại thời điểm viết, script thay số phải chạy trong phạm vi một `###`.
+- **Chắt sang đâu:** `references/10` mục E (thêm bullet đính chính "đừng sửa file" + case vendor); số liệu đầy đủ ở
+  `docs/dev/operating-knowledge.md` §4.70 và `docs/dev/source-knowledge.md` §4.48. Hai bản sao skill giờ **cố ý lệch về
+  cấu trúc** (bản này 20 file, bản kia 28 file), nội dung §1–§23 vẫn một nguồn.

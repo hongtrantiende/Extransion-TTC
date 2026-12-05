@@ -4,6 +4,10 @@
 > Case study hoàn chỉnh: **Báo Mới (`https://baomoi.com`)** — site không có RSS, phải dùng rule HTML + JS đọc `__NEXT_DATA__` để lấy đúng ảnh; **Truyện QQ (`https://truyenqqko.com`)** — feed chapter mới, content là ảnh chapter.
 >
 > **Archive:** bản vận hành gọn hiện nằm ở `docs/legado/rss.md`; file này giữ chi tiết lịch sử/case study, không phải nguồn chuẩn.
+> **Trạng thái 05-12-2026:** repo đang có **2** nguồn RSS (`manga18fx-rss` 10 875 B, 27 tab; `sang-tac-viet-rss`
+> 8 073 B, 33 tab) trong `legado/rss/`; `baomoi` và `truyenqq` dưới đây là case study lịch sử, bản JSON nằm ở
+> branch/tag `backup/pre-cleanup-20261205`. Bài học còn hiệu lực: file xuất từ app là array một phần tử phải bóc ra
+> object, và `ruleContent` **được phép rỗng** để app mở article bằng WebView (nơi `preloadJs` gắn nút thêm vào kệ).
 
 ---
 

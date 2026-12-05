@@ -1,35 +1,53 @@
-# 09 — Kho nguồn: 22 file trong `.qoder/sources/` (đếm thật 05-12-2026)
+# 09 — Kho nguồn Legado: **19** book source + **2** RSS source (đo thật 05-12-2026)
 
-`.qoder/sources/README.md` từng ghi "21 tệp JSON" — **đã lỗi thời**: đo lại là **22** file
-(**20** `BookSource` trong đó 1 bản `sang-tac-viet.pristine.json` để đối chiếu, + **2** `RssSource`).
+Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
+lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
+Bản trước đợt dọn là **10** book source (286 789 B) và **2** RSS source (3 file JSON, 11 299 B), đã xoá ở commit
+`622936d`; khôi phục bằng `git checkout backup/pre-cleanup-20261205 -- legado/books legado/rss`.
 
-| File | Tên nguồn | Domain | `customOrder` | Bấm cỡ | Ghi chú quy trình |
-|---|---|---|---|---|---|
-| `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | **-10** | 36 134 B | |
-| `sang-tac-viet.json` | Sangtacviet | sangtacviet.com | -1 | 19 446 B | nội dung qua `java.evalWebView` (04 §Lớp 7) |
-| `sang-tac-viet.pristine.json` | Sangtacviet | sangtacviet.com | -1 | 18 730 B | bản gốc để so |
-| `sto9.json` | Sto9 | sto9.com | 0 | 7 320 B | Cloudflare, 4 lỗi chỉ máy thật lộ (§8) |
-| `talebed.json` | Talebed | www.talebed.com | 0 | 28 116 B | tab không phân trang (§15) |
-| `topxx.json` | Topxx | topxx.vip | 0 | 8 153 B | |
-| `truyenfull.json` | Truyenfull | truyenfull.live | 0 | 13 569 B | bìa mờ → fan-out + memo (§11) |
-| `webtruyenchu.json` | Webtruyenchu | webtruyenchu.com | 0 | 10 137 B | Next.js, API JSON sau SSR (§12) |
-| `wikicv.json` | Wikicv | wikicv.org | 0 | 4 415 B | |
-| `xtruyen.json` | Xtruyen | xtruyen.vn | 0 | 17 144 B | |
-| `docln.json` | Docln | **docln.sbs** | 3 | 20 938 B | đổi domain vì TLS (§4.58) |
-| `manga18fx.json` | Manga18fx | manga18fx.com | 3 | 9 765 B | |
-| `damconuong.json` | Damconuong | damconuong.help/ | 10 | 18 092 B | |
-| `alicesw.json` | Alicesw | www.alicesw.tw | 15 | 12 683 B | |
-| `feixingwen.json` | **Feixingwen** | feixingwen.com | **96** | **16 154 B** | chuẩn nhất hiện nay: 3 lớp chống thu thập + 2 template, đo đủ 5/5 target |
-| `macthu.json` | Macthu | macthu.fun | **97** | 9 436 B | SSR RSC, hai bẫy cú pháp rule; bìa `/240/` còn treo |
-| `lcread.json` | Lcread | lcread.com | **98** | 21 505 B | **đã có trong DB** (order 18) |
-| `nmkl.json` | Nmkl | nmkl.site | **99** | 10 667 B | **chưa vào DB** |
-| `hentaiz.json` | Hentaiz | hentaiz.bot | — | 10 295 B | còn lỗi `@css:` lặp sau `||` |
-| `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | — | 10 843 B | còn lỗi `@css:` lặp sau `||` |
-| `manga18fx-rss.json` | Manga18fx (RSS) | — | 2 | 10 883 B | `RssSource` |
-| `sang-tac-viet-rss.json` | Sáng Tác Việt (RSS) | — | 1 | 8 081 B | `RssSource`, tên có dấu |
+Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
-**DB máy (đo 05-12):** **33** nguồn, `GET /getBookSources` = 200 / 986 141 B / 2,934 s.
-`Feixingwen` (96) và `Macthu` (97) đã có; `Lcread` hiện order **18**; `Nmkl` **chưa có**.
+| Đường dẫn | File | Byte |
+|---|---:|---:|
+| `legado/books/*.json` | **19** | **284 812** |
+| `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **292 433** |
 
-**Quy ước đặt tên (đã chốt, đừng bàn lại):** `bookSourceName` = nhãn chính của domain, viết hoa chữ cái đầu,
-giữ phần còn lại; thương hiệu thật nằm trong `bookSourceComment`.
+Đo trong nội dung JSON: **896** tab khám phá, **642** chỗ `{{page}}`, **156** khối `@js:`; **17/19** nguồn đặt
+`exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
+
+| File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
+|---|---|---|---:|---:|---|
+| `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | 20 | -10 | nhiều `@js:` nhất (**29**), nguồn chữ Hán→Việt có bộ từ điển tên |
+| `sang-tac-viet.json` | Sangtacviet | sangtacviet.com | 66 | -1 | nội dung qua `java.evalWebView` (`references/04` lớp 7), `lastUpdateTime` = 0 |
+| `sto9.json` | Sto9 | sto9.com | 20 | 0 | Cloudflare, 4 lỗi chỉ máy thật lộ (`references/08`) |
+| `talebed.json` | Talebed | www.talebed.com | 37 | 0 | tab không phân trang (`experience.md` §15), 26 khối `@js:` |
+| `topxx.json` | Topxx | topxx.vip | 28 | 0 | nhóm `Video 18+` |
+| `truyenfull.json` | Truyenfull | truyenfull.live | 60 | 0 | bìa mờ → fan-out + memo (`experience.md` §11) |
+| `webtruyenchu.json` | Webtruyenchu | webtruyenchu.com | 25 | 0 | Next.js, gọi API JSON sau SSR (`experience.md` §12) |
+| `wikicv.json` | Wikicv | wikicv.org | 3 | 0 | khuôn chuỗi `Tên::URL`, **0** khối `@js:` — nguồn đơn giản nhất |
+| `xtruyen.json` | Xtruyen | xtruyen.vn | 50 | 0 | `checkKeyWord` = "Thần Đạo Đan Tôn" |
+| `docln.json` | Docln | **docln.sbs** | 61 | 3 | đổi domain vì bắt tay TLS chết (`docs/legado/books.md`), decode `xor_shuffle` |
+| `manga18fx.json` | Manga18fx | manga18fx.com | 29 | 3 | đi qua `img01` + header `Host` để vòng qua chặn SNI |
+| `damconuong.json` | Damconuong | damconuong.help | **207** | 10 | nhiều tab nhất, `exploreUrl` nối bằng `&&` |
+| `alicesw.json` | Alicesw | www.alicesw.tw | 38 | 15 | API JSON `/api/v1/books?page={{page}}` |
+| `feixingwen.json` | Feixingwen | feixingwen.com | 15 | **96** | chuẩn nhất hiện nay: 3 lớp chống thu thập, 2 template, đo đủ 5/5 target |
+| `macthu.json` | Macthu | macthu.fun | 40 | **97** | SSR thuần, hai bẫy cú pháp rule |
+| `lcread.json` | Lcread | lcread.com | 39 | **98** | GBK + JSONP `?dowhat=query` |
+| `nmkl.json` | Nmkl | nmkl.site | 10 | **99** | WordPress, cố ý không đặt `tocUrl` |
+| `hentaiz.json` | Hentaiz | hentaiz.bot | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
+| `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
+
+Hai `RssSource` (`legado/rss/`):
+
+| File | `sourceName` | tab/sort | bytes | ghi chú |
+|---|---|---:|---:|---|
+| `manga18fx-rss.json` | Manga18fx (RSS) | **27** (`sortUrl`) | 10 875 | `ruleContent` **để trống** để mở WebView, nút "+ Thêm vào kệ" trong `preloadJs` |
+| `sang-tac-viet-rss.json` | Sáng Tác Việt (RSS) | **33** (`sortUrl`) | 8 073 | endpoint HTML `/io/searchtp/searchBooks`, `p={{page}}` |
+
+**Luật validate mới (đợt dựng lại 05-12):** `ruleDescription` bắt buộc rỗng, còn `ruleContent` được phép **rỗng có chủ
+đích** — để trống thì app mở bài bằng WebView của chính nguồn RSS, nơi `preloadJs` gắn nút thêm vào kệ; nếu có nội
+dung thì phải bắt đầu bằng `@js:`. Xem `scripts/catalog.py` `validate_rss()`.
+
+**Quy ước đặt tên (đã chốt, đừng bàn lại):** `bookSourceName` = nhãn chính của domain, viết hoa chữ cái đầu, giữ phần
+còn lại; thương hiệu thật (kể cả chữ Hán) nằm trong `bookSourceComment`, không nằm ở tên.

@@ -1,0 +1,54 @@
+{
+  "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Webtruyenchu. Nhan cu dung khi lam nguon: Web Truyện Chữ. Web Truyện Chữ — webtruyenchu.com, truyện chữ tiếng Việt (Next.js App Router render SSR, không chắn bot nên tải bằng curl thường được). Cấu trúc đã KIỂM CHỨNG trên HTML/API thật ngày 26-11-2026:\n- Phân trang 0-BASED ở toàn bộ danh sách HTML: ?page=0 == không có tham số == trang đầu. searchUrl/exploreUrl dùng {{page - 1}} (engine phân tích {{...}} với biến page, Double nguyên in %.0f — docs/dev/source-knowledge.md §4.34).\n- Tìm kiếm: /tim-kiem?q=<từ khoá>&page=<0-based> — SSR, từ khoá 'tien' ra 28 kết quả. Mỗi item = <article> (cả 4 loại trang danh sách đều dùng article: tìm kiếm/thể loại/danh-sach 24 item, BXH 30 item) gồm h3 a (tên + /truyen/<slug>), p.truncate (tác giả — BXH không có, để trống), span.rounded-full (nhãn trạng thái 'Hoàn thành'/'Đang ra' — trang the-loai không in nhãn), img src = CDN img.webtruyenchu.com.\n- Khám phá: /danh-sach?sapXep=cap_nhat (mới cập nhật), ?trangThai=HOAN_THANH, ?trangThai=DANG_RA; /bang-xep-hang?khoang=tuan|thang|all (30 item, 1 trang, không phân trang); 16 thể loại /the-loai/<slug>?page={{page - 1}}.\n- Bìa: ảnh gốc PNG/JPEG rất nặng (843KB-494KB) nên mọi nơi đều bọc https://webtruyenchu.com/_next/image?url=<encodeURIComponent(src)>&w=384&q=75 (384x577, ~140KB, đổi được tham số w) — danh sách và trang sách dùng CÙNG một URL để app trúng đệm Coil, không tải lại khi mở chi tiết.\n- Trang sách /truyen/<slug>: h1 tên, a[href*=\"/tac-gia/\"] tác giả, span.rounded-full trạng thái, a[href^=\"/the-loai/\"] thể loại (trang sách chỉ có đúng các link thể loại này), p.whitespace-pre-line giới thiệu (text trong đó có xuống dòng thật → @textNodes giữ nguyên), meta og:image bìa. KHÔNG điền wordCount: site chỉ có '3613 chương' mà UI in nhãn 'Số từ'. 'Đọc từ đầu' là link CHƯƠNG 1 nên không dùng link đầu trang làm chương mới nhất — chương mới nhất nằm trong <ol> ĐẦU TIÊN (mục 'Chương mới nhất'), li đầu có hai span con: 'C.3613:' và tiêu đề bắt đầu bằng 'Chương' → bắt span span:containsOwn(Chương).\n- Mục lục: API JSON công khai GET /api/truyen/<slug>/chuong?page=<0-based>&size=<M> trả {success, data:[{soChuong,ten,slug,ngayDang,luotXem}], meta:{page,size,totalElements,totalPages}} — size bị chặn cứng 200 (xin 4000 vẫn chỉ 200), 3613 chương cần 19 trang. ruleBookInfo.tocUrl sinh URL trang 0, nextTocUrl đọc meta.totalPages rồi sinh một lần hết các trang còn lại (mỗi dòng một URL) để app tải SONG SONG như truyenfull (§4.31); các trang sau được app gọi với getNextUrl=false nên không đọc lại nextTocUrl. chapterUrl nối slug từ baseUrl API (split('/')[5]) với result.slug.\n- Nội dung: /truyen/<slug>/<chapter-slug>, article.doc-noidung đầy <p> sạch (hội thoại bắt đầu '- '). KHÔNG khai nextContentUrl — nút chuyển trang của site sang CHƯƠNG KẾ tiếp, khai vào sẽ dán nhầm nguyên chương sau (bài học sto9/truyenfull).\n- Đã chạy đủ 5 target trên máy thật lượt 26-11-2026 (search 24 item; Info đủ trường; TOC đủ chương ở cả 3 kiểu: fan-out 2096 chương/10 trang, chuỗi 306 chương/2 trang, vào giữa trang 5 vẫn ra 1002→2613 chương; BXH 30 item; thể loại trang 2; nội dung chương đầu và chương 3612 đều sạch). Ghi chú: kind của một vài sách có tên tác giả (vd 'J Thần') là vì site tự tạo link /the-loai/j-than — dữ liệu thật của site, không phải rule sai. Chi tiết kiểm chứng: docs/dev/source-knowledge.md §4.34.",
+  "bookSourceGroup": "Tiếng Việt; webtruyenchu",
+  "bookSourceName": "Webtruyenchu",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://webtruyenchu.com",
+  "bookUrlPattern": "https?://webtruyenchu\\.com/truyen/[^/]+/?$",
+  "customOrder": 0,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "exploreUrl": "[{\"title\": \"☆ DANH SÁCH ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Mới cập nhật\", \"url\": \"https://webtruyenchu.com/danh-sach?sapXep=cap_nhat&page={{page - 1}}\"}, {\"title\": \"Truyện full\", \"url\": \"https://webtruyenchu.com/danh-sach?trangThai=HOAN_THANH&page={{page - 1}}\"}, {\"title\": \"Đang ra\", \"url\": \"https://webtruyenchu.com/danh-sach?trangThai=DANG_RA&page={{page - 1}}\"}, {\"title\": \"☆ BẢNG XẾP HẠNG ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"BXH tuần\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=tuan\"}, {\"title\": \"BXH tháng\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=thang\"}, {\"title\": \"BXH mọi thời đại\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=all\"}, {\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Huyền Huyễn\", \"url\": \"https://webtruyenchu.com/the-loai/huyen-huyen?page={{page - 1}}\"}, {\"title\": \"Huyền huyễn - Tiên hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/huyen-huyen-tien-hiep?page={{page - 1}}\"}, {\"title\": \"Quý Việt Nhân\", \"url\": \"https://webtruyenchu.com/the-loai/quy-viet-nhan?page={{page - 1}}\"}, {\"title\": \"Tiên Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/tien-hiep?page={{page - 1}}\"}, {\"title\": \"Hệ thống\", \"url\": \"https://webtruyenchu.com/the-loai/he-thong?page={{page - 1}}\"}, {\"title\": \"Võ Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/vo-hiep?page={{page - 1}}\"}, {\"title\": \"Dị giới\", \"url\": \"https://webtruyenchu.com/the-loai/di-gioi?page={{page - 1}}\"}, {\"title\": \"Thăng cấp lưu\", \"url\": \"https://webtruyenchu.com/the-loai/thang-cap-luu?page={{page - 1}}\"}, {\"title\": \"Sảng Văn\", \"url\": \"https://webtruyenchu.com/the-loai/sang-van?page={{page - 1}}\"}, {\"title\": \"Lịch sử\", \"url\": \"https://webtruyenchu.com/the-loai/lich-su?page={{page - 1}}\"}, {\"title\": \"Hậu cung\", \"url\": \"https://webtruyenchu.com/the-loai/hau-cung?page={{page - 1}}\"}, {\"title\": \"Trinh thám\", \"url\": \"https://webtruyenchu.com/the-loai/trinh-tham?page={{page - 1}}\"}, {\"title\": \"Khoa Huyễn\", \"url\": \"https://webtruyenchu.com/the-loai/khoa-huyen?page={{page - 1}}\"}, {\"title\": \"Tu chân\", \"url\": \"https://webtruyenchu.com/the-loai/tu-chan?page={{page - 1}}\"}, {\"title\": \"Kiếm Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/kiem-hiep?page={{page - 1}}\"}, {\"title\": \"Đồng nhân\", \"url\": \"https://webtruyenchu.com/the-loai/dong-nhan?page={{page - 1}}\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://webtruyenchu.com/\"}",
+  "lastUpdateTime": 1795675856340,
+  "loginUrl": "",
+  "respondTime": 180000,
+  "searchUrl": "https://webtruyenchu.com/tim-kiem?q={{key}}&page={{page - 1}}",
+  "ruleSearch": {
+    "bookList": "@css:article",
+    "name": "@css:h3 a@text",
+    "bookUrl": "@css:h3 a@href",
+    "author": "@css:p.truncate@text",
+    "kind": "@js:(function(){var b=result.select('span.rounded-full').first();return b?String(b.text()).trim():''})()",
+    "coverUrl": "@js:(function(){var im=result.select('img').first();var u=im?String(im.attr('src')):'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()",
+    "checkKeyWord": "tien"
+  },
+  "ruleExplore": {
+    "bookList": "@css:article",
+    "name": "@css:h3 a@text",
+    "bookUrl": "@css:h3 a@href",
+    "author": "@css:p.truncate@text",
+    "kind": "@js:(function(){var b=result.select('span.rounded-full').first();return b?String(b.text()).trim():''})()",
+    "coverUrl": "@js:(function(){var im=result.select('img').first();var u=im?String(im.attr('src')):'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()"
+  },
+  "ruleBookInfo": {
+    "name": "@css:h1@text",
+    "author": "@css:a[href*=\"/tac-gia/\"]@text",
+    "kind": "@js:(function(){var h=String(result);var k=[];var m=h.match(/class=\"[^\"]*rounded-full[^\"]*\"[^>]*>([^<]{1,40})</);if(m){k.push(m[1].trim())}var r=/href=\"\\/the-loai\\/[^\"]+\"[^>]*>([^<]+)</g;var x;while((x=r.exec(h))){var t=x[1].trim();if(t&&k.indexOf(t)<0){k.push(t)}}return k.join(', ')})()",
+    "intro": "@css:p.whitespace-pre-line@textNodes",
+    "coverUrl": "@js:(function(){var h=String(result);var m=h.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/);if(!m){m=h.match(/content=\"([^\"]+)\"\\s+property=\"og:image\"/)}var u=m?m[1]:'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()",
+    "lastChapter": "@css:ol li:first-child span span:containsOwn(Chương)@text",
+    "tocUrl": "@js:(function(){var u=String(baseUrl);var s=u.substring(u.lastIndexOf('/truyen/')+8).replace(/\\/$/,'');if(s.indexOf('/')>-1){s=s.substring(0,s.indexOf('/'))}return 'https://webtruyenchu.com/api/truyen/'+s+'/chuong?page=0&size=200'})()"
+  },
+  "ruleToc": {
+    "chapterList": "$.data[*]",
+    "chapterName": "$.ten",
+    "chapterUrl": "@js:'https://webtruyenchu.com/truyen/'+String(baseUrl).split('/')[5]+'/'+String(result.slug)",
+    "nextTocUrl": "@js:(function(){var o=JSON.parse(String(result));var m=o.meta||{};var tp=m.totalPages||1;var pg=m.page||0;var u=String(baseUrl).split('?')[0];var out=[];for(var i=pg+1;i<tp;i++){out.push(u+'?page='+i+'&size=200')}return out.join('\\n')})()"
+  },
+  "ruleContent": {
+    "content": "@css:article.doc-noidung p@textNodes"
+  },
+  "weight": 0
+}

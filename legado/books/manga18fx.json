@@ -1,0 +1,56 @@
+{
+  "bookSourceComment": "Manga18fx — nhà mạng chặn theo SNI với tên miền trần manga18fx.com (đóng TCP khi ClientHello mang SNI đó, kể cả OkHttp lẫn WebView), trong khi img01.manga18fx.com không bị chặn và trùng IP Cloudflare. Nguồn này vì vậy gọi trang qua img01.manga18fx.com kèm header \"Host: manga18fx.com\" để Cloudflare route đúng zone; Trang sách/mục lục/tìm kiếm chạy tốt với cách này.\nSỬA LÚT 26-11-2026: header Host đặt ở mức nguồn dính vào CẢ request ảnh — ảnh trên img01 bị trả 403 vì Host/SNI lệch zone (đo trên máy thật: ảnh kèm Host = HTTP 403, 915 bytes HTML; ghi đè Host=img01 bằng đuôi {\"headers\":...} = ảnh thật ~253KB). Vậy MỌI URL ảnh (bìa ở Info/Search/Explore và toàn bộ ảnh chương trong ruleContent) đều có đuôi ,{\"headers\":{\"Host\":\"img01.manga18fx.com\"}} để app ghi đè Host cho riêng request ảnh (AnalyzeUrl parse đuôi này, option headers đè lên header nguồn — AnalyzeUrl.kt:263). Đuôi này là convention chuẩn của fork: imgPattern (AppPattern.kt:12) đọc được src=\"URL,{...}\" và cả reader (ReaderBodyOnlyFilter) lẫn tải (BookHelp.flowImages) dùng chung regex đó.\nSỬA LÚT 2 26-11-2026: ảnh chương KHÔNG nằm cố định trên img01 — mỗi truyện chia subdomain riêng (Secret Class: img01/chapters/...; Wireless Onahole, MILF Exchange Plan: img02/uploads/...). Đuôi Host cứng img01 làm ảnh img02 trả 404 (curl: img02+Host img01 = 404 548B HTML). Fix: rule tách host gốc của từng URL ảnh, LUÔN viết lại host kết nối thành img01.manga18fx.com (SNI-an toàn, Cloudflare route theo header Host nên img01-connect + Host img02 vẫn trả đúng ảnh — curl 200, 1.041.746B JPEG) và gắn đuôi Host override = host gốc. Ảnh img01/bare-domain giữ nguyên hành vi cũ (Host img01). Bìa cũng áp cùng logic (og:image/img data-src có thể ở imgNN).\nNguồn truyện tranh 18+ Manga18fx (web tiếng Anh, giữ tên truyện/tác giả tiếng Anh).\n• 26 tab Khám phá: Cập nhật / Định dạng / Thể loại (có phân trang).\n• Tìm kiếm: gõ tên tiếng Anh (vd 'secret class').\n• Chương gồm nhiều ảnh, dựng thẻ <img> từ <div class=\"page-break\"> (data-src), đổi domain sang img01 rồi gắn đuôi Host override.\n• Nếu báo lỗi ảnh: bật cookiejar và để nguyên header Referer.\n• Danh sách chương mới nhất ở trên (theo web); nút Sắp xếp trong màn Mục lục đổi chiều.\n• Web có hộp thoại xác nhận tuổi — chỉ là modal, không cần đăng nhập.",
+  "bookSourceGroup": "Tranh 18+,Comic",
+  "bookSourceName": "Manga18fx",
+  "bookSourceType": 2,
+  "bookSourceUrl": "https://manga18fx.com",
+  "bookUrlPattern": "https?://(?:www\\.|img01\\.)?manga18fx\\.com/manga/[^/]+/?$",
+  "customButton": false,
+  "customOrder": 3,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "eventListener": false,
+  "exploreUrl": "[{\"title\": \"🔥 CẬP NHẬT\", \"url\": \"https://img01.manga18fx.com/\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Mới nhất\", \"url\": \"https://img01.manga18fx.com/page/{{page}}\"}, {\"title\": \"Hot\", \"url\": \"https://img01.manga18fx.com/hot-manga?page={{page}}\"}, {\"title\": \"🎌 ĐỊNH DẠNG\", \"url\": \"https://img01.manga18fx.com/\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Manhwa (Hàn)\", \"url\": \"https://img01.manga18fx.com/manga-genre/manhwa/{{page}}\"}, {\"title\": \"Manhua (Trung)\", \"url\": \"https://img01.manga18fx.com/manga-genre/manhua/{{page}}\"}, {\"title\": \"Không che\", \"url\": \"https://img01.manga18fx.com/manga-genre/uncensored-manhwa/{{page}}\"}, {\"title\": \"📚 THỂ LOẠI\", \"url\": \"https://img01.manga18fx.com/\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Hành động\", \"url\": \"https://img01.manga18fx.com/manga-genre/action/{{page}}\"}, {\"title\": \"Người lớn 18+\", \"url\": \"https://img01.manga18fx.com/manga-genre/adult/{{page}}\"}, {\"title\": \"Phiêu lưu\", \"url\": \"https://img01.manga18fx.com/manga-genre/adventure/{{page}}\"}, {\"title\": \"Hài hước\", \"url\": \"https://img01.manga18fx.com/manga-genre/comedy/{{page}}\"}, {\"title\": \"Drama\", \"url\": \"https://img01.manga18fx.com/manga-genre/drama/{{page}}\"}, {\"title\": \"Ecchi\", \"url\": \"https://img01.manga18fx.com/manga-genre/ecchi/{{page}}\"}, {\"title\": \"Fantasy\", \"url\": \"https://img01.manga18fx.com/manga-genre/fantasy/{{page}}\"}, {\"title\": \"Harem\", \"url\": \"https://img01.manga18fx.com/manga-genre/harem/{{page}}\"}, {\"title\": \"Isekai\", \"url\": \"https://img01.manga18fx.com/manga-genre/isekai/{{page}}\"}, {\"title\": \"Trưởng thành\", \"url\": \"https://img01.manga18fx.com/manga-genre/mature/{{page}}\"}, {\"title\": \"Bí ẩn\", \"url\": \"https://img01.manga18fx.com/manga-genre/mystery/{{page}}\"}, {\"title\": \"Tâm lý\", \"url\": \"https://img01.manga18fx.com/manga-genre/psychological/{{page}}\"}, {\"title\": \"Lãng mạn\", \"url\": \"https://img01.manga18fx.com/manga-genre/romance/{{page}}\"}, {\"title\": \"Học đường\", \"url\": \"https://img01.manga18fx.com/manga-genre/school-life/{{page}}\"}, {\"title\": \"Seinen\", \"url\": \"https://img01.manga18fx.com/manga-genre/seinen/{{page}}\"}, {\"title\": \"Shoujo\", \"url\": \"https://img01.manga18fx.com/manga-genre/shoujo/{{page}}\"}, {\"title\": \"Shounen\", \"url\": \"https://img01.manga18fx.com/manga-genre/shounen/{{page}}\"}, {\"title\": \"Siêu nhiên\", \"url\": \"https://img01.manga18fx.com/manga-genre/supernatural/{{page}}\"}, {\"title\": \"Giật gân\", \"url\": \"https://img01.manga18fx.com/manga-genre/thriller/{{page}}\"}, {\"title\": \"Bi kịch\", \"url\": \"https://img01.manga18fx.com/manga-genre/tragedy/{{page}}\"}, {\"title\": \"Trùng sinh\", \"url\": \"https://img01.manga18fx.com/manga-genre/reincarnation/{{page}}\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\", \"Referer\": \"https://manga18fx.com/\", \"Accept-Language\": \"en-US,en;q=0.9\", \"Host\": \"manga18fx.com\"}",
+  "lastUpdateTime": 1795679000000,
+  "respondTime": 180000,
+  "ruleBookInfo": {
+    "author": "@CSS:.author-content a@text||@CSS:.artist-content a@text",
+    "coverUrl": "@XPath://meta[@property='og:image']/@content@js:var u=String(result||'');if(u){var hm=u.match(/^https?:\\/\\/([^\\/]+)(\\/[\\s\\S]*)$/);if(hm){var h=hm[1];if(h==='manga18fx.com'||h==='www.manga18fx.com')h='img01.manga18fx.com';if(h.indexOf('manga18fx.com')>=0){u='https://img01.manga18fx.com'+hm[2];}else{u='https://'+h+hm[2];}u+=',{\"headers\":{\"Host\":\"'+h+'\"}}';}}u",
+    "intro": "@CSS:.dsct@text||@XPath://meta[@property='og:description']/@content",
+    "kind": "@CSS:.genres-content a@text",
+    "lastChapter": "@CSS:.row-content-chapter li:first-child a@text",
+    "name": "@CSS:h1@text"
+  },
+  "ruleContent": {
+    "content": "@js:\nvar b=String(result);\nvar re=/<img[^>]*>/g;\nvar out=[];\nvar m;\nwhile((m=re.exec(b))!==null){\n  var t=m[0];\n  if(!/class=\\\"[^\\\"]*\\bp\\d+/.test(t))continue;\n  var mm=t.match(/data-src=\"([^\"]+)\"/)||t.match(/src=\"([^\"]+)\"/);\n  if(!mm)continue;\n  var u=mm[1];\n  if(!u||u.indexOf('data:')===0)continue;\n  if(u.indexOf('//')===0)u='https:'+u;\n  var hm=u.match(/^https?:\\/\\/([^\\/]+)(\\/[\\s\\S]*)$/);\n  var host,path;\n  if(hm){host=hm[1];path=hm[2];}else{host='img01.manga18fx.com';path=u.charAt(0)==='/'?u:('/'+u);}\n  if(host==='manga18fx.com'||host==='www.manga18fx.com')host='img01.manga18fx.com';\n  if(host.indexOf('manga18fx.com')>=0){u='https://img01.manga18fx.com'+path;}else{u='https://'+host+path;}\n  out.push('<p><img src=\"'+u+',{\"headers\":{\"Host\":\"'+host+'\"}}\"></p>');\n}\nout.join('\\n');",
+    "title": "@CSS:h1@text"
+  },
+  "ruleExplore": {
+    "author": "",
+    "bookList": "@CSS:.page-item:lt(20)",
+    "bookUrl": "@CSS:h3 a@href",
+    "coverUrl": "@CSS:img@data-src||@CSS:img@src@js:var u=String(result||'');if(u){var hm=u.match(/^https?:\\/\\/([^\\/]+)(\\/[\\s\\S]*)$/);if(hm){var h=hm[1];if(h==='manga18fx.com'||h==='www.manga18fx.com')h='img01.manga18fx.com';if(h.indexOf('manga18fx.com')>=0){u='https://img01.manga18fx.com'+hm[2];}else{u='https://'+h+hm[2];}u+=',{\"headers\":{\"Host\":\"'+h+'\"}}';}}u",
+    "kind": "@CSS:.adult-badges@text",
+    "lastChapter": "@CSS:.chapter-item:first-child .chapter a@text",
+    "name": "@CSS:h3 a@text"
+  },
+  "ruleSearch": {
+    "author": "",
+    "bookList": "@CSS:.page-item:lt(20)",
+    "bookUrl": "@CSS:h3 a@href",
+    "checkKeyWord": "secret class",
+    "coverUrl": "@CSS:img@data-src||@CSS:img@src@js:var u=String(result||'');if(u){var hm=u.match(/^https?:\\/\\/([^\\/]+)(\\/[\\s\\S]*)$/);if(hm){var h=hm[1];if(h==='manga18fx.com'||h==='www.manga18fx.com')h='img01.manga18fx.com';if(h.indexOf('manga18fx.com')>=0){u='https://img01.manga18fx.com'+hm[2];}else{u='https://'+h+hm[2];}u+=',{\"headers\":{\"Host\":\"'+h+'\"}}';}}u",
+    "kind": "@CSS:.adult-badges@text",
+    "lastChapter": "@CSS:.chapter-item:first-child .chapter a@text",
+    "name": "@CSS:h3 a@text"
+  },
+  "ruleToc": {
+    "chapterList": "@js:var els = java.getElements('.row-content-chapter li'); var out = []; for (var i = els.size() - 1; i >= 0; i--) { out.push(els.get(i)); } out;",
+    "chapterName": "@CSS:a.chapter-name@text",
+    "chapterUrl": "@CSS:a.chapter-name@href"
+  },
+  "searchUrl": "https://img01.manga18fx.com/search?q={{key}}&page={{page}}",
+  "weight": 0
+}

@@ -87,8 +87,10 @@
 ## 2026-12-05 — Xoá toàn bộ nguồn đã xuất bản, repo chỉ còn cách làm nguồn
 
 **Quyết định:** xoá 194 extension (`extensions/zips` 9 623 998 B + `extensions/icons` 5 459 585 B + 91 file
-`extensions/sources` 447 112 B), 11 book source (`legado/books`, 287 191 B), 4 file RSS (`legado/rss`, 12 024 B),
-`plugin.json` (91 589 B, 194 entry), `sources.json`, `yckceo_sources.json` (1 315 193 B, 4 809 nguồn của người khác)
+`extensions/sources` 447 112 B), **10** book source JSON (`legado/books`, 286 789 B; cả folder 11 file / 287 191 B
+tính luôn README), **3** file JSON RSS (`legado/rss`, 11 299 B; cả folder 4 file / 12 024 B tính luôn README),
+`skill-tao-nguon-legado/` (bản skill cũ, đã được thay bằng kit `.agents/skills/`),
+`plugin.json` (91 589 B, 194 entry), `sources.json` (62 909 B), `yckceo_sources.json` (1 315 193 B, 4 809 nguồn của người khác)
 và `index.html` (28 698 B). Tổng **502 file / 17 427 611 B**. Trước khi xoá, đẩy branch + tag
 `backup/pre-cleanup-20261205` (commit `5efb7b2d2`, **545 file / 71 601 891 B**).
 
@@ -96,7 +98,8 @@ và `index.html` (28 698 B). Tổng **502 file / 17 427 611 B**. Trước khi xo
 muốn repo sạch, chỉ giữ lại quy trình + công cụ + dữ liệu từ điển của app.
 
 **Hệ quả:** app không còn tải được catalog nào từ repo này cho tới khi dựng lại; `plugin.json` và `sources.json` được
-tạo lại dưới dạng rỗng; validator chuyển từ "pass 0 lỗi" sang báo lane trống. Khôi phục:
+tạo lại dưới dạng rỗng; validator chuyển từ "pass 0 lỗi" sang báo lane trống (chỉ đúng cho tới thời điểm viết hai mục
+bên dưới). Khôi phục:
 `git checkout backup/pre-cleanup-20261205`.
 
 ## 2026-12-05 — Tái cấu trúc thành hai lane `legado/` và `vbook/`, gộp skill về MỘT folder
@@ -116,3 +119,25 @@ hằng số là dời được an toàn.
 **Hệ quả:** repo còn **458 file / 58 092 362 B** (từ 65 file / 54 341 972 B); `.agents/` chỉ còn 2 file; URL zip/icon
 trong catalog phải dùng `.../main/vbook/zips/...`, entry cũ trong bản backup trỏ `extensions/` nên chết; folder
 `extensions/` và `.agents/skills/` biến mất, vì vậy các tham chiếu cũ chỉ còn hợp lý trong `memory/episodic/`.
+
+## 2026-12-05 — Dựng lại toàn bộ nguồn Legado từ kho nguồn đã kiểm chứng
+
+**Quyết định:** không viết lại rule từ đầu, mà copy nguyên bộ nguồn Legado đã chạy thật trên điện thoại ở repo
+`hongtrantiende/novela-md3` (commit `eac542e88`, thư mục `.qoder/sources/`) vào `legado/`: **19** book source JSON
+(**284 812 B**, 896 tab khám phá, 642 `{{page}}`, 156 `@js:`) và **2** RSS source (**18 948 B**: `manga18fx-rss`
+10 875 B, `sang-tac-viet-rss` 8 073 B) kèm aggregate `legado/rss/sources.json` **19 177 B**; rebuild `sources.json`
+root thành **292 433 B / 19 phần tử**. Loại `sang-tac-viet.pristine.json` vì đó là bản đối chiếu, không phải nguồn hợp lệ.
+
+**Lý do:** yêu cầu là "làm lại toàn bộ cho nguồn legado". Rule viết lại theo suy đoán sẽ đánh mất các bẫy đã tốn công
+tìm ra (tab flexbox, `&&` nối tab, `ruleContent` rỗng để mở WebView, `@css:` đứng sau `||`). Bản copy là nguồn đã
+được test qua cầu nối app, nên thứ cần dựng lại là kho chứa và tài liệu, không phải rule.
+
+**Hệ quả:** `legado/` thành lane đầy đủ (**53 file** gồm 2 README + aggregate), app cài từ repo này có ngay 19 nguồn
+sách và 2 nguồn RSS. Hai phát hiện buộc sửa công cụ:
+
+- File RSS xuất từ app là **array một phần tử**; phải bóc ra object trước khi đặt vào `legado/rss/`, nếu không
+  validator báo "source must be an object".
+- `validate_rss()` bắt `ruleContent` phải là `@js:`, nhưng `manga18fx-rss` để trống `ruleContent` **có chủ đích**:
+  khi rỗng, app mở article bằng WebView của chính nguồn RSS — nơi `preloadJs` có biến `java` để gắn nút
+  "+ Thêm vào kệ". Luật nới thành "`ruleContent` rỗng HOẶC bắt đầu bằng `@js:`". Sau đó
+  `python3 scripts/catalog.py validate` trả `OK: 0 errors, 0 warning(s)`.

@@ -1,0 +1,62 @@
+{
+  "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Alicesw. Nhan cu dung khi lam nguon: 爱丽丝书屋. 爱丽丝书屋 (ALICESW) 书源 v3  [2026-11-26]\n[站点]\n· 主站 https://www.alicesw.tw （繁体镜像 www.alicesw.com，需代理，未使用）\n· 站点已由静态 HTML 站改版为 Next.js 应用，旧版 CSS 选择器全部失效（这是上一版搜不到书的原因）\n[v3 重写]\n· 列表/详情/目录/正文全部改走站点自用的 JSON 接口，不再依赖会随发版变化的 class 名：\n  - 搜索 /api/v1/search?q=关键词&page_size=50\n  - 书单 /api/v1/books?page=N&page_size=20（可用 sort_by=view_count|favorite_count|word_count|updated_at、status=completed、category_id=N 组合）\n  - 详情 /api/v1/books/{id}\n  - 目录 /api/v1/books/{id}/chapters（整本一次返回，长篇书不再被截断）\n  - 正文 /api/v1/chapters/{章节号}\n· 书籍链接因此是接口地址（https://www.alicesw.tw/api/v1/books/数字），属正常设计，不影响阅读\n· 正文为纯文本，已用 JS 清掉站点夹带的「p站视频…建议直接下载app + 推广网址」广告块、裸网址行、分隔线行与「打赏 评论」按钮残字\n· 站点正文本身已是简体，不再需要 java.t2s()\n· 发现页分组：最新入库 / 最近更新 / 点击榜 / 收藏榜 / 字數榜 / 已完結 / 29 个分类，全部支持翻页\n[说明]\n· 站内 R18 内容需自行甄别；接口只返回可公开读取的章节，付费/未解锁章节会提示正文为空",
+  "bookSourceName": "Alicesw",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://www.alicesw.tw",
+  "bookUrlPattern": "https://www\\.alicesw\\.tw/(?:api/v1/)?books/\\d+",
+  "customButton": false,
+  "customOrder": 15,
+  "enabled": true,
+  "enabledCookieJar": false,
+  "enabledExplore": true,
+  "eventListener": false,
+  "exploreScreen": "",
+  "exploreUrl": "[\n  {\n    \"title\": \"Mới nhất\",\n    \"url\": \"\",\n    \"style\": {\n      \"layout_flexBasisPercent\": 1,\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Truyện mới\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Mới cập nhật\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?sort_by=updated_at&order=desc&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Bảng xếp hạng\",\n    \"url\": \"\",\n    \"style\": {\n      \"layout_flexBasisPercent\": 1,\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Xem nhiều\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?sort_by=view_count&order=desc&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Yêu thích\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?sort_by=favorite_count&order=desc&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Nhiều chữ nhất\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?sort_by=word_count&order=desc&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Đã hoàn\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?status=completed&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Thể loại\",\n    \"url\": \"\",\n    \"style\": {\n      \"layout_flexBasisPercent\": 1,\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Học đường\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=17&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Huyền huyễn\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=18&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Thôn quê\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=19&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Đô thị\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=20&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Loạn luân\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=21&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Võ hiệp\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=22&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Hệ thống\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=23&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Xuyên không\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=24&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Khoa huyễn\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=25&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Đồng nhân\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=27&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Kỳ ảo\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=28&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Người nổi tiếng\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=26&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Bách hợp\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=7&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Nặng đô\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=4&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Hai mặt\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=5&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Thuần ái\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=3&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Loli\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=8&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Shota\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=9&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Femboy\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=10&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Cưỡng hiếp\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=6&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Trai da đen\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=11&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"NTR\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=12&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Quý bà\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=13&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Ngôn tình\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=16&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Điều giáo\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=15&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Đam mỹ\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=30&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Sa ngã\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=2&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Kinh điển\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=29&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  },\n  {\n    \"title\": \"Khác\",\n    \"url\": \"https://www.alicesw.tw/api/v1/books?category_id=14&page={{page}}&page_size=20\",\n    \"style\": {\n      \"layout_flexGrow\": 1\n    }\n  }\n]",
+  "header": "@js:\nJSON.stringify({\n\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36\"\n})\n",
+  "lastUpdateTime": 1795695804711,
+  "loginUrl": "",
+  "respondTime": 180000,
+  "ruleBookInfo": {
+    "author": "$.data.original_author||$.data.author.pen_name",
+    "coverUrl": "$.data.cover_url@js:var u=String(result);if(!u||u=='null'||u=='undefined'){u='';}else if(u.indexOf('http')!=0){if(u.charAt(0)!='/'){u='/'+u;}u='https://www.alicesw.tw'+u;}String(u)",
+    "intro": "$.data.synopsis",
+    "kind": "$.data.category.name",
+    "lastChapter": "",
+    "name": "$.data.title",
+    "tocUrl": "$.data.id@js:'https://www.alicesw.tw/api/v1/books/'+String(result)+'/chapters'",
+    "wordCount": "$.data.word_count"
+  },
+  "ruleContent": {
+    "content": "$.data.content@js:var t=String(result);t=t.replace(/-{5,}[ \\t]*\\s*p站视频[\\s\\S]*?https?:\\/\\/\\S+[\\s\\S]*?-{5,}/g,'\\n');var ls=t.split('\\n'),out=[],i,s;for(i=0;i<ls.length;i++){s=ls[i];if(/^[ \\t]*-{5,}[ \\t]*$/.test(s))continue;if(/^[ \\t]*https?:\\/\\/\\S+[ \\t]*$/.test(s))continue;if(/p站视频/.test(s)&&/下载app/.test(s))continue;if(/本文件来自/.test(s))continue;if(/^[ \\t]*发布页[0-9]*[：:]/.test(s))continue;if(/^[ \\t]*章[节節][ \\t]*[0-9]+[ \\t]*$/.test(s))continue;if(/打[赏賞][ \\t]*评[论論]/.test(s)){s=s.replace(/打[赏賞][ \\t]*评[论論][ \\t]*/g,'');}out.push(s);}t=out.join('\\n').replace(/\\r/g,'').replace(/\\n{3,}/g,'\\n\\n');t=String(t).trim();if(!t){t='（本章正文为空：可能为付费或未解锁章节，请到原站查看）';}t;",
+    "title": "$.data.chapter.display_title||$.data.chapter.title"
+  },
+  "ruleExplore": {
+    "author": "$.original_author||$.author.pen_name",
+    "bookList": "$.data.books",
+    "bookUrl": "$.id@js:'https://www.alicesw.tw/api/v1/books/'+String(result)",
+    "coverUrl": "$.cover_url@js:var u=String(result);if(!u||u=='null'||u=='undefined'){u='';}else if(u.indexOf('http')!=0){if(u.charAt(0)!='/'){u='/'+u;}u='https://www.alicesw.tw'+u;}String(u)",
+    "intro": "$.synopsis",
+    "kind": "$.category.name",
+    "lastChapter": "",
+    "name": "$.title",
+    "wordCount": "$.word_count"
+  },
+  "ruleSearch": {
+    "author": "$.author_name",
+    "bookList": "$.data.items",
+    "bookUrl": "$.id@js:'https://www.alicesw.tw/api/v1/books/'+String(result)",
+    "coverUrl": "$.cover_url@js:var u=String(result);if(!u||u=='null'||u=='undefined'){u='';}else if(u.indexOf('http')!=0){if(u.charAt(0)!='/'){u='/'+u;}u='https://www.alicesw.tw'+u;}String(u)",
+    "intro": "$.synopsis",
+    "kind": "$.category_id@js:var m={2:'堕落',3:'纯爱',4:'重口',5:'反差',6:'凌辱',7:'百合',8:'萝莉',9:'正太',10:'伪娘',11:'媚黑',12:'NTR',13:'熟女',14:'其他',15:'调教',16:'言情',17:'校园',18:'玄幻',19:'乡村',20:'都市',21:'乱伦',22:'武侠',23:'系统',24:'穿越',25:'科幻',26:'明星',27:'同人',28:'奇幻',29:'经典',30:'耽美'};m[String(result)]||''",
+    "lastChapter": "",
+    "name": "$.title",
+    "wordCount": "$.word_count"
+  },
+  "ruleToc": {
+    "chapterList": "$.data",
+    "chapterName": "$.display_title||$.title",
+    "chapterUrl": "$.chapter_no@js:'https://www.alicesw.tw/api/v1/chapters/'+String(result)"
+  },
+  "searchUrl": "https://www.alicesw.tw/api/v1/search?q={{key}}&page_size=50",
+  "weight": 0
+}

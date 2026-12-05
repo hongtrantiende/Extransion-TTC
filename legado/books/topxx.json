@@ -1,0 +1,53 @@
+{
+ "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Topxx. Nhan cu dung khi lam nguon: TopXX Video. Nguồn VIDEO cho toxx.vip (dùng API công khai, base https://topxx.vip/api/v1, docs tại /api).\nAPI KHÔNG có sort theo lượt xem (popular/trending 404) nên tab \"hot nhất\" = Phim Mới (/movies/latest, sort publish_at) + genre có movies_count lớn nhất + quốc gia. Genre phải dùng đúng field code (code ngẫu nhiên kiểu vQMGvwTw5G; slug không phải lúc nào cũng dùng được - vd han-quoc 404 còn rRtc6LLAbQ 200).\nExplore: 26 tab theo bố cục người dùng (26-11): 3 tab chính Vietsub (genre NMf5df5FMg) / JAV (genre jav-nhat-ban) / Không Che (genre vdDkXwQsHi); 6 quốc gia Châu Á (country asia 178k) - Trung Quốc (genre c5eZ6rqYV9 15.8k) - Hàn Quốc (country kr 4.1k) - Việt Nam (genre vietnam 87k) - Mỹ (country us 1.1k) - Nga (country ru 5.6k); Massage + 14 thể loại hợp người xem VN (Gái Gọi, Gái Xinh, Vú To, Mông To, Tự Quay, Cặp Đôi Người Yêu, Loạn Luân Gia Đình, Hậu Môn, Xuất Tinh Trong, Blowjob, POV, MILF, Hentai, 18-25). Tên thể loại quốc tế giữ nguyên không dịch theo yêu cầu; mọi URL đã curl 200 ở lượt trước. Search: /movies/search?q={{key}} (q bắt buộc, thiếu 422). Item: $.data[*], name $.trans[0].title, bookUrl = /movies/{code} (code dạng vx-... ĐẦY ĐỦ từ list; slug web /video/phXXX -> 404). Trang 1-based, per_page max 100 (clamp).\nTOC: $.sources[*] (mỗi sources[i].link là trang player xhub.network). Content: regex window.EMBED_CONFIG trên trang player (object literal JS, key KHÔNG quote - regex [\"']?hls_url[\"']?\\s*:\\s*\"...\", unescape \\/ và \\u0026), ưu tiên hls_url (mp4/m3u8 trực tiếp trên Backblaze, curl 200 video/mp4) fallback storage_url.\nGiới hạn: x-ratelimit 60 req/window; tab \"Phim Hôm Nay\" (/movies/today) bị bỏ vì total=0 phụ thuộc timezone server.",
+ "bookSourceGroup": "Video 18+; topxx",
+ "bookSourceName": "Topxx",
+ "bookSourceType": 4,
+ "bookSourceUrl": "https://topxx.vip",
+ "bookUrlPattern": "https?://topxx\\.vip/api/v1/movies/vx-.+",
+ "customOrder": 0,
+ "enabled": true,
+ "enabledCookieJar": true,
+ "enabledExplore": true,
+ "exploreUrl": "[{\"title\": \"☆ TOPXX VIDEO ☆\", \"url\": \"\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Phim Mới\", \"url\": \"https://topxx.vip/api/v1/movies/latest?page={{page}}&per_page=30\"}, {\"title\": \"Vietsub\", \"url\": \"https://topxx.vip/api/v1/genres/NMf5df5FMg/movies?page={{page}}&per_page=30\"}, {\"title\": \"JAV\", \"url\": \"https://topxx.vip/api/v1/genres/jav-nhat-ban/movies?page={{page}}&per_page=30\"}, {\"title\": \"Không Che\", \"url\": \"https://topxx.vip/api/v1/genres/vdDkXwQsHi/movies?page={{page}}&per_page=30\"}, {\"title\": \"☆ QUỐC GIA ☆\", \"url\": \"\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Châu Á\", \"url\": \"https://topxx.vip/api/v1/countries/asia/movies?page={{page}}&per_page=30\"}, {\"title\": \"Trung Quốc\", \"url\": \"https://topxx.vip/api/v1/genres/c5eZ6rqYV9/movies?page={{page}}&per_page=30\"}, {\"title\": \"Hàn Quốc\", \"url\": \"https://topxx.vip/api/v1/countries/kr/movies?page={{page}}&per_page=30\"}, {\"title\": \"Việt Nam\", \"url\": \"https://topxx.vip/api/v1/genres/vietnam/movies?page={{page}}&per_page=30\"}, {\"title\": \"Mỹ\", \"url\": \"https://topxx.vip/api/v1/countries/us/movies?page={{page}}&per_page=30\"}, {\"title\": \"Nga\", \"url\": \"https://topxx.vip/api/v1/countries/ru/movies?page={{page}}&per_page=30\"}, {\"title\": \"☆ THỂ LOẠI HOT ☆\", \"url\": \"\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Massage\", \"url\": \"https://topxx.vip/api/v1/genres/massage/movies?page={{page}}&per_page=30\"}, {\"title\": \"Gái Gọi\", \"url\": \"https://topxx.vip/api/v1/genres/gai-goi/movies?page={{page}}&per_page=30\"}, {\"title\": \"Gái Xinh\", \"url\": \"https://topxx.vip/api/v1/genres/babe/movies?page={{page}}&per_page=30\"}, {\"title\": \"Vú To\", \"url\": \"https://topxx.vip/api/v1/genres/Zra9KRVRCg/movies?page={{page}}&per_page=30\"}, {\"title\": \"Mông To\", \"url\": \"https://topxx.vip/api/v1/genres/big-ass/movies?page={{page}}&per_page=30\"}, {\"title\": \"Tự Quay\", \"url\": \"https://topxx.vip/api/v1/genres/ymGqcXZTP4/movies?page={{page}}&per_page=30\"}, {\"title\": \"Cặp Đôi Người Yêu\", \"url\": \"https://topxx.vip/api/v1/genres/cap-doi-nguoi-yeu/movies?page={{page}}&per_page=30\"}, {\"title\": \"Loạn Luân Gia Đình\", \"url\": \"https://topxx.vip/api/v1/genres/step-fantasy/movies?page={{page}}&per_page=30\"}, {\"title\": \"Hậu Môn\", \"url\": \"https://topxx.vip/api/v1/genres/Xui7LA29qG/movies?page={{page}}&per_page=30\"}, {\"title\": \"Xuất Tinh Trong\", \"url\": \"https://topxx.vip/api/v1/genres/creampie/movies?page={{page}}&per_page=30\"}, {\"title\": \"Blowjob\", \"url\": \"https://topxx.vip/api/v1/genres/blowjob/movies?page={{page}}&per_page=30\"}, {\"title\": \"POV\", \"url\": \"https://topxx.vip/api/v1/genres/pov/movies?page={{page}}&per_page=30\"}, {\"title\": \"MILF\", \"url\": \"https://topxx.vip/api/v1/genres/milf/movies?page={{page}}&per_page=30\"}, {\"title\": \"Hentai\", \"url\": \"https://topxx.vip/api/v1/genres/NqlIpFB5ov/movies?page={{page}}&per_page=30\"}, {\"title\": \"18-25\", \"url\": \"https://topxx.vip/api/v1/genres/18-25/movies?page={{page}}&per_page=30\"}]",
+ "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://topxx.vip/\"}",
+ "lastUpdateTime": 1795852800000,
+ "loginUrl": "",
+ "respondTime": 180000,
+ "searchUrl": "https://topxx.vip/api/v1/movies/search?q={{key}}&page={{page}}&per_page=30&locale=vi",
+ "ruleSearch": {
+  "bookList": "$.data[*]",
+  "name": "$.trans[0].title",
+  "bookUrl": "@js:'https://topxx.vip/api/v1/movies/'+String(result.code)",
+  "kind": "@js:(function(){var k=[];var q=result.quality;if(q){k.push(String(q))}var d=result.duration;if(d){k.push(String(d))}var g=result.genres;if(g&&g.length>0&&g[0].trans&&g[0].trans.length>0){k.push(String(g[0].trans[0].name))}var c=result.countries;if(c&&c.length>0&&c[0].trans&&c[0].trans.length>0){k.push(String(c[0].trans[0].name))}return k.join(', ')})()",
+  "coverUrl": "$.thumbnail",
+  "intro": "$.trans[0].description",
+  "checkKeyWord": "overwatch"
+ },
+ "ruleExplore": {
+  "bookList": "$.data[*]",
+  "name": "$.trans[0].title",
+  "bookUrl": "@js:'https://topxx.vip/api/v1/movies/'+String(result.code)",
+  "kind": "@js:(function(){var k=[];var q=result.quality;if(q){k.push(String(q))}var d=result.duration;if(d){k.push(String(d))}var g=result.genres;if(g&&g.length>0&&g[0].trans&&g[0].trans.length>0){k.push(String(g[0].trans[0].name))}var c=result.countries;if(c&&c.length>0&&c[0].trans&&c[0].trans.length>0){k.push(String(c[0].trans[0].name))}return k.join(', ')})()",
+  "coverUrl": "$.thumbnail",
+  "intro": "$.trans[0].description"
+ },
+ "ruleBookInfo": {
+  "name": "$.trans[0].title",
+  "author": "",
+  "kind": "@js:(function(){var k=[];var q=result.quality;if(q){k.push(String(q))}var d=result.duration;if(d){k.push(String(d))}var g=result.genres;if(g&&g.length>0&&g[0].trans&&g[0].trans.length>0){k.push(String(g[0].trans[0].name))}var c=result.countries;if(c&&c.length>0&&c[0].trans&&c[0].trans.length>0){k.push(String(c[0].trans[0].name))}return k.join(', ')})()",
+  "intro": "$.trans[0].description",
+  "coverUrl": "$.thumbnail",
+  "lastChapter": "",
+  "tocUrl": ""
+ },
+ "ruleToc": {
+  "chapterList": "$.sources[*]",
+  "chapterName": "@js:'Xem phim'",
+  "chapterUrl": "$.link"
+ },
+ "ruleContent": {
+  "content": "@js:(function(){var h=String(result);var m=h.match(/[\"']?hls_url[\"']?\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"/);var u=m?m[1].replace(/\\\\\\//g,'/').replace(/\\\\u0026/g,'&'):'';if(!u){m=h.match(/[\"']?storage_url[\"']?\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"/);u=m?m[1].replace(/\\\\\\//g,'/').replace(/\\\\u0026/g,'&'):''}return u})()"
+ },
+ "weight": 0
+}

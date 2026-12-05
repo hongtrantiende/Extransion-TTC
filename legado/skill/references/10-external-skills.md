@@ -9,8 +9,8 @@ Tìm bằng `gh api search/repositories?q=legado+skill` (**29** repo) và `searc
 |---|---|---|---|---|
 | `z1131392774/legado-book-source-skill` | 75 | 11-11-2026 | **17** file / 194 KB | **viết skill chuẩn nhất**: TDD RED-GREEN-REFACTOR, 7 điều cấm, bảng "lý do biện minh vs thực tế", "cờ đỏ", bảng "tình huống → file cần đọc" |
 | `Narylr350/book-source-creator-skill` | 227 | **02-12-2026** | **256** file, 109 trong thư mục skill | **dụng cụ mạnh nhất**: `legado-source-validator.jar` 9 073 613 B, `phase-engine.mjs` 29 757 B, `tests/bsg-state.test.mjs` **147 885 B** (test cho chính quy trình), project `android-probe/` riêng |
-| `cloudmantou/xiangseSkill` | 114 | 29-11-2026 | 163 file | không phải Legado, nhưng có **đặc tả kernel** 156 017 B, `xbs_tool.py` 55 943 B và **fixture `simulate`** 212 368 B / 119 872 B |
-| `DandanLLab/legadoSkill` | **281** | 21-03-2026 (dừng) | 317 file | thực chất là **kho nguồn** (`knowledge_index.json` 771 529 B, `SKILLV0.6.md` 156 017 B, `eruda.js` 468 330 B) chứ không phải quy trình |
+| `cloudmantou/xiangseSkill` | 114 | 29-11-2026 | 163 file | không phải Legado, nhưng có **đặc tả kernel** 152 897 B, `xbs_tool.py` 55 943 B và **fixture `simulate`** 212 368 B / 119 872 B |
+| `DandanLLab/legadoSkill` | **281** | 21-03-2026 (dừng) | 317 file | thực chất là **kho nguồn** (`knowledge_index.json` 771 529 B, `SKILLV0.6.md` 159 410 B, `eruda.js` 468 330 B) chứ không phải quy trình |
 
 Nhỏ hơn: `pjdkj/bookSource-generation` (4 sao) — **SKILL.md giống hệt** `Narylr350` (cùng 15 774 B, cùng md5
 `dfc45ce272d49e46c8143cf6466e077d`), ship JRE tối giản (`legado-jvm.exe` 24 478 174 B + `lib/modules` 29 002 165 B)
@@ -47,7 +47,7 @@ mà không phải nhập code của họ.
 
 ## E. Chiều ngược lại: phát hành bản sao skill sang repo khác
 
-Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 156 017 B, `legado-source-creation` 3 / 31 355,
+Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 145 428 B, `legado-source-creation` 3 / 31 355,
 `legado-source-devtools` 4 / 21 032 — **loại** `scripts/__pycache__/` 11 366 B) sang
 `hongtrantiende/Extransion-TTC`, repo public. Ba điều rút ra, đo được:
 
@@ -60,14 +60,11 @@ Ngày 05-12-2026 copy nguyên ba skill (`legado-source-kit` 20 file / 156 017 B,
   chuẩn Codex / Cursor / Gemini CLI tự nhận.
 - **Phải có bản dựng lại được**: trước khi xoá gì ở repo người khác, đẩy branch + tag `backup/pre-cleanup-20261205`
   (giữ nguyên `5efb7b2d2`), rồi mới commit dọn — repo đó đi từ **545 file / 71 601 891 B** xuống **65 file /
-  54 336 975 B**, xoá **502 file / 17 427 611 B**, thêm **28 file / 211 383 B**.
-
-- **Bị bác một phần (đo lại cùng ngày 05-12, xem §23):** câu "Không sửa 27 file" giờ đã đổi — lượt tái cấu trúc sau đó
-  **có** sửa file, vì gộp ba skill thành **một** folder `legado/skill/` nên bắt buộc đổi link nội bộ
-  (`../legado-source-creation/` → `creation/`, `../legado-source-kit/` → `../`): đúng **9** chỗ, chỉ tính riêng việc
-  đổi link thì folder gọn đi **159 B** (27 file: **202 728 → 202 569 B**); sau khi viết thêm §23 và mục E này thì
-  cả folder là **28 file / 211 383 B**.
-  Bài học đúng hơn: **chỉ "đừng sửa" khi chưa có lý do cấu trúc; khi sửa thì sửa link, không sửa nội dung, rồi đo lại
-  byte để chứng minh không mất chữ.** Cùng lượt này vendor `kychitoge/vbook-ext` @ `6538d15` vào `vbook/skill/`
-  (**383 file / 3 721 815 B**, repo gốc không có LICENSE — ghi ở `vbook/UPSTREAM.md`), và phát hiện skill vBook của
-  họ đặt đúng `.agents/skills/vbook-extensions/` — tức chuẩn kia được xác nhận bởi chính repo đã nêu.
+  54 336 975 B**, xoá **502 file / 17 427 611 B**, thêm **28 file / 199 945 B**.
+- **Đính chính cho chính mục này (lượt sau, xem §23):** câu "không sửa 27 file" chỉ đúng khi **chưa có lý do cấu trúc**.
+  Khi repo đích yêu cầu gộp skill về MỘT folder thì buộc phải sửa: **9** chỗ link nội bộ (`../legado-source-creation/` →
+  `creation/`, `../legado-source-kit/` → `../`), riêng đổi link làm **27 file** giảm **159 B** (202 728 → 202 569).
+  Cùng lượt đó vendor `kychitoge/vbook-ext` @ `6538d15` nguyên trạng vào `vbook/skill/` (**383 file / 3 721 815 B**,
+  repo gốc **không LICENSE**) kèm `vbook/UPSTREAM.md` (**3 216 B**). Sau cả hai việc, folder skill bên kia là
+  **28 file / 211 383 B**. Luật rút ra bản chỉnh: **bản sao thì không sửa nội dung; nếu buộc phải sửa vì cấu trúc, sửa
+  đúng phần đường dẫn, đếm số chỗ thay, và đo byte trước/sau để chứng minh không mất chữ.**
