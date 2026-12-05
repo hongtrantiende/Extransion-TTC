@@ -39,7 +39,7 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   **2 JSON / 18 948 B** + aggregate 19 177 B, `sources.json` root **292 433 B / 19 phần tử**.
 - Số hiện tại: `legado/` **53 file / 546 962 B**, `vbook/` **393 file / 3 770 924 B**, `docs/` **13 / 73 273 B**,
   `scripts/` **5 / 22 934 B**, `.agents/` **2 / 12 975 B**, `memory/` **4 / 52 987 B**; cả repo **480 file /
-  58 731 676 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
+  58 729 554 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Lane **vBook vẫn trống nguồn** theo yêu cầu dọn: chỉ còn skill vendor + studio + README khuôn. Đây là **xưởng làm
   nguồn**, không phải kho phát hành; khuôn làm nguồn Legado đọc ở `legado/skill/`, khuôn vBook ở `vbook/skill/` +
   `docs/vbook/extensions.md`.

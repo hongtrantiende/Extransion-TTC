@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (05-12-2026, hai lane, nguồn Legado đã dựng lại)
 
 ```text
-Extransion-TTC/                        480 file / 58 731 676 B
+Extransion-TTC/                        480 file / 58 729 554 B
 ├── plugin.json                        catalog vBook {metadata, data[]} — data đang rỗng (208 B)
 ├── sources.json                       array 19 book source — sinh bằng catalog.py build (292 433 B)
 ├── legado/                            LANE 1: 53 file / 546 962 B
