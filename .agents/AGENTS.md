@@ -14,7 +14,7 @@ Bắt buộc load theo thứ tự:
 6. `docs/project/lessons.md`
 7. Tài liệu domain đang làm:
    - Extension: `docs/vbook/extensions.md`, `docs/vbook/testing.md`
-   - Book source: `docs/legado/books.md` + skill trong `skill-tao-nguon-legado/` (xem mục Book source)
+   - Book source: `docs/legado/books.md` + skill trong `.agents/skills/` (xem mục Book source)
    - RSS: `docs/legado/rss.md`
 8. `memory/episodic/*` chỉ để tra lịch sử, không phải nguồn chuẩn.
 
@@ -24,33 +24,30 @@ Không hỏi có nên đọc không; tự load.
 
 Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đồng nghiệp: đọc code thật, sửa đúng chỗ, test trước khi báo xong. Giao tiếp tiếng Việt, ngắn và trực tiếp.
 
-## Snapshot hiện tại
+## Snapshot hiện tại (sau đợt dọn 05-12-2026)
 
 - Branch: `main`
 - Remote: `https://github.com/hongtrantiende/Extransion-TTC.git`
-- Extension: 194 entry trong `plugin.json`, 194 zip, 194 icon PNG.
-- Source đang phát triển: 5 trong `extensions/sources/`.
-- Book source: 1 active (Sáng Tác Việt), 0 skipped.
-- RSS: 2 active (`baomoi`, `truyenqq`).
-- Tool duy nhất: `extensions/studio/`.
-- `ext-novela/` và `vbook-tool` đã bị xoá; đừng tạo lại.
+- **Repo không còn chứa nguồn nào.** Toàn bộ 194 extension (zip + icon + 91 file `extensions/sources/`), 11 book source,
+  4 file RSS, `plugin.json`, `sources.json`, `yckceo_sources.json`, `index.html` đã xoá: **502 file / 17 427 611 B**.
+  Bản đầy đủ nằm ở branch `backup/pre-cleanup-20261205` và tag `backup-pre-cleanup-20261205` (commit `5efb7b2d2`).
+- Còn lại: `docs/` (13 file), `memory/` (4), `.agents/` + `.agents/skills/` (27 file / 197 815 B), `scripts/` (5),
+  `extensions/studio/` (5), dữ liệu ngôn ngữ ở root.
+- Repo bây giờ là **xưởng làm nguồn**, không phải kho phát hành. Muốn phát hành lại thì dựng theo khuôn trong
+  `.agents/skills/legado-source-kit/` và `docs/vbook/extensions.md`.
+- `ext-novela/` và `vbook-tool` đã bị xoá từ trước; đừng tạo lại.
 
 ## Cấu trúc
 
 ```text
-plugin.json                  catalog extension {metadata, data[]}
-sources.json                 array book source (aggregate do catalog.py sinh)
-index.html                   web catalog fetch plugin.json
-extensions/sources/          5 source đang sửa
-extensions/zips/             194 package
-extensions/icons/            194 icon PNG
-extensions/studio/           test/install/pack/scan/push
-legado/books/                book source đang dùng
-legado/rss/                  Báo Mới + Truyện QQ + aggregate
+.agents/skills/              ba skill tao/sua/test nguon Legado (canonical)
 docs/                        nguồn kiến thức chuẩn
 memory/                      log lịch sử
-scripts/catalog.py           build/validate
-skill-tao-nguon-legado/      skill tạo/sửa/test nguồn Legado (xem mục Book source)
+scripts/catalog.py           build/validate catalog (chạy lại được khi dựng nguồn mới)
+scripts/stv_*.mjs            script một việc cho Sáng Tác Việt
+extensions/studio/           test/install/pack/scan/push cho extension VBook
+dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
+                             dữ liệu app tải về, giữ root
 ```
 
 Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, `Name.txt`, `Pronouns.txt`, `PhienAm.txt` khỏi root.
@@ -65,6 +62,9 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 
 ## Extension VBook
 
+Quy tắc dưới đây **vẫn đúng** khi dựng extension mới; còn zip/icon/catalog thì repo đang trống, khuôn package thật và
+cách đăng lên chợ vBook đọc ở `.agents/skills/legado-source-kit/references/12-vbook-publish.md`.
+
 - App chạy Rhino cũ: ES5, không `async/await`, `?.`, `??`, arrow function, destructuring phức tạp.
 - Ép chuỗi sau parse: `+ ""` hoặc `String(...)`.
 - Kiểm tra null trước `.text()`, `.attr()`; `doc.select(...).first()` có thể null.
@@ -74,8 +74,6 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 - Tên/thư mục Latin, không hậu tố `-com`/`-top` nếu không cần.
 - `plugin.json` cục bộ: `{metadata, script}`; đường dẫn script phẳng (`home.js`).
 - `plugin.json` root: `{metadata, data[]}`; mỗi entry flattened có `path`, `icon`, `type`, `version`.
-- `zips/-1.zip` là placeholder hợp lệ của `m.xtyxsw.org`; không xoá.
-- Tất cả 193 ext đều có icon PNG; giữ fallback web cho lỗi tải ảnh.
 
 ## Studio
 
@@ -98,11 +96,17 @@ node extensions/studio/studio.js scan [limit]
 ## Book source
 
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
+Skill nằm trong `.agents/skills/` (ba folder, xem `.agents/skills/README.md`):
 
-- Cách viết/tạo nguồn (giải thích từng mục trong "Sửa nguồn sách", cú pháp rule css/xpath/json/regex, `@`, `||`, `&&`...): `skill-tao-nguon-legado/legado-source-creation/SKILL.md`; tra cứu thêm `reference.md`, mẫu trong `examples.md`, kinh nghiệm trong `experience.md` (cùng thư mục).
-- Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`, debug qua `/bookSourceDebug`): `skill-tao-nguon-legado/legado-source-devtools/SKILL.md`; script hỗ trợ: `skill-tao-nguon-legado/legado-source-devtools/scripts/`.
-- Nguồn mẫu đang publish: `skill-tao-nguon-legado/sources/sang-tac-viet.json` — bản được dùng làm `legado/books/sang-tac-viet.json`; sửa nguồn thì sửa cả hai nơi cho khớp.
-- Quy trình repo: sửa file trong `legado/books/` → build aggregate `python3 scripts/catalog.py build` → validate → test import/tìm kiếm/toc/chap bằng skill devtools trước khi publish.
+- Quy trình đầy đủ một lượt làm nguồn + 12 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§21:
+  `.agents/skills/legado-source-kit/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `experience.md` theo khuôn §0).
+- Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
+  `.agents/skills/legado-source-creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
+- Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`,
+  debug qua `/bookSourceDebug`): `.agents/skills/legado-source-devtools/SKILL.md`; script:
+  `.agents/skills/legado-source-devtools/scripts/`.
+- Sau khi có nguồn: dựng lại `legado/books/` rồi `python3 scripts/catalog.py build` để sinh `sources.json`,
+  validate, test import/tìm kiếm/toc/chap trước khi publish.
 - `sources.json` root là array object, không phải array URL; không sửa tay.
 
 ## RSS source
@@ -115,10 +119,9 @@ Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi 
 
 ## Web catalog
 
-- `index.html` fetch `plugin.json`; không hardcode `sourcesData`.
-- Chạy local: `python3 -m http.server 8000`.
-- `file://` sẽ không tải được catalog.
-- GitHub Pages chưa bật.
+`index.html` đã bị xoá cùng đợt dọn 05-12-2026 (nó chỉ là mặt đọc của `plugin.json`). Khi dựng lại catalog thì giữ
+các quy tắc cũ: fetch `plugin.json`, không hardcode `sourcesData`, chạy qua HTTP (`python3 -m http.server 8000`),
+`file://` không tải được catalog, GitHub Pages chưa bật cho repo.
 
 ## Validation
 
@@ -127,14 +130,9 @@ python3 scripts/catalog.py validate
 node --check extensions/studio/studio.js
 ```
 
-Validator kiểm tra plugin/zip/icon/book/RSS/index. Kỳ vọng hiện tại:
-
-```text
-plugin: 194 entries, 194 zips, 194 icons, 0 empty icons
-books: 1 active (Sáng Tác Việt), 0 skipped
-rss: 2 active
-OK: 0 errors
-```
+Validator kiểm tra plugin/zip/icon/book/RSS/index. **Hiện tại repo không còn catalog nên validate sẽ báo thiếu** —
+đó là trạng thái đúng sau đợt dọn, không phải lỗi cần sửa. Kỳ vọng cũ (để tham chiếu khi dựng lại) nằm ở
+branch/tag `backup/pre-cleanup-20261205`.
 
 ## Git
 

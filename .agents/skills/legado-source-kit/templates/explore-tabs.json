@@ -1,0 +1,7 @@
+[
+  {"title":"Nhom 1 (tieu de ngat hang, khong phai tab)","url":"","style":{"layout_wrapBefore":true,"layout_flexBasisPercent":1}},
+  {"title":"Xep hang hom nay","url":"https://SITE/rank/0/{{page}}.html"},
+  {"title":"Xep hang thang","url":"https://SITE/rank/month/0/{{page}}.html"},
+  {"title":"Xep hang tong","url":"https://SITE/rank/all/0/{{page}}.html"},
+  {"title":"Hoan thanh 1","url":"https://SITE/category/finish/1/{{page}}.html"}
+]

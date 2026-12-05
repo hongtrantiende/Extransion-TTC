@@ -1,0 +1,657 @@
+# Kinh nghiệm thực chiến khi tạo nguồn Legado (case study: chuyển ext Sáng Tác Việt → nguồn Legado)
+
+Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung cho `reference.md` (tra trường/cú pháp) và `examples.md` (nguồn mẫu). Đọc khi nguồn "khó": web trả JSON lạ, chặn UA, phân trang, thể loại, hay **nội dung bị mã hoá bằng JS**.
+
+## 0. Cách ghi file này — đọc trước khi thêm mục mới
+
+Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§21**), tên mục nêu thẳng bài học, kèm ngày đo.
+Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
+luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
+
+Khuôn một mục (thiếu dòng "Số đo" thì chưa được coi là đã chứng minh):
+
+    ## N. Bai hoc rut ra trong mot cau (case `ten-site`, dd-mm-YYYY)
+    - **Triệu chứng:** cái gì hỏng, app báo gì — gọi tên bằng mã lỗi ở `references/07-error-codes.md`.
+    - **Số đo:** byte / ký tự / số thẻ / số mục / md5 / thời gian phản hồi. Không có số thì ghi "chưa đo".
+    - **Nguyên nhân thật:** chỉ ra đúng file + dòng nguồn (`AnalyzeByJSoup.kt:514`, `BookChapterList.kt:238`, ...).
+    - **Đường vòng đã mất:** những gì đã thử mà không ăn.
+    - **Cách sửa:** rule hoặc `@js:` đã chốt, dẫn file nguồn tương ứng trong `.qoder/sources/`.
+    - **Chắt sang đâu:** bài học dùng lại được thì thêm luật vào `references/` (hoặc cờ đỏ vào `SKILL.md`)
+      rồi ghi lại một dòng trỏ tới đó; chỉ riêng một site thì giữ nguyên ở đây.
+
+Quy ước cứng:
+- **Không xoá** mục cũ. Mục nào bị thực tế sau bác bỏ thì sửa ngay trong mục và ghi rõ "đã bác bỏ ngày … vì …".
+- Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
+- Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
+
+## 0.1. Mục lục nhanh (§1–§20)
+
+| Mục | Bài học | Đã chắt vào |
+|---|---|---|
+| 1 | Vòng lặp đo–viết–sửa–đo lại | `SKILL.md` §0, §5 |
+| 2 | Cài/test nguồn qua dịch vụ web, không cần chạm máy | `references/06` |
+| 3 | Cú pháp rule hay vấp (rút từ Sáng Tác Việt) | `references/02` |
+| 4 | Web khoá nội dung bằng JS obfuscate | `references/04` |
+| 5 | Checklist nguồn khó + lỗi thường gặp | `SKILL.md` §2 |
+| 6 | Bài học công cụ (Windows/PowerShell/sandbox/adb) | `references/06` |
+| 7 | "Thanh ngang" phân nhóm trong khám phá + dò tham số lọc | `references/05` |
+| 8 | Site Hoa sau Cloudflare — 4 cú vấp chỉ máy thật mới lộ (`sto9`) | `references/04` |
+| 9 | Bốn lỗi rule dùng chung cho MỌI nguồn | `references/01`, `02` |
+| 10 | Đặt tên nguồn theo domain, viết hoa chữ đầu (quy tắc người dùng chốt) | `references/03`, `08` |
+| 11 | Ảnh bìa danh sách mờ: fan-out có kiểm soát + memo theo URL (`truyenfull`) | `references/04` |
+| 12 | Site Next.js/Tailwind: API JSON đằng sau SSR (`webtruyenchu`) | `references/01` |
+| 13 | Header nguồn rò rỉ vào request ảnh/media; mẹo debug cầu nối | `references/06` |
+| 14 | Site chặn sandbox tuyệt đối: lấy điện thoại làm proxy fetch (`docln`) | `references/04`, `06` |
+| 15 | Moi danh sách nhãn từ API nội bộ + tab không phân trang (`talebed`) | `references/05` |
+| 16 | Hai trần cú pháp: `||` không lặp tiền tố engine, `##` chỉ MỘT cặp | `references/01`, `02` |
+| 17 | Site tự mã hoá nội dung: trả đúng kiểu, đừng WebView, đừng tin `og:` (`feixingwen`) | `references/01`, `04` |
+| 18 | Ba thứ đáng lấy từ skill tạo nguồn của dự án khác | `references/10` |
+| 19 | Web khó: gọi đúng tên lớp chặn trước khi đụng rule, captcha thì dừng | `references/11` |
+| 20 | Muốn sang hệ khác (vBook): tải 1 gói thật đọc manifest trước khi đoán | `references/03` |
+| 21 | Chợ VBook chỉ là mặt đọc của `repository.json`; muốn hiện thẻ phải qua kho được liệt kê | `references/12` |
+
+## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
+1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
+2. **Thử endpoint ngoài app trước** (Node/`curl`/trình duyệt) để chắc nó trả đúng dữ liệu, rồi mới bỏ vào rule. Node rất handy để kiểm nhanh nhiều tham số (vd thử `?find=` vs `?findinname=`, `&p=1` vs `&p=2`).
+3. **Sửa → test qua debug app → lặp.** Đừng đoán; mỗi rule chạy qua debug cho thấy đúng phần tử nào trả rỗng.
+4. **Chú ý chặn tần suất (rate limit):** gọi web quá nhiều từ PC sẽ bị chặn. Khi đó **dùng debug trên chính điện thoại** (máy có IP/UA thật) thay vì spam từ PC.
+
+## 2. Cài & test nguồn qua Dịch vụ web (không cần thao tác trên máy)
+- App chạy **HTTP ở cổng `webPort` (mặc định 1122)** và **WebSocket ở `port+1` (1123)**.
+- Endpoints hữu ích:
+  - `POST /saveBookSource` — body là **MỘT** BookSource JSON (upsert theo `bookSourceUrl`). `POST /saveBookSources` — mảng.
+  - `GET /getBookSource?url=<bookSourceUrl>` — đọc lại 1 nguồn (để sửa vòng tròn: get → đổi field → save).
+  - `GET /getBookSources` — danh sách.
+- **Debug qua WebSocket** `ws://<IP>:1123/bookSourceDebug`, gửi `{"tag":"<bookSourceUrl>","key":"<...>"}`. `key` quyết định chế độ:
+  - URL tuyệt đối → **Info** (kèm Toc).
+  - có `::` → **Explore**.
+  - `++<URL>` → **Toc**. `--<URL>` → **Content**.
+  - còn lại → **Search** (theo từ khoá).
+- Log debug **tiếng Việt** → ghi ra file **UTF-8** rồi đọc (console Windows hay hiện `???`).
+- **Lưu ý cache:** web-service ghi thẳng DB nhưng app đang chạy **cache danh sách nguồn trong bộ nhớ** → **force-close app** để UI thấy thay đổi; còn **debug WS đọc DB trực tiếp** nên thấy ngay.
+- Gỡ lỗi nhanh bằng PowerShell: giữ 1 script `ws_debug.ps1` (gửi key, nhận message tới khi CLOSE). Chạy script `.ps1` và `adb` thường cần **chạy ngoài sandbox** (Access denied trong sandbox).
+
+## 3. Những cú pháp rule hay vấp (rút ra từ STV)
+- **CSS tin hơn XPath ở đây:** `@CSS:.booksearch` ăn; XPath `contains(@class,...)` trả 0 → ưu tiên CSS theo class.
+- **Từ khoá tìm kiếm phải đúng tham số web dùng.** STV: web "Tìm từ khóa" gửi `findinname=` (tìm theo TÊN); dùng `find=` (tìm rộng: tên+tác giả+tóm tắt) cho kết quả **khác web**. → `searchUrl=.../searchBooks?findinname={{key}}&p={{page}}`.
+- **Phân trang:** tham số là `&p=<page>` (1-based); `&skip=` **không** đổi kết quả. Cứ bỏ `&p={{page}}` vào `searchUrl`/`exploreUrl`. Fork này **không** có field `canLoadMore` trong rule — UI tự nạp trang kế tới khi `isEnd`.
+- **`exploreUrl` PHẢI dùng mảng JSON** `[{"title":"..","url":".."},...]`: app **chuẩn hoá `&&` và xuống dòng thành khoảng trắng** → nếu dùng chuỗi `Tên::URL&&Tên2::URL2` thì **dính thành 1 tab**. Mảng JSON là an toàn (code có nhánh `isJsonArray`).
+- **Nhãn tab dùng ASCII (không dấu):** đẩy nhãn có dấu qua **PowerShell 5.1** (`ConvertTo-Json` + `GetBytes`) gây **mã hoá kép** (`Mới` → `MÃ¡Â»Âi`). Muốn có dấu thì sửa trực tiếp trong app.
+- **`baseUrl` chứ không phải `bookUrl`** trong `ruleBookInfo` (dùng `bookUrl` → `ReferenceError`).
+- **Ép `String(...)`** mọi chuỗi nối truyền vào hàm `java.*` (Rhino sinh `ConsString` → `ClassCastException` khi Java cần `String`).
+- **Header `Referer` bắt buộc** với API danh sách chương của STV (thiếu → HTTP 200 nhưng body rỗng).
+- **Tách chuỗi tự định nghĩa:** STV trả 1 blob; separator **trường là `-/-`, separator chương là `-//-`** (dễ nhầm `/-/`). Lọc phần tử có `split('-/-').length>=3`.
+- **Tóm tắt đầy đủ** nằm ở `#book-sumary`; `og:description` chỉ là bản ngắn (dòng tag). → `intro=@CSS:#book-sumary@text`.
+
+## 4. Khi web khoá nội dung bằng JS obfuscate (nội dung chương)
+- **Bản chất:** để đọc chương phải tính `chapterkey` bằng cách **chạy đoạn JS ~250KB của web** cần API trình duyệt (`btoa/atob`, `document`, `window`, `navigator`, `localStorage`). **Rhino của `@js:` treo** khi eval đoạn đó.
+- **Đọc plugin ext để hiểu thuật toán:** file `.zip` ext có `plugin.json`; nếu `"encrypt": false` thì **mã nguồn JS đọc được** → xem `chap.js`/`gen_*.js`/`crypto.js` để biết đúng luồng (đây là cách nhanh nhất để "dịch ngược" logic). Nếu obfuscate thật sự thì **đảo ngược JS của chính website** thay vì giải mã plugin.
+- **Giải pháp trong app:** dùng cầu nối **`java.evalWebView(url, js)`** (thêm trong `JsExtensions.kt`) để chạy phần `eval` nặng trong **WebView thật (Chromium)** — nhanh như Node. Đây là năng lực **chung, opt-in**: `@js:` mặc định vẫn Rhino, nguồn khác không đổi; chỉ nguồn gọi `evalWebView` mới dùng.
+- **Luồng STV đã kiểm chứng (ra `code:0`):**
+  1. `java.get` `.../io/grantcontext/context?hostid=<host>&bookid=<bookid>` (header `x-stv-transport:app`, `x-requested-with:com.sangtacviet.mobilereader`, `Referer`, `Cookie: mac_tt=true`) → lấy **script** + cookie **`readcontextid`** (qua `g.cookies()`).
+  2. `java.evalWebView(ref, runScript)` với `runScript`: đặt `document.createElement=undefined`, polyfill `btoa/atob`, dựng `window.app.reader`, `eval(<script>)`, trả `'__KEY__:'+window.app.reader.chapterkey`.
+  3. **Ký request:** `sign = java.md5Encode('bookid='+bookid+'&c='+cid+'&h='+host+'&key='+key+'&sajax=readchapter&<salt>')`. **Bẫy chí mạng:** chuỗi ký phải **có dấu `&` trước salt** (vì `sortQuery` sinh `...readchapter&` rồi mới nối salt). Thiếu `&` → `readchapter` báo `{"code":"1","err":"Không thể xác thực kết nối"}` dù `chapterkey` hợp lệ.
+  4. `java.get` `/?sajax=readchapter&h=&bookid=&c=&key=` với header `x-stv-sign=<sign>` + `Cookie: readcontextid=<rc>;...` → `{"code":"0","data":"<html>"}` → bỏ tag + **giải mã glyph** (bảng `0xE0xx→ký tự`, tức `giaiMaChuoi`).
+- **HTTP ở Rhino, eval ở WebView:** `java.get` dùng OkHttp (**không CORS**), nên gọi được cả app-host khác origin. Chỉ phần `eval` script mới cần WebView.
+- **Bật/tắt Việt ↔ Trung (nguồn liên tự / interlinear):** nhiều web dịch trả mỗi từ dạng `<i ... t='chữ Hán gốc' v='hán việt' ...>tiếng Việt</i>` — **chứa CẢ hai** (text trong = Việt, `t=` = Hán). Không cần gọi lại server: chỉ cần **chọn lấy phần nào**.
+- **QUAN TRỌNG — biến trong fork Novela-MD3 là MỘT ô text tự do** (màn **Đặt biến nguồn** → trường `variable`), KHÔNG phải biến có tên kiểu radio. Trong `@js:` **đọc bằng `source.getVariable()`** (nguồn được bind sẵn: `bindings["source"]`), trả chuỗi thô người dùng nhập. `variableComment` chỉ là **mô tả** hiện cạnh ô đó. Nhánh trong `ruleContent` (TRƯỚC khi strip tag):
+```js
+var __v = (typeof source!=='undefined' && source.getVariable) ? String(source.getVariable()).toLowerCase() : '';
+if (__v.indexOf('zh')>=0) data = data.replace(/<i\b[^>]*?\bt\s*=\s*['"]([^'"]*)['"][^>]*>[\s\S]*?<\/i>/gi, '$1'); // zh: giữ t= (Hán); mặc định: giữ text trong (Việt)
+```
+  Người dùng chỉ cần gõ `zh` vào ô biến để xem chữ Hán gốc; để trống = tiếng Việt. Đây là **thay đổi rule thuần** (không code app, không build lại); chỉ ảnh hưởng chương có nền Hán.
+
+## 5. Checklist "nguồn khó" & lỗi thường gặp
+- [ ] Đã F12 tìm đúng API + tham số (đừng đoán tên tham số).
+- [ ] Test API bằng Node/PC **trước**; nếu bị chặn tần suất → test bằng debug trên máy.
+- [ ] `exploreUrl` dạng **mảng JSON**, nhãn **ASCII**.
+- [ ] Từ khoá đúng tham số web (`findinname` vs `find`), phân trang `&p={{page}}`.
+- [ ] `String(...)` cho mọi args `java.*`; `baseUrl` (không `bookUrl`) trong Info.
+- [ ] Thêm `Referer`/`X-Requested-With` nếu API đòi.
+- [ ] Nội dung kẹt JS → `java.evalWebView`; **kiểm tra chuỗi ký có `&` trước salt**.
+- [ ] Sau khi đẩy nguồn: **force-close app** để UI reload (debug WS thì thấy ngay).
+
+## 6. Bài học công cụ (Windows/PowerShell/sandbox/adb)
+- **PowerShell 5.1:** `SearchReplace`/editor toàn file có thể **nở `\n`** trong `strings.xml` (Android) → dùng thay thế literal. File `.ps1` **không BOM** sẽ **hiểu sai ký tự ngoài ASCII** → tạo chuỗi bằng `[char]0xNNNN` hoặc đọc từ file UTF-8.
+- **Kiểm tra CJK/UTF-8:** `Get-Content` cho **kết quả âm tính giả** với tiếng Việt/trung → dùng `[IO.File]::ReadAllText(path, UTF8)`.
+- **`git`/`gh`/`adb`** hay bị "Access is denied" trong sandbox → chạy với **quyền ngoài sandbox**.
+- **Cài APK debug:** `adb install -r -t <apk>`; bản debug là **app riêng** (`applicationId` có hậu tố `.debug`, DB trống) → phải **đẩy trọn nguồn** vào nó, không chỉ `ruleContent`.
+- **Bật Dịch vụ web không cần chạm máy:** mở app bằng `monkey -p <pkg> -c android.intent.category.LAUNCHER 1`; service tự bật khi app chạy (không `start-foreground-service` trực tiếp được vì không exported).
+
+## 7. Khám phá nâng cao: "thanh ngang" phân nhóm + dò tham số lọc
+- **Thanh ngang (group header) = 1 kind `url` CHIẾM TRỌN HÀNG**, không phải `type:"text"` (kiểu `text` ở fork này là **ô nhập liệu**, không phải tiêu đề). Cách làm (học từ nguồn sudugu): đặt `style` cho kind tiêu đề: `{"layout_wrapBefore":true,"layout_flexBasisPercent":1}`. Trong `ExploreKindLayout`, `wrapBefore` hoặc `flexBasisPercent>=1.0f` → `span = maxSpan` → mục đó sang hàng mới và trải hết chiều ngang = **thanh ngang**. Vẫn clickable (mở `url` của nó).
+- **Bố cục đẹp cho tab Khám phá:** mô phỏng đúng bộ lọc của web bằng các nhóm, mỗi nhóm = 1 thanh ngang + các chip bên dưới. Ví dụ STV: `☆·.☆ Trang chủ ☆·.☆` + 8 nút sắp xếp; `☆·.☆ Trạng thái ☆·.☆` + 5 nút trạng thái; `☆·.☆ Thể loại ☆·.☆` + 50 nhãn. Trang trí tiêu đề bằng ký tự (`☆·.☆ … ☆·.☆`) cho giống banner.
+- **Dò tham số lọc của web (đừng đoán):** đọc JS của trang (`/search/`…). Xem `changeQuery(e)`: mỗi nhóm có `id` (minc/category/sort/type/bookstatus/tag…) và gán vào BIẾN toàn cục; rồi xem `createquery` nối biến đó vào query bằng tham số nào. STV: `sort`→`&sort=`, `category`→`&category=`, `type`→`&type=`, `tag`→`&tag=`, và **`bookstatus` gán `bstep` → `&step=`** (Tất cả="", Còn tiếp=1, Tạm ngưng=2, Hoàn thành=3, Không tạm ngưng=5). Nút nào có `data-t="<giá trị>"` chính là giá trị truyền.
+- **Lấy DANH SÁCH tag/thể loại lớn:** web thường nạp động qua 1 file JSON (STV: `GET /searchfaceted.json` → `{host:{category:{tên:số_lượng}}}`). Gom `category` mọi host, **giữ tên có dấu cách** (đúng bộ "Nhãn dán"), sắp theo số lượng giảm dần, lấy top N. **Slug** = `slugVietnamese(tên)`: thường là lowercase + bỏ dấu + **xoá mọi ký tự không phải chữ/số** (kể cả khoảng trắng → "Đô Thị"→`dothi`). Đọc `slugVietnamese` trong JS của web để tái tạo CHÍNH XÁC, đừng tự đoán kiểu nối `-`.
+- **Tạo/push bằng Node (không phải PowerShell):** toàn bộ bước nạp JSON có tiếng Việt, tính slug, dựng `exploreUrl` mảng, và `POST /saveBookSource` nên làm trong **Node** (`fetch` + `JSON.stringify` UTF-8 chuẩn). PowerShell 5.1 sẽ làm **nhập nhằng mã hoá** nhãn có dấu.
+- **Chung để "hoàn mỹ":** một nguồn tốt = (1) đảo đúng API + tham số bằng cách đọc JS web; (2) Khám phá phản ánh bộ lọc web theo nhóm + thanh ngang; (3) nhãn tiếng Việt display-name qua Node; (4) phân trang `&p={{page}}`; (5) nếu chặn bằng JS nặng → `java.evalWebView` (đã merge `main`); (6) **test từng nhóm qua debug WS** trước khi chốt.
+
+## 8. Site Hoa sau Cloudflare (case study `sto9.com`, 26-11-2026) — 4 cú vấp chỉ máy thật mới lộ
+1. **`@js:` ở CẤP TRANG nhận `result`/`src` là CHUỖI HTML thô**, không phải Element jsoup. Viết
+   `result.select('a')...` trong `ruleBookInfo.kind`/`wordCount` → `EcmaError: Cannot find function select in
+   object <!doctype html>`. Ở CẤP ITEM (rule con của `bookList`/`chapterList`) thì `result` **là** Element, gọi
+   `.select()`, `.parent()`, `.nextElementSibling()` thoải mái. Muốn parse DOM ở cấp trang: dùng `@css:` thuần,
+   hoặc `java.getElement("<rule>")` / `java.getElements("<rule>")` (`AnalyzeRule.kt:380,419`), hoặc regex trên
+   `src`. **Mặc định: rule cấp trang thì né JS-DOM.**
+2. **`||` trong rule TEXT không nhất thiết dừng ở nhánh đầu** — có site ra cả hai nhánh nối lại (thể loại bị
+   lặp đôi). Rule LIST (`bookList`, `chapterList`) thì `||` cắt đúng. An toàn: **một nhánh duy nhất** cho rule text,
+   hoặc thêm bộ lọc đủ hẹp (`div.booknav2 a[href*=...]`).
+3. **HTML kiểu Jieqi rách có chủ đích**: `<li>`/`<a>` không đóng, body chương là text thô + `<br>`. Đánh regex
+   `<a...>...</a>` lên AJAX mục lục → **0 kết quả**; cứ để jsoup tự parse là xong:
+   `chapterList: "@css:a[href*=\"/txt/\"]"`, `chapterName: "text"`, `chapterUrl: "href"`.
+   Body truyện: `content: "@css:div.txtnav@textNodes"` — `textNodes` chỉ lấy text node **trực tiếp** nên
+   `<script>`/`<div>` quảng cáo con tự biến mất, mỗi paragraph một dòng.
+   **Đừng viết `nextContentUrl: "@css:div.page1 a:last-child@href"`** — xem mục 9 dưới đây.
+4. **Helper đếm chữ của app chỉ nhận nhãn giản thể**: `wordCountFormat` dùng regex ký tự giản thể
+   (`AppPattern.kt:34`), nên trang ghi nhãn phồn thể trả rỗng. Tự cắt ngay trong rule — ví dụ
+   `@css:.booknav2 p:containsOwn(<nhan-so-chu>)@text##^.*<nhan-so-chu>[:\uFF1A]\s*##`
+   (`\uFF1A` = dấu hai chấm toàn góc, Java regex chấp nhận).
+- **Bìa nằm ngoài khối dữ liệu**: item là `div.newnav` nhưng `<img data-src>` nằm ở anchor **cha**. Dùng
+  `@js:` đi ngược `parent()` tối đa 4 cấp (cấp item → được phép đụng DOM). Công thức dự phòng của Jieqi:
+  `/files/article/image/<id div 1000>/<id>/<id>s.jpg`.
+- **Thanh ngang nên có `url:""`** (không phải `javascript:...`): `ExploreMainViewModel.kt:208` chỉ nạp kind
+  `type=="url"` && url không trống, `ExploreKindMultiTypeItem.kt:115-121` bỏ qua click khi url trống → tiêu đề
+  nhóm không mở ra trang rỗng.
+- **URL danh sách: ĐO chứ đừng đoán theo footer.** Với sto9, `/novels/last`, `/novels/all.html`,
+  `/novels/full_2.html`, `/novels/full/2.html` đều **0 item**, trong khi họ
+  `/novels/<newhot|weekvisit|allvote|lastupdate>_<class>_<status>_<page>.html` và
+  `/novels/class/<0..10>_<page>.html` phân trang đàng hoàng.
+
+## 9. Bốn lỗi rule dùng chung cho MỌI nguồn (đo trên máy thật, lượt 26-11-2026)
+
+1. **`||` phải viết LIỀN, không khoảng trắng, nếu nhánh đó kết thúc bằng động từ.**
+   `RuleAnalyzer.splitRule("&&","||","%%")` không trim, còn `AnalyzeByJSoup.kt:95-99` cắt bằng
+   `lastIndexOf('@')` → nhánh `"… p@textNodes "` mang động từ `"textNodes "` → không khớp `when` ở
+   `AnalyzeByJSoup.kt:231-269` → rơi vào `else` = `attr("textNodes ")` → **rỗng im lặng**.
+   Biểu hiện khi đo: `@css:div.desc-text p@textNodes || div.desc-text@textNodes` trả **rỗng hoặc nhánh sau**,
+   còn bản bỏ khoảng trắng `…p@textNodes||div.desc-text@textNodes` trả đúng. Liên quan: sau `@css:` đầu tiên,
+   các nhánh sau **không** lặp lại `@css:` (nó sẽ trở thành một phần selector và jsoup báo
+   `Could not parse query`). Dạng đúng: `@css:A@text||B@text`.
+2. **`nextContentUrl` là "trang 2 của cùng chương", không phải "chương kế".** `BookContent.kt:90-118` nối
+   chuỗi nội dung cho tới khi trùng URL đã đọc; điểm chặn duy nhất là `mNextChapterUrl` (URL chương kế trong
+   mục lục) — mà debug thì không có. Nếu nav của site là `chương trước / chương sau` (rất phổ biến: Jieqi
+   `div.page1`, truyenfull `a#next_chap`) thì khai `nextContentUrl` = **dán nhầm nguyên chương sau**;
+   đo thực tế trên truyenfull: `Chương nay tong so trang: 425`. KHÔNG khai gì cả khi mỗi chương một trang.
+3. **Mục lục phân trang: cho `nextTocUrl` trả về CẢ DANH SÁCH trang còn lại**, cách nhau bằng xuống dòng.
+   `AnalyzeRule.kt:268-270` biến chuỗi `@js:` thành `List` bằng `split("\n")`, `:271-281` tuyệt đối hoá +
+   khử trùng khi `isUrl=true`. `BookChapterList.kt:97-121`: danh sách >1 phần tử → fan-out song song với
+   `getNextUrl=false` (không đệ quy, không vòng lặp dài); đúng 1 phần tử → vòng `while` (`:72-95`) chạy tới
+   khi URL lặp. Vì vậy công thức an toàn là "sinh các trang có số > trang hiện tại" — trang cuối tự trả rỗng.
+   Mẫu `@js:` (page-level, `result` là chuỗi HTML thô): đọc `<input id="total-page" value="N">` bằng regex,
+   suy trang hiện tại từ `baseUrl`, rồi `out.join("\n")`.
+
+4. **Một item có thể có NHIỀU bản ảnh (rendition) — phải chọn bản có tỉ lệ khớp khung của app.**
+   Site hiện đại bọc ảnh trong `<picture>`: `<source srcset>` là bản cho điện thoại, `<img src>` là bản cho
+   desktop, và hai thứ này **không cùng tỉ lệ**. Ở `truyenfull.live`, `img.cover` khai `width="180"
+   height="80"` — tải về đo thật vẫn đúng 180×80, tức ảnh **đã bị site cắt sẵn** thành một dải ngang giữa bìa;
+   còn `<source srcset>` là 60×85 (bìa dọc nguyên vẹn). App vẽ ô bìa danh sách theo 5:7 (0.714) với
+   `ContentScale.Crop` (`ui/widget/components/image/cover/CoilBookCover.kt:131`) → ảnh ngang 2.25 bị phóng
+   ~3.2 lần, user thấy "bìa to đùng, chỉ còn vài chữ". Rule đúng:
+   `@css:picture source[srcset]@srcset||img.cover@src||img.item-img@src` (nhánh đầu thắng, theo mục 1).
+   Cách kiểm tra trước khi đổ lỗi layout: `curl` chính URL trong log debug rồi đọc kích thước thật
+   (PIL/`identify`), so tỉ lệ với ô UI; đừng tin `width`/`height` trong HTML.
+
+5. **KHÔNG viết `##match##replace##` (ba cặp `#`) ở cuối một rule chuỗi — nó lật sang chế độ `replaceFirst` và trả RỠNG khi không khớp.** `SourceRule` tách `rule.split("##")` (`AnalyzeRule.kt:769-779`): segment 0 = rule (bị `trim()`), 1 = `replaceRegex`, 2 = `replacement`, và **đúng khi `size > 3` thì `replaceFirst = true`**. Nhánh `replaceFirst` (`AnalyzeRule.kt:496-506`) làm `regex.find(result)`; **không tìm thấy là `return ""`** — tức mọi item không khớp mẫu mất luôn giá trị. Hệ quả thực tế vừa gặp khi viết rule đổi bìa `macthu.fun`: `@css:img@src##^/v3/img/covers/nho/(.+)\.webp$##/v3/img/covers/real/$1.jpg##` (4 segment) sẽ làm **rỗng bìa của toàn bộ card đã lớn sẵn** (nhóm không khớp mẫu), im lặng y như lỗi `||` ở mục 1. **Đúng**: bỏ cặp `##` cuối → 3 segment → `result.replace(regex, replacement)` (`:507-512`, Kotlin `Regex.replace`, hỗ trợ `$1`) và chuỗi không khớp thì **giữ nguyên**. Ngược lại, trường `replaceRegex` RIÊNG (kiểu `"##(... )##"` của sto9) vẫn tách ra đúng 3 segment (rỗng, mẫu, rỗng) nên an toàn — đừng suy từ trường đó sang rule nội dòng. Cách tự kiểm nhanh: `python3 -c "print(len(open('nguồn.json').read().split('##')))"` trên TỪNG giá trị rule, hoặc đếm `##` trong từng chuỗi — gặp số lẻ vị trí 3 là phải có lý do.`
+
+Bonus (case study `truyenfull.live`, mục tiêu Việt hoá): cùng một field của site có thể có **hai kiểu markup**
+(`div.desc-text` đầy `<p>` với truyện mới, text thô + `<br>` với truyện cũ) → dùng `||` liền để ăn cả hai;
+và **đừng nhét số chương vào `wordCount`** vì UI in nhãn "Số từ" (`values-vi/strings.xml:687`) —
+đưa nó vào `lastChapter` ("Chương 178").
+
+## 10. Đặt tên nguồn: lấy từ domain, viết hoa chữ cái đầu (quy tắc cứng, người dùng chốt 04-12-2026)
+
+**`bookSourceName` = nhãn chính của domain trong `bookSourceUrl`, viết hoa chữ cái đầu, giữ nguyên phần còn lại.**
+Công thức: bỏ scheme, bỏ `www.`, lấy **khối đầu tiên trước dấu chấm**, giữ dấu gạch ngang, không đụng tới path.
+
+    name = host.replace(/^www\./,'').split('.')[0]  ->  viết hoa chữ cái đầu
+
+| `bookSourceUrl` | `bookSourceName` |
+|---|---|
+| `https://docln.net` | `Docln` |
+| `https://macthu.fun/v3` | `Macthu` (path không liên quan) |
+| `https://www.talebed.org` | `Talebed` (bỏ `www.`) |
+| `https://ocua-vu.pages.dev/…` | `Ocua-vu` (giữ gạch ngang) |
+| `https://truyenfull.live` | `Truyenfull` |
+| `https://api.example.com` | `Api` |
+
+**Không** dùng tên thương hiệu lấy từ `<title>`/`og:site_name`/footer, **không** dịch tên site, **không** latin hoá
+bất kỳ chữ nào, **không** thêm "Truyện/Đọc/Sách/Convert" vào tên. Quy tắc này **thay thế** cách cũ ("phải là tên THẬT
+của site, có dấu tiếng Việt đầy đủ") mà mục này từng ghi — lý do: tên thương hiệu thì mỗi người đọc một kiểu, hay bị
+latin hoá sai (điển hình `sto9` từng bị viết thành "Tu Thu Doc"), còn domain thì đã hiển thị ngay dưới tên nên trùng
+thông tin là vô ích; tên theo domain cũng giúp hai nguồn cùng site (`.net` / `.sbs`) không bị hai nhãn khác nhau.
+
+Các chỗ **vẫn** giữ tiếng Việt có dấu đầy đủ (quy tắc này chỉ áp cho `bookSourceName`):
+- `bookSourceGroup` — nhóm/tag, vd `Light Novel;Nước ngoài;docln`.
+- `bookSourceComment` — **ghi tên thương hiệu thật ở đây** (vd với `sto9.com` thì ghi rõ thương hiệu thật là "Tư Thố Đọc"), vì đây là vùng được miễn quét ký tự và là chỗ tra lại về sau.
+- `name` của từng truyện/chương là dữ liệu từ site trả về, không liên quan quy tắc đặt tên nguồn.
+
+**Ba góc cần nhớ.** (1) Site host trên nền subdomain thì nhãn **là** subdomain, dù dài: `https://nhanhocuaduongvu.pages.dev` → `Nhanhocuaduongvu` — tên **file** trong `.qoder/sources/` vẫn được giữ ngắn (`ocua-vu.json`), quy tắc chỉ ràng buộc `bookSourceName`. (2) Hai nguồn trùng nhãn (khác TLD hoặc mirror) thì mới thêm hậu tố trong ngoặc: `Docln (sbs)`. (3) Nguồn dự phòng/`pristine` dùng **cùng nhãn** với bản chính để khỏi thành hai dòng khác nhau khi đối chiếu.
+
+**Đổi tên cho nguồn đã cài**: `saveBookSource` ghi theo `bookSourceUrl` (khoá chính) nên POST lại bản đã sửa là **đè**
+dòng cũ, không sinh nguồn trùng. Bắt buộc đủ ba bước: sửa file trong `.qoder/sources/` → `bridge_debug.py --save` đẩy
+vào DB máy (app cache danh sách nguồn trong RAM, phải tắt hẳn app mở lại mới thấy tên mới) → cập nhật
+`.qoder/sources/README.md` + `docs/dev/source-knowledge.md` cho khớp.
+
+**Hai ngoại lệ đã chốt (đợt đổi tên 04-12-2026: 18/21 tệp sửa, 1 tệp đã đúng, 2 tệp RSS giữ nhãn mô tả).** (1) `sourceUrl` là **địa chỉ IP** (`http://14.225.254.182`) — công thức cho ra `14`, vô nghĩa. (2) `sourceUrl` là **host CDN/hình ảnh** của nguồn RSS (`img01.manga18fx.com` → `Img01`). Cả hai giữ tên mô tả và ghi rõ domain thật ở `bookSourceComment`. Ngoài hai trường hợp đó, **mọi** `bookSourceName` phải kiểm lại bằng chính công thức trước khi commit (script quét: `host.replace(/^www\./,'').split('.')[0]` viết hoa chữ đầu).
+
+**Kiểm tra nhanh trước khi commit**: `bookSourceName` phải khớp `host.split('.')[0]` viết hoa chữ đầu; nếu thấy tên
+chứa khoảng trắng thừa, dấu tiếng Việt, hoặc chữ "Truyện" thì đó là tên kiểu cũ — đổi lại.
+
+## 11. Ảnh bìa danh sách mờ: fan-out có kiểm soát + memo theo URL (case `truyenfull.live`, 26-11-2026)
+
+Khi bìa đúng khung mà user vẫn chê **mờ**, nghĩa là bản ảnh nhỏ hơn nhiều so với kích thước vẽ thật
+(60 px ngang bị vẽ ở 72dp ≈ 216 px máy 3x). Trước khi trả giá request, **loại hết đường tắt**:
+thử các tham số resize của CDN (`?w=`, `?width=`, `?x-oss-process=`…) — nếu header trả về `etag` dạng
+nginx `mtime-size` + `cache-control: immutable` thì đó là **file tĩnh**, không có service transform nào;
+gọi thử các endpoint ajax của site (đọc từ bundle JS) xem có trả ảnh không. Nếu mọi đường tắt chết thì
+chỉ còn cách tải trang chi tiết cho từng item để lấy bản lớn.
+
+Công thức an toàn cho fan-out trong rule `coverUrl` dạng `@js:` (chạy TỪNG item, tuần tự):
+
+1. Đầu tiên tính "giá trị dự phòng" từ item hiện tại (bản nhỏ cũ) — mọi nhánh lỗi đều trả về nó,
+   không bao giờ trả rỗng.
+2. Lấy href từ chính item qua `result.select(...)` (jsoup Element, có sẵn trong binding `result`),
+   cộng sẵn origin cho href tương đối — `Jsoup.parse` cho chuỗi mới **không có baseUri** nên
+   `abs:href` với chuỗi tự fetch không đáng tin.
+3. `java.ajax(url, callTimeout)` (overload 2 tham số, `AnalyzeRule.kt:886`) — luôn kẹp timeout để
+   mạng xấu không treo cả trang.
+4. **Memo hoá bằng binding `cache`** (= `CacheManager`, `AnalyzeRule.evalJS`): `cache.put(key, cov, 604800)`
+   — saveTime tính bằng GIÂY, ghi LRU + Room; lần sau mở lại tab là ăn cache, 0 request. Đo thật:
+   lạnh 2.8 s / 26 item, ấm 0.085 s (nhanh ~33 lần).
+5. Tách biệt mục đích: fan-out chỉ áp cho nơi user chịu được chậm (tab Khám phá/Thể loại); với
+   **Tìm kiếm** (chạy dây chuyền nhiều nguồn) giữ bản nhỏ để không kéo chậm cả cụm.
+
+Regex lồng trong rule JS chứa `{0,400}` vẫn an toàn vì Legado chỉ coi `{{…}}` (kép) là biến — nhưng
+đừng dùng `{{` trong JS. Bonus: nếu URL bìa list trùng URL bìa detail (cùng rule), Coil tái dùng
+bitmap khi user mở chi tiết, tiết kiệm thêm một lần tải.
+
+## 12. Site hiện đại (Next.js/Tailwind): API JSON đằng sau SSR, badge theo class cấu trúc (case `webtruyenchu.com`, 26-11-2026)
+
+Trước khi viết rule HTML cho site render SSR hiện đại, hãy soi bundle JS tìm `baseURL:"/api"` —
+webtruyenchu lộ nguyên một API JSON công khai (`/api/truyen/<slug>/chuong?page&size` với `meta.totalPages`)
+chỉ bằng grep các chunk JS. Có API thì mục lục trở nên chính xác và rẻ hơn nhiều, nhưng nhớ: `size` có thể
+bị chặn cứng (xin 4000 vẫn trả 200) → fan-out theo `meta.totalPages` chứ không tin tham số mình gửi.
+
+Ba bài học dùng được cho mọi site Tailwind/Next.js:
+
+1. **Badge bắt theo class cấu trúc, đừng bắt theo màu** — nhãn trạng thái là `bg-emerald-600` ở trang này
+   nhưng `bg-sky-100`/`bg-emerald-100` ở trang khác (dark-mode variant, outline variant). Class **hình dạng**
+   (`rounded-full`) thì bất biến; thể loại dùng `rounded-lg` nên không đụng.
+2. **Rule item phải chịu được field thiếu** — BXH không in tác giả (`p.truncate` vắng), trang thể loại không
+   in badge; rule trên element thiếu chỉ trả rỗng, không lỗi → một bộ ruleSearch/ruleExplore dùng chung cho
+   mọi loại trang danh sách.
+3. **Site phân trang 0-based thì viết `{{page - 1}}` ngay trong searchUrl/exploreUrl** — `{{…}}` được
+   JS-eval với binding `page`, kết quả Double nguyên in `%.0f` (`AnalyzeUrl.kt:200-240`); đối chứng bằng
+   curl `?page=0` == không tham số trước khi tin.
+
+Hai bẫy nhỏ: (a) trong `ruleBookInfo`, `result` của `@js:` là **chuỗi HTML thô** chứ không phải Element
+(khác với rule item) — muốn dùng selector thì viết rule CSS thuần hoặc regex trên chuỗi; (b) nút "Đọc từ
+đầu" là link chương 1 nên không được lấy link đầu trang làm chương mới nhất — dùng list "Chương mới nhất"
+(ol đầu tiên) rồi chọn span theo `:containsOwn(...)`.
+
+## 13. Header nguồn rò rỉ vào request ảnh/media; nguồn video và mẹo debug cầu nối (lượt 26-11-2026)
+
+1. **Header của nguồn đi vào MỌI request của nguồn.** `BaseSource.getHeaderMap()` không lọc — ảnh bìa,
+   ảnh nội dung, media đều mang nguyên bộ header nguồn. Site nhiều domain (HTML ở A, ảnh ở B) sẽ 403
+   ảnh vì Host/Referer lệch zone (case manga18fx: ảnh `img01.…` 403 khi `Host: manga18fx.com`). Sửa bằng
+   quy ước suffix của fork: mỗi URL ảnh/media tự mang `,{"headers":{"Host":"…"}}` (hay Referer) —
+   `AppPattern.imgPattern` bắt được đuôi này trong `src`, `AnalyzeUrl` cho header option ghi đè header nguồn
+   ở mọi đường (reader, download, export, ExoPlayer). Đừng xoá header nguồn vì trang HTML cần nó.
+
+2. **Nguồn video = BookSource `bookSourceType: 4`.** Mỗi phim = 1 "sách", 1 tập = 1 "chương" (`ruleToc`
+   cho 1 phần tử, `chapterUrl` = trang chi tiết), `ruleContent` trả chuỗi URL media trực tiếp. HLS cần
+   Referer thì trả `…master.m3u8,{"headers":{"Referer":"https://…/"}}` — ExoPlayer của fork áp headerMap
+   cho cả playlist lẫn segment (`ExoPlayerHelper.resolvingDataSource` → `setDefaultRequestProperties`).
+   Kết quả `<` đầu chuỗi là manifest DASH (app ghi file .mpd tạm). Nếu URL media suy ra được từ id trong
+   trang chi tiết (vd m3u8 = `/videos/{id}/master.m3u8`), đừng fetch trang play — bỏ bớt một hop.
+
+3. **WAF Cloudflare block IP-reputation chỉ chặn datacenter.** Sandbox curl 403 mọi biến thể (UA, TLS giả
+   Chrome, proxy reader, CommonCrawl) nhưng client HTTP của app chạy trên IP nhà mạng qua ngon lành →
+   không suy đoán rule: POST nguồn **probe** (rule `@js:` dump `outerHtml` item đầu / regex gom
+   `script|iframe|m3u8|videos` trên `result` chuỗi), chạy debug qua cầu nối và chốt selector từ HTML thật.
+
+4. **Log debug WS cắt giá trị ~1024 byte giữa chừng** (không báo lỗi). Dump dài: chia chunk qua nhiều
+   field (name/intro/kind) hoặc in gọn (chỉ N dòng đầu). Muốn enumerate cả danh sách element (68 category),
+   đặt key Info = chính trang danh sách + rule `name = @js:` regex gom `slug | Tên` từ chuỗi HTML.
+
+5. **Test JS rule offline bằng `eval`, đừng dùng `new Function`**: Rhino trả completion value của biểu thức
+   cuối (IIFE không `return` vẫn ra giá trị), `new Function` không. Vẫn ép `String(...)` mọi giá trị nối
+   vào `java.*` như cũ.
+
+6. **Upsert và xoá nguồn theo `bookSourceUrl`**: nguồn probe và nguồn cuối **cùng URL** thì
+   `POST /deleteBookSources` xoá luôn nguồn cuối. Sau khi xoá, luôn `GET /getBookSources` đối chiếu lại
+   danh sách trước khi tin là xong.
+
+7. **`coverUrl @css:img@src` trong container nhiều ảnh = bìa hỏng im lặng** (case hentaiz/hvs,
+   "tab khám phá không hiện bìa"): `.item-box` có 2 img (poster + badge `episodes/N.webp`), rule
+   match cả hai → `AnalyzeByJSoup.getString` nối mọi giá trị bằng `\n` → chuỗi bìa chứa xuống dòng,
+   Coil fail ngay → placeholder (nhà chẩn đoán sai hướng: nghi WAF/burst, thật ra log cầu nối đã in
+   giá trị cover **2 dòng**). Chốt: selector phải tới đúng ảnh (class cụ thể, vd
+   `img.image-box__poster__poster`), hoặc cắt giữ URL đầu bằng `##\n[\s\S]*##`. Đặt probe cùng rule
+   ở 2 field (coverUrl = phương án A, author = phương án B) để một lần debug so được cả hai;
+   probe dùng `bookSourceUrl` riêng (`?probe=cvN`) thì thoải mái xoá mà không đụng nguồn cuối.
+
+## 14. Site chặn sandbox tuyệt đối: biến điện thoại thành proxy fetch và moi HTML bằng ngoại lệ Rhino (case `docln.net`, 04-12-2026)
+
+Khi `curl` trả **403 ở mọi path HTML** (chỉ file tĩnh như `robots.txt`, `/scripts/*.js` lọt) mà app trên máy
+vẫn fetch được (log debug in `≡Lấy thành công:<URL>`), **đừng bỏ nguồn**: máy thật là proxy duy nhất, và
+nó đủ để làm trọn bộ rule. Bốn điều rút ra:
+
+1. **Moi nguyên trang HTML thô về offline.** Trong một field rule, viết `@js:` cố tình gọi method **không tồn tại**
+   trên `result` (vd `result.find('x')` hoặc `result.length` khi `result` là Element). Rhino ném `EcmaError` và
+   **message chứa toàn bộ markup** của node đang parse → chạy debug với key = URL cần soi, ghép log lại là có
+   HTML thật trong sandbox. Ràng buộc: log WS **cắt mỗi dòng ở ~1116 ký tự**, phải nối từ dòng marker lỗi tới
+   dòng `\tat` đầu tiên rồi cắt ở `</html>`. Có HTML thô rồi thì mọi hàm xử lý (giải mã, cắt quảng cáo) viết và
+   test bằng Node **trước**, chỉ đẩy lên máy khi đã xanh — giảm số vòng debug từ hàng chục xuống vài.
+
+2. **Biết `result` là gì ở từng cấp** (khác nhau, và đây là chỗ vấp nhiều nhất): cấp **item** (Search/Explore)
+   `result` là **Jsoup Element** → `.select() .attr() .text()`, **không** có `.find()`; cấp **trang**
+   (`ruleBookInfo.*`, `ruleContent.*`) `result` là **chuỗi HTML thô** → `.length` chạy, Jsoup phải parse lại.
+   Binding **`java` chính là instance `AnalyzeRule`** → trong `@js:` cấp trang gọi được
+   `java.getElements('@css:…')` để lấy node thật, cùng `src`, `book`, `base64DecodeToByteArray`.
+
+3. **Cú pháp `@js:`**: `JS_PATTERN = <js>([\w\W]*?)</js>|@js:([\w\W]*)` — `@js:` **nuốt toàn bộ phần còn lại**
+   nên **không** được nối `##` hay `||` sau nó; **bên trong** một đoạn `@js:` thì `||` / `&&` vẫn dùng được
+   (talebed, lcread, docln đã device-verify). Tránh `{{…}}` (AnalyzeUrl thay trước khi JS chạy) và `$<chữ số>`.
+
+4. **Đổi rule bắt buộc kèm `--save`.** Không POST `/saveBookSource` thì máy vẫn chạy **bản rule cũ trong DB** và
+   báo lỗi của bản cũ — cực dễ kết luận sai. Sau khi sources xong, nhớ app **cache danh sách nguồn trong RAM**:
+   phải tắt hẳn app mở lại mới thấy tên mới.
+
+**Về nội dung bị JS chắn (case docln = `xor_shuffle`)**: khối `#chapter-c-protected` mang `data-s` (chế độ),
+`data-k` (khoá XOR), `data-c` (mảng chunk, mỗi chunk prefix 4 chữ số thứ tự). Quy trình đúng: moi HTML thô (§14.1)
+→ dựng lại thuật toán bằng Python/Node ngoài sandbox cho khớp **hai** truyện khác nhau → mới viết thành decoder
+Rhino **ES5 thuần** nhúng vào rule. Ba chỗ self-made bắt buộc vì Rhino của app không có TextDecoder:
+`(b[i]+256)&255` cho mảng byte signed của `base64DecodeToByteArray`; `utf8()` tự tay 1/2/3/4 byte + surrogate
+pair; strip U+3000 trong `clean()` nhưng **đừng hoảng** khi log vẫn thấy U+3000 — app tự thụt lề đầu đoạn bằng
+`HtmlFormatter.kt:50 PARAGRAPH_INDENT`. Kiểm tra khử trùng tiêu đề phải chạy **qua chuỗi thật** (Info→TOC→Content),
+vì debug bằng key `=URL` có binding `title` = **null** → chuỗi `'null'` làm dedup im lặng không nổ.
+
+**Ảnh chương: `clean()` ăn mòn cả ảnh, và cách STV đã cứu (bài học đáng tái dùng nhất của lượt này).**
+Một `clean()` chuẩn (cắt mọi thẻ) **giết luôn ảnh minh hoạ**: chương chỉ có ảnh còn lại vài ký tự, không qua được
+guard độ dài, rơi xuống nhánh dự phòng và trả về rác. Khuôn an toàn, lấy từ `sang-tac-viet.json` và đã áp cho
+`docln.json`:
+
+1. Trước khi làm sạch, `data.replace(/<img\b[^>]*?>/gi, cb)` đổi mỗi thẻ ảnh thành `[[IMGn]]` và **nhét thẻ chuẩn
+   `<img src="…">` (ngoặc kép) vào một mảng phụ**. Trong callback ưu tiên `data-src` / `data-original` /
+   `data-lazy-src` rồi mới `src`; URL tương đối phải tự nối domain.
+2. Sau khi làm sạch, `text.replace(/\[\[IMG(\d+)\]\]/g, …)` trả ảnh về vị trí cũ, bọc hai dòng trống.
+3. Guard phải tính cả ảnh: `if (txt.length > 60 || imgs.length > 0)`. Quên bước này là chương ảnh vẫn trống.
+
+Lý do khuôn này chạy được trong app: `AppPattern.imgPattern` chỉ khớp `<img … src="…" …>` (ngoặc kép),
+`ReaderBodyOnlyFilter.kt:13` render đúng đoạn chứa thẻ đó thành ảnh, và `BookHelp.flowImages` tải ảnh theo
+`NetworkUtils.getAbsoluteURL(chapter.url, src)` (`BookHelp.kt:534`). Ảnh nằm trên host thứ ba (imgur, CDN truyện)
+thì app trên máy tải được hay không là việc của host — sandbox bị **429** khi gọi thử, đừng vội kết luận rule sai.
+
+**Ảnh trong chương không phải ảnh ở màn Nhân vật.** Hồ sơ nhân vật (`BookCharacterProfile.avatarUri`) **không** lấy
+từ rule nguồn: nguồn avatar chỉ có chọn ảnh máy, dán link, hoặc App AI (`CharacterAvatarSourceSheet.kt`,
+`AiToolRepository.saveBookCharacterProfile`). Nếu người dùng nói "thiếu ảnh", soi ngay xem họ đứng ở màn nào.
+
+**Giữ được thẻ `<img>` mới là nửa đầu; nửa sau là chứng minh URL ảnh tải được trên máy.** App **không tải ảnh ở bước
+vẽ**: phân trang mới gọi `ImageProvider.getImageSize` → `cacheImage`, còn khi vẽ chỉ đọc file cache — thiếu file là
+`errorBitmap` (`ImageProvider.kt:301`) và nó **bị pin trong hai tầng LRU** (`:318`, `ReadBookController.kt:402`),
+nên nguồn "trông như đúng" vẫn hiện icon ảnh vỡ tới khi tải lại chương. Dụng cụ đo:
+
+    GET /image?url=<bookUrl>&path=<src>&width=640        # BookController.kt:117
+
+endpoint này chạy **đúng đường của trình đọc** (`cacheImage` + `loadReaderBitmap`) và trả PNG. Hai chữ ký phải thuộc:
+ảnh lỗi = **197353 byte, md5 đầu `de179238b6`** (như nhau cho MỌI URL thất bại); ảnh thật của bộ docln that =
+1457119 byte, md5 `d921b004f3`. Dựng **ma trận một-yếu-tố** như vụ `_i_tplv`→`~tplv` của STV: mỗi phép thử phải là
+một **key cache mới** (gắn `?n=1`, `?r=1` vào URL) vì key cache là `md5Encode16(src)` — dùng lại URL đã tải thành
+công thì phép thử sau luôn "OK" giả. Và phải **xen kẽ** các phép thử, nếu không sẽ đọc nhầm trôi theo thời điểm.
+
+Kết quả thật của vụ docln (3 vòng xen kẽ, trên máy): URL imgur trần **6/6 lỗi**, `http://` lỗi, `imgur.com` (bỏ `i.`)
+lỗi, `Referer` rỗng lỗi, proxy `images.weserv.nl` lỗi, còn `{"headers":{"Referer":"https://imgur.com/"}}` **3/3 OK**
+(desktop UA cũng OK) ⇒ imgur chặn request không Referer cùng site, **không phải** rate limit.
+
+**Khuôn sửa: gắn header ngay trong thẻ ảnh của nội dung.** `<img src="URL,{"headers":{"Referer":"…"}}">` — fork hỗ trợ
+trọn đường: `AppPattern.imgPattern` (`AppPattern.kt:12`) có nhánh cho phép nháy kép + `}` trong src, `paramPattern`
+(`AnalyzeUrl.kt:805`) tách `,{…}` thành header, `CoverInterceptor`/`AnalyzeUrl` áp như với URL thường; manga18fx đã
+dùng khuôn này (§4.35) để chữa 403 qua header `Host`. **Chỉ gắn cho host cần gắn**: áp Referer lạ cho host đang tải
+ngon (`i2.hako.vip`, `docln.net/img/…`) là tự gây hỏng.
+
+**Thoát trạng thái lỗi trên máy:** menu chương → **Tải lại chương** (xoá content cache để chạy lại rule, src mới
+mang header). Bấm giữ ảnh → **Tải lại** (`ReadBookController.kt:2092-2116`) **không đủ**, vì src nó dùng vẫn là src
+trong nội dung cache bản cũ. Ảnh chương không dính setting chỉ-tải-qua-WiFi (`BookHelp.kt:658` chỉ chạy khi
+`onlineOnly`).
+
+## 15. Bộ lọc ẩn sau tab: moi danh sách nhãn từ API nội bộ, và viết tab *không phân trang* cho đúng (case `talebed.com`, 04-12-2026)
+
+Bối cảnh: người dùng xin "thêm vài tab thể loại 18+" cho một nguồn đang chạy tốt. Site **không** có chip thể loại
+nào dành cho người lớn, nhưng có cả khối nội dung 18+. Bảy điều rút ra, dùng lại được cho mọi site:
+
+1. **Đừng đoán URL bộ lọc — hãy lấy danh sách thật từ API của chính site.** Mở HTML trang `/tags` hoặc `/search`,
+   grep `/api/` trong script: `talebed.com` gọi `GET /api/tags` với `credentials:'omit'`, trả
+   `{tags:[{name,count}]}` gồm **1000** nhãn **kèm số sách**. Một phát gọi cho biết nhãn nào tồn tại, nhãn nào
+   quá mỏng, không phải thử sai từng URL. `count` cũng là thang chọn tab: `nhãn` có 203 sách thì tab cụt, còn
+   45883 thì đầy.
+
+2. **Phải chứng minh "site không có đường này" chứ không suy luận.** Đo chip thể loại ở **hai** trang độc lập
+   (`/` và `/rank`): cùng đúng **10** mục, không mục adult. Đo thêm một thể loại giả (`?category=<percent-encode>`)
+   → 11696 B, **0** card → xác nhận là **không tồn tại**, chứ không phải mình sai tên. Nơi chứa 18+ hoá ra là
+   **nhãn** (`/search?tags=`) và một **theme** biên tập tay (`/themes/...`, 9 card) — cả hai đều không link từ
+   trang chủ theo cách dễ thấy.
+
+3. **Trước khi viết tab, đo xem endpoint có phân trang thật không.** Xin 14 biến thể tham số trên cùng một URL
+   (`page|p|num|offset|skip|start|limit|sort|order|status`, cộng `page=2&limit=50`): ở talebed **mọi** biến thể trả
+   **cùng một khối byte** 84967 B / 50 card ⇒ endpoint chỉ có một trang. Biết sớm điều này **tiết kiệm cả buổi**: nếu cứ tưởng endpoint có trang sau mà debug mãi thì không bao giờ ra.
+
+4. **Một trang cụt ⇒ mở nhiều tab hẹp.** Quy tắc: tổng số sách hiển thị ≈ (số tab × kích thước trang), nên thay vì
+   một tab "18+" duy nhất chỉ lấy được 50, dùng **17 tab** (1 theme + 16 nhãn, ≈ 800 sách). Kiểm tra độ ích: với mọi cặp
+   tab, so tập `bookUrl` giữa 18 trang đã tải — ở talebed **không cặp nào trùng quá 30/50**, tức các tab thực sự khác nội dung. Ghép nhiều
+   nhãn trong một tab là **AND** (`tags=A,B` → 42 < 50), chỉ dùng khi muốn tab con chuyên đề.
+
+5. **Đừng sửa rule nếu trang mới dùng cùng khuôn card.** So HTML trang search với trang chủ: khác class ngoài
+   (`bg-white rounded-xl ...` so với `group block`) nhưng **giống hệt** cấu trúc `<a href="/detail?id=N">` bọc
+   `<canvas data-title data-author data-category>` — nên script parse cũ chạy nguyên. Bằng chứng: harness Node chạy
+   **chính script rule** trên 18 HTML đã tải → **50** sách mỗi trang theo nhãn, theme × **9**,trường nào cũng đầy đủ. Luôn chứng minh
+   offline rồi mới đụng tới app.
+
+6. **Tab không phân trang thì cứ để `&page={{page}}`, app tự dừng.** `ExploreShowViewModel.kt:468-479` lọc kết quả
+   trùng `bookUrl` + `distinctBy`; trang 2 trả 50 sách cũ → còn **0** sách mới → `fetchNextAutoPageOrFinish`
+   (`:495-508`) đếm tới `MAX_AUTO_PAGES` rồi đặt `isEnd = true`. Không lặp vô hạn, không trùng item. Ngược lại,
+   **đừng** bỏ `{{page}}` để trông cậy fallback tự chèn tham số: URL có `{{` thì `supportsParamPagination()`
+   (`:547-553`) trả `false`, mọi thứ rõ ràng hơn.
+
+7. **Nhãn CJK chỉ sống trong URL, và ở dạng percent-encode.** `urllib.parse.quote(tag, safe='')` →
+   `%E9%AB%98H`; tên tab hiển thị viết **Hán-Việt có dấu** (*cao H*, *cốt cứu*, *nhục văn*). Nhờ vậy file nguồn và
+   tài liệu vẫn **thuần ASCII + tiếng Việt**, quét diff `0x3000–0x9FFF` sạch, đúng chính sách repo. Quét lại diff
+   **sau khi** viết docs, không quét trước — đây là lần thứ ba chữ Hán rò vào tài liệu trong dự án này.
+
+**Ghi chú hạ tầng:** talebed mở hoàn toàn cho sandbox (`/` 200, 21739 B / 0.83 s; `/search` 116493 B;
+`/api/tags` 32271 B) nên toàn bộ khảo sát làm bằng `curl`; điện thoại chỉ cần cho bước cuối (WS explore: 50 / 9 / 50).
+Trái ngược hoàn toàn với `docln.net` ở §14 — luôn thử `curl` trước khi vác cầu nối ra dùng.
+
+## 16. Hai trần cú pháp rule phải nhớ: `||` không lặp tiền tố engine, `##` chỉ có MỘT cặp (đo 05-12-2026)
+
+**`||` chỉ được mang tiền tố engine ở nhánh ĐẦU.** `AnalyzeByJSoup.kt:88-107` tách rule theo `&&` / `||` / `%%`, rồi khi toàn bộ
+rule là CSS (`sourceRule.isCss`) nó cắt ở ký tự `@` cuối và đưa **nguyên cụm còn lại** cho `element.select(...)`. Nghĩa là
+`@css:div.a@text||@css:span.b@text` khiến nhánh hai biến thành selector literally `@css:span.b a` → app ném
+`org.jsoup.select.Selector$SelectorParseException: Could not parse query '@css:span...'`. Đã gặp thật trên `docln`
+(`ruleBookInfo.author`, chỉ nổ khi sách **không có** `div.fantrans-value`, nên offline lẫn debug nhanh đều lướt qua im lặng),
+và `hentaiz.json` + `hentaivietsub.json` (`@css:...||@css:h3@text`) vẫn còn mắc. Viết đúng:
+`@css:div.a@text||span.b@text` — tiền tố chỉ cần một lần, các nhánh sau **thừa** thì phải bỏ.
+
+**`##` chỉ nhận đúng một phép thay.** `AnalyzeRule.kt:769-778` làm `rule.split("##")` rồi lấy `[1]` là `replaceRegex`,
+`[2]` là `replacement`, còn `[3]` (bất kể nội dung) chỉ bật `replaceFirst` ⇒ **không có chuyện chuỗi hai cặp `##`** để
+"sửa họ ảnh A rồi đến họ ảnh B"; phần thừa bị bỏ qua im lặng. Nếu trang có nhiều họ URL ảnh khác nhau (real-world:
+`macthu.fun` trộn `/v3/img/covers/nho/x.webp` và `/covers-nho/240/fanqie-<id>.jpg.webp`), chỉ có hai đường đúng:
+một regex **có nhóm bắt chung** đủ xử cả hai, hoặc chuyển sang `@js:` tự map. Chọn `@js:` khi hai họ cần hậu tố khác nhau.
+
+**Hệ quả quy trình.** Cú pháp kiểu này **không nổ offline** — jsoup chỉ báo khi nhánh dự phòng *thật sự được dùng*, nên một nguồn
+"đã tự viết theo rule mẫu" vẫn có thể mang bug chết người nằm ở nhánh fallback. Bắt buộc chạy đủ **5 target trên máy thật**
+(§3 của `SKILL.md`) rồi mới được ghi là hoàn tất: nguồn `macthu.json` viết 02-12 nhưng mãi 05-12 mới có số đo thật, và chính
+lượt đo đó mới lôi ra hai bug trên. Xem `docs/dev/operating-knowledge.md` §4.58 và §4.59.
+
+
+## 17. Site tự mã hoá nội dung: hai chỗ `@js:` phải trả đúng kiểu, đừng dại WebView, và đừng tin meta og: (case `feixingwen.com`, 05-12-2026)
+
+**`chapterList` phải là `java.util.List` THẬT.** `AnalyzeRule.getElements` chốt bằng `it as List<Any>`, nên `@js:` mà trả mảng JS thuần
+hoặc chuỗi là **0 mục lục, im lặng, không exception**. Viết đúng:
+`var out = new Packages.java.util.ArrayList(); out.add('<a href="URL">ten</a>'); return out;` — mỗi phần tử là HTML để app chạy tiếp
+`chapterName`/`chapterUrl` CSS. Đây là lỗi làm 3 lượt debug offline hỏng trước khi đọc tới dòng đó.
+
+**`nextTocUrl` thì NGƯỢC LẠI: trả CHUỖI nối `\n`.** `AnalyzeRule.getStringList` có `if (result is String) result = result.split("\n")`,
+còn `List` thì đi đường khác. Trả ArrayList cho `nextTocUrl` cũng chạy nhưng mất khuôn chung của các nguồn trong repo (`macthu`, `talebed`).
+
+**`chapterUrl` phải tuyệt đối.** `BookChapterList.kt:238` gọi `getString(urlRule)` **không** bật `isUrl`, khác hẳn `bookUrl`/`tocUrl`.
+Vì vậy script `chapterList` luôn tự nối `host` lấy từ `baseUrl` (`b.match(/https?:\/\/[^\/]+/)`).
+
+**`@js:` ở segment ĐẦU nhận toàn văn HTML.** `AnalyzeRule.getString` mồi `result` = cả trang và binding `src` cũng = nội dung đó, nên muốn
+cày HTML thô (tìm attribute, blob script, regex) thì viết `"content": "@js:(function(){var h=String(src||''); ...})()"` một bước, không cần
+`@html`/`@all`. Đo thật: rule này là đường duy nhất đọc được blob AES mà trang chương nhúng trong JS nội tuyến.
+
+**Không có md5/AES sẵn, và `evalWebView` KHÔNG chạy script của site.** `JsExtensions` không exposing tiêu ngữ mã hoá;
+`java.evalWebView(url, js)` dùng `BackstageWebView` với `loadDataWithBaseURL(url, html = <empty>)` — **doc trắng** ⇒ thư viện CryptoJS của site
+không tồn tại trong đó, mọi ý định "gọi lại hàm d() của site qua WebView" đều trả rỗng. `Mode.WebJs` (`@webJs:`) có nạp body thật và chạy script
+site nhưng timeout 10 s, tốn JS ngoài và không tái dụng được cho từng chương. Đường đúng là JDK:
+`Packages.java.security.MessageDigest.getInstance('MD5')` → hex → `Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding')` +
+`SecretKeySpec` + `IvParameterSpec` + `Packages.android.util.Base64.decode(ct, 0)`. Hai cái bẫy nhỏ: **static factory thì KHÔNG `new`**,
+và Rhino **không có `TextDecoder`** — muốn ra chuỗi UTF-8 thì `new Packages.java.lang.String(bytes, 'UTF-8')`.
+
+**Bẫy watermark hai dạng, và cặp `##` duy nhất.** feixingwen chèn ký tự chiều rộng 0 vừa dạng entity (`&#8204;`, `&zwnj;`, `&zwj;`, `&lrm;`)
+vừa dạng ký tự thật, mà §16 đã chứng minh `##` chỉ nhận **một** cặp ⇒ phải nhét cả hai dạng vào **một** regex. Vì `replaceRegex` dùng
+`toRegex()` của java.util.regex, pattern chứa `\u200b-\u200f` vô tư — **file nguồn không cần chứa ký tự vô hình nào**, vòng quét diff sạch.
+`##` — hãy chặn bằng `^…$` và để watermark cho rule `name`/`chapterName` lo. MUỐN GỠ CẢ HAI trong một rule thì dùng đúng **một cặp `##`**
+chứa phép tuyển `^(?:chan-rac)|(?:watermark)`: nhánh `^…` chỉ chạy khi chuỗi bắt đầu đúng chắn rác, nhánh còn lại chạy mọi nơi.
+Ví dụ `lastChapter` của feixingwen có truyện bị chính template nhét nhãn nút bấm vào trước tên chương.
+
+**Quy trình bắt buộc khi site có lớp mã hoá.** (1) Đọc kỹ script nội tuyến để lấy đúng chế độ + cách dựng khoá (đo: `iv = md5hex[0:16]`,
+`key = md5hex[16:32]`, `AES/CBC/PKCS5`). (2) Giải thử bằng Python (`cryptography`) trên CHÍNH blob tải về để chốt công thức. (3) Viết rule, rồi
+**chạy lại chuỗi JS trích nguyên văn từ file JSON** bằng Node với shim `Packages.*` — harness đọc script tay viết là tự kiểm tra giả định của mình,
+không phải của file. (4) Chỉ khi đó mới coi là "đã test offline"; số đo trên máy thật vẫn bắt buộc (§3 của `SKILL.md`).
+**Watermark có thể nằm SAU lớp giải mã.** feixingwen cài ký tự chiều rộng 0 vào **cả** tên truyện (trước giải mã, nằm trong HTML)
+**lẫn** đoạn văn bản (sau giải mã, nằm trong plaintext của blob) — và dạng sau giải mã là **dạng entity** (`&#8204;`) chứ không phải
+ký tự thật, nên đếm theo Unicode thì không thấy gì. Lúc này `##` của rule không với tới (nó chỉ chạy trên kết quả rule chuỗi,
+còn `content` thì trả về HTML đã qua `@js:`), bắt buộc lọc bằng một hàm JS viết ngay trong `@js:` và quét **mọi** nhánh `return`.
+Đo lần lượt trên 2 chương cùng truyện ra 192 và 0 lượt — watermark gắn theo chương, nên báo cáo phải ghi rõ truyện nào chương nào.
+**Đừng chốt rule Info từ meta khi mới xem 1–2 trang.** feixingwen có **hai** template trang sách: 3/8 truyện có bộ
+`og:novel:*` (8 thẻ), 5/8 **không có thẻ nào** — chỉ còn `og:type`/`og:title`/`og:description`/`og:image` chung chung, trong đó
+`og:description` là chuỗi tĩnh và `og:image` là ảnh đệm. Rule ăn từ meta sinh ra **5/8 truyện rỗng tên** khi mở trên máy.
+Cả hai template đều có khối CSS chung (`div.BGsectionOne-top-right` với `p.title` / `p.author span a` / `p.category a[href^=...]` /
+`p.newestChapter span a`, giới thiệu ở `p.BGsectionTwo-bottom`, bìa ở `div.BGsectionOne-top-left img@_src`) nên chọn khối CSS làm
+nhánh đầu, meta `og:*` để sau dấu `||` làm nhánh phụ — `AnalyzeByJSoup` cắt ở nhánh đầu tiên không rỗng, và `@css:` chỉ cần viết một
+lần ở đầu rule. Cách đo: `curl` 8 trang sách bất kỳ (lấy từ 2 tab khám phá khác nhau), đếm `meta[property^="og:novel:"]` từng trang;
+nếu có trang 0 thẻ và trang khác 8 thẻ thì **bắt buộc** lấy selector từ phần chung.
+
+**Khi so DB máy với file JSON, phải trừ ba khoá app tự thêm.** App lưu nguồn theo đối tượng dữ liệu của nó nên luôn bơm thêm `ruleContent.themeAware = false` và hai khoá top-level `customButton`, `eventListener` (đo trên DB 33 nguồn: **24** khoá so với **22** trong file). So nguyên `dict` sẽ luôn báo khác dù rule giống hệt nhau; đúng là so `ruleContent.content` + `ruleBookInfo` + `ruleToc` + `ruleSearch` + `ruleExplore` và độ dài `bookSourceComment`, hoặc tính md5 từng chuỗi rule rồi so. Đã vấp thật: một lượt báo "KHAC ruleContent" chỉ vì quên ba khoá đó, trong khi hai chuỗi **1 453 ký tự, md5 giống hệt**.
+
+**Thẻ chết của site cũng có thật.** `TocEmptyException` trên máy không chắc do rule: đối chiếu `curl /book/<id>/` và
+`curl /book/<id>/catalog/` — cả hai **404** tức là thẻ chết của chính site, ghi rõ vào `bookSourceComment` của nguồn thay vì thêm fallback.
+
+
+## 18. Ba thứ đáng lấy từ skill tạo nguồn của dự án khác (đo 05-12-2026)
+
+Khảo sát bên ngoài — số đo đầy đủ ở `docs/dev/operating-knowledge.md` §4.62. Bốn dự án đáng nhìn:
+`z1131392774/legado-book-source-skill` (75 sao, push 11-11, gọn **17** file / 194 KB),
+`Narylr350/book-source-creator-skill` (227 sao, push 02-12, **109** file trong thư mục skill, kèm
+`legado-source-validator.jar` **9 073 613 B** và `tests/bsg-state.test.mjs` **147 885 B** — họ viết test cho
+chính quy trình của skill), `cloudmantou/xiangseSkill` (114 sao, push 29-11, `xbs_tool.py` 55 943 B),
+`DandanLLab/legadoSkill` (281 sao nhưng dừng từ 21-03, bản chất là **kho nguồn** `SKILLV0.6.md` 159 410 B chứ không
+phải quy trình. Một chi tiết đáng ghi: `Narylr350` dùng lại nguyên văn `SKILL.md` của `pjdkj/bookSource-generation` — cùng
+**15 774 B**, cùng **md5 `dfc45ce272d49e46c8143cf6466e077d`** — nên phần đáng xem của họ là validator + probe,
+không phải phần chữ.
+
+**Nghiêng về quy trình: skill của họ trùng quy ước cầu nối của ta.** `z1131392774` dùng từ khoá trần = tìm kiếm,
+`URL` = chi tiết, `++URL` = mục lục, `Nhãn::URL` = khám phá; chỉ khác một mốc nội dung (họ `--URL`, ta `=URL`).
+Script của họ cũng bắt buộc truyền file nguồn mỗi lần debug và có mã thoát `0`/`1` rõ — giống `--src` + mã thoát
+của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên **điện thoại thật** như ta, nên đừng hạ giá
+`experience.md` của mình: **56 299 B** lúc đo (đo lại 05-12: **63 787 B**), dài hơn mọi tài liệu lẻ của họ
+(lớn nhất là `js-api.md` 24 353 B).
+
+**Ba điều nên nâng lên thành luật:**
+
+1. **Đặt tên lỗi theo TRƯỜNG rule, không theo cảm giác.** Bảng mã của `Narylr350` (`validator-integration.md`
+   22 124 B) gắn mỗi lỗi với `failedField` và biên pháp sửa: `SEARCH_EMPTY`, `SEARCH_SELECTOR_EMPTY`,
+   `BOOK_URL_MALFORMED`, `DETAIL_SELECTOR_EMPTY`, `DETAIL_TOC_URL_EMPTY`, `TOC_EMPTY` (khớp container nhưng **0**
+   chương) khác `TOC_SELECTOR_EMPTY` (không khớp gì), `CHAPTER_URL_MISSING_WEBVIEW`, `CONTENT_SELECTOR_EMPTY`,
+   `HTTP_BLOCKED`, `CAPTCHA_DETECTED`, `ANDROID_PROBE_UNAVAILABLE`. Ích thật thấy ngay ở ca Feixingwen (§4.60):
+   thẻ chết `108335933136965` phải gắn mã **nguồn chết**, không phải `TOC_SELECTOR_EMPTY` — phân được "site chặn /
+   thẻ chết" khỏi "rule sai" thì không sửa oan rule.
+2. **`java.log(result)` là bước bắt buộc TRƯỚC khi sửa selector.** `z1131392774` cấm hẳn việc đổi selector mò
+   (một trong 7 điều cấm của "luật sắt"). Đây chính là cách ta đã phải làm bằng tay khi `chapterList` trả mảng JS
+   thuần và mục lục ra **0** mục (§4.60) — phải viết thành luật, không phải mẹo.
+3. **Lưu fixture của mỗi lượt đo vào repo.** `cloudmantou` giữ `tools/verification/<nguon>.simulate.json`
+   (**212 368 B**) và bản `live.simulate.json` (**119 872 B**): output đã đo được lưu thành file để lần sau đối
+   chiếu **không cần bật lại cầu nối**. Ta đang để `/tmp/bk_*.html`, `/tmp/fc2.html`, `/tmp/fx-e*.log` ngoài
+   thiết bị tạm, sẽ mất khi sandbox bị thu hồi. Ngược lại **không** copy JAR/JRE (9 MB / 24 MB) hay kho nguồn
+   tiếng Trung của `DandanLLab` vào repo — vừa phình vừa phạm ràng buộc cấm chữ Hán.
+
+## 19. Web khó: phân loại theo dấu hiệu đo được, còn captcha thì dừng (đo 05-12-2026)
+
+- **Triệu chứng:** người dùng hỏi "có skill cào web nào vượt web khó có captcha không". Trong folder lúc đó chỉ có
+  **1** mã `CAPTCHA_DETECTED` và **1** hàng bảng ở `references/04` Lớp 4 — nghĩa là có số liệu nhưng không có quy trình
+  phân loại, nên dễ chữa lỗi nhầm lớp (ca `docln` thật ra là TLS chết, không phải rule).
+- **Số đo:** quét `captcha|cf_clearance|challenge` trên `.qoder` + `docs/dev` = **12** dòng. GitHub API cùng ngày:
+  `Scrapling` **108 085** sao (push 04-12), `crawl4ai` **88 504** (30-11), `FlareSolverr` **16 396** (24-10),
+  `cloudscraper` **6 839** (10-06-2025, im ~18 tháng); `search/repositories?q="web scraping" skill` = **1 057**.
+  Tìm file skill + captcha **không đo được**: API trả `Requires authentication`.
+- **Nguyên nhân thật:** công cụ cào web đều là thư viện chạy trên máy tính, mà nguồn Legado chỉ có OkHttp + Jsoup +
+  Rhino trên thiết bị (`references/01`) — nên chúng **không bao giờ** trở thành rule, chỉ giúp khảo sát offline.
+  Với captcha, thứ chặn không phải selector mà là chính sách của site.
+- **Đường vòng đã mất:** định copy mẹo đổi TLS fingerprint/UA thật và gọi dịch vụ giải captcha vào tài liệu. Đã không
+  làm: hai cái đó biến nguồn thành bom nổ chậm — lần site đổi nhà bảo vệ là chết, và `lastUpdateTime` không cứu được.
+- **Cách sửa:** viết `references/11-hard-sites.md` (**5 781 B / 66 dòng**): bảng "dấu hiệu đo được → lớp → việc hợp lệ",
+  ba đường ưu tiên (endpoint chính thức, phiên người dùng qua `loginUrl`/`loginUi`/`loginCheckJs` ở `BookSource.kt:65,67,69`
+  + `enabledCookieJar` `:59`, rồi `java.evalWebView` ở `JsExtensions.kt:111` với timeout 10 s), và §D nêu rõ vùng dừng.
+- **Chắt sang đâu:** đã thành `references/11` + một hàng mới trong bảng "mở file nào khi nào" của `SKILL.md` + một dòng
+  trỏ từ Lớp 4 của `references/04`. Bài học chung rút ra: **gọi đúng tên lớp chặn trước khi đụng rule** — ba ca
+  `docln.net` (TLS), `docln` DNS về `127.0.0.1`, và `sto9` (Cloudflare) đều bị đọc nhầm là lỗi rule lúc đầu.
+
+## 20. Định dạng nguồn của app khác: tải MỘT gói thật về giải nén, đừng đoán (case vbookext.me, 05-12)
+
+- **Triệu chứng:** người dùng hỏi có cách đẩy 22 nguồn đang có lên chợ `vbookext.me` không và "không tìm thấy hướng dẫn".
+- **Số đo:** tải `Moleys/vbook-ext/legado/plugin.zip` = **9 856 B** → bên trong **9** file thật (`plugin.json` 689 B +
+  **7** file JS + `icon.png`) và **10** blob rác `__MACOSX/`. Chợ thì lộ toàn bộ ở
+  `GET /api/plugin.json` = **297 521 B**: **782** extension, **42** tác giả, **38** repo, mỗi phần tử đúng **9** khoá
+  (`name, author, path, version, source, icon, description, type, locale`). Tài liệu viết ext **không** nằm trên site mà ở
+  `kychitoge/vbook-ext-admin` (nhánh `master`, **559** file), mục `.agents/skills/vbook-extensions/` với
+  `extension-api.md` **111 107 B** và `scripts/vbook.js` **18 504 B**.
+- **Nguyên nhân thật:** runtime khác nhau hoàn toàn. Legado là **chuỗi selector** chạy qua Jsoup/Rhino; vBook là **JS tự
+  viết** theo hợp đồng 5 hàm `home/detail/toc/search/chap`, mỗi hàm trả `{title/name, url/link, ...}` qua
+  `Response.success(...)`. Không có đường import JSON.
+- **Đường vòng đã mất:** tìm "Hướng dẫn viết ext" trên site và trong gitbook (**32** trang) — gitbook chỉ dạy **dùng**.
+  Phải đọc `script.js` của site (**95 310 B**) mới thấy nó gọi `API_BASE_URL = window.location.origin` +
+  `/api/plugin.json`, tức danh mục nằm ngay đó.
+- **Cách sửa:** hai đường thực dụng. (1) Cầu nối: ext "Legado" gọi đúng 5 endpoint mà app ta có sẵn
+  (`api.md` dòng 138/147/156/165/172) và dịch vụ web của app **không** có auth (`grep Authorization` = **0** chỗ) ⇒
+  trỏ ext vào `http://<IP máy>:1122` là đọc được sách, nhưng chỉ sách **đã nằm trong kệ**. (2) Muốn có mặt ở chợ thì
+  viết ext thật, đóng zip đúng khuôn `templates/novel/plugin.json`, rồi liên hệ chủ site — repo admin **không** có file
+  danh sách kho công khai nên không có đường PR tự động.
+- **Chắt sang đâu:** bài học tái sử dụng là **luật**: "trước khi nói một nguồn chuyển được sang hệ khác, tải 1 gói thật
+  về giải nén và đếm file/khoá" — đã ghi vào cột "Đã chắt vào" là `references/03` (bảng trường), vì chỗ này chạm đúng
+  vấn đề schema/trường.
+- **Bị bác một phần (đo lại ngày 05-12, xem §21):** câu "repo admin **không** có file danh sách kho công khai" là **sai**.
+  File đó có thật và public: `repository.json`.
+
+## 21. Muốn hiện thẻ trên chợ VBook: web là máy tổng hợp, danh sách kho nằm trong `repository.json` (case `vbookext.me`, 05-12)
+
+- **Triệu chứng:** người dùng nói thẳng "tính làm nguồn vbook để đẩy lên web đó nhưng không biết cách để hiển thị ở web".
+  Web không có nút nào để nạp ext ⇒ dễ đi tìm nhầm chỗ (đi tạo "kệ" rồi nhét ext của mình vào kệ).
+- **Số đo:** quét `script.js` (**95 310 B**): `submit` = **0**, `upload` = **0**, `shelf` = **378**, `catalog` = **63**;
+  **10** endpoint `/api/...`. `GET /api/plugin.json` = **297 521 B** / **782** ext / **690** giá trị `source` khác nhau.
+  Chìa khoá: `https://raw.githubusercontent.com/kychitoge/vbook-ext-admin/master/repository.json` = **3 233 B**, danh sách
+  **19** liên kết, mỗi phần tử đúng **3** khoá (`link, author, description`) ⇒ kho tổng chỉ **gộp 19 file `plugin.json`**
+  của 19 repo GitHub. `admin.html` có nguyên khối "Nguồn kho lưu trữ bổ sung / Liên kết plugin.json / Thêm nguồn đóng góp"
+  nhưng chắn sau "**Mã quản trị**". Kệ thì khác: `POST /api/registry/save` chỉ gửi `extension_ids`, và bản đã lưu
+  `GET /api/registry/vbook-f7b28d50.json` = **51 002 B** với `data` **122** phần tử **9 khoá** (snapshot theo
+  `catalog_version 0765a7015d171bd1`, `usage` **1164**) ⇒ ext chưa vào kho tổng thì kệ không có gì mà snapshot.
+  `GET /api/registry/market` = **528 260 B**, `{success, data}` **50** kệ.
+- **Nguyên nhân thật:** site là **trang lọc + lưu kệ** trên danh mục có sẵn, không phải kho chứa. Muốn hiện thẻ thì
+  `path` của mình phải nằm trong một trong 19 file `plugin.json` được `repository.json` trỏ tới — tức **qua người duyệt**,
+  không có đường tự phục vụ.
+- **Đường vòng đã mất:** đọc `sources.html`, `market.html`, `profile.html`, `admin.html` (**23 476 / 27 439 / 33 664 /
+  30 144 B**, đo bằng `curl %{size_download}`) và gitbook `danh-sach-nguon.md` (**3 016 B** / **49** dòng) trước khi kết
+  luận — gitbook chỉ dạy cách tạo kệ,
+  không hề nói chuyện đăng ext; suýt kết luận "không có cách" nếu chỉ đọc gitbook. Phải đối chiếu
+  `vbook-ext-admin` với `Darkrai9x/vbook-extensions`: **127** mục giống nhau nhưng tree sha khác
+  (`d1155de4ca8f` so với `cc18818c80e9`) ⇒ bản admin là gương cấu hình, còn đường PR sống ở repo gốc.
+- **Cách sửa:** ba tuyến, ghi đầy đủ ở `references/12-vbook-publish.md`. (1) PR vào `Darkrai9x/vbook-extensions` —
+  search `is:pr` = **89** PR, hai PR cuối merge **25-11-2026**, repo pushed **03-12-2026** ⇒ tuyến này thật sự đang chạy.
+  (2) Kho riêng theo khuôn `Moleys/vbook-ext` (`plugin.json` **9 713 B**) rồi đưa link cho `kychitoge` qua Discord `kyctg`
+  vì `vbook-ext-admin` có **0** fork / **0** issue. (3) Chưa cần web: chia sẻ thẳng `plugin.json` raw hoặc deep link
+  `vbookapp://install-source?url=...` mà chính site sinh.
+- **Chắt sang đâu:** tạo `references/12-vbook-publish.md` (**7 676 B** / **96** dòng) — nơi trước đây trống hẳn (kit mới có
+  11 references, chưa ai viết về chuyện *công bố* sản phẩm). Bài học tổng quát vượt phạm vi vBook: **một web "chợ" thường
+  chỉ là mặt đọc của một file cấu hình nằm ở repo khác; tìm file cấu hình đó rồi hãy nói đến chuyện xin đăng.**

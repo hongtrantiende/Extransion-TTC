@@ -1,0 +1,49 @@
+# 05 — Khám phá, tìm kiếm, phân trang
+
+## A. `exploreUrl`: dùng mảng JSON, đừng dùng chuỗi
+
+Fork này **chuẩn hoá `&&` và xuống dòng thành khoảng trắng** ⇒ chuỗi `Tên::URL&&Tên2::URL2` rất dễ **dính thành một tab**.
+Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
+
+```json
+[
+  {"title":"Xep hang","url":"","style":{"layout_wrapBefore":true,"layout_flexBasisPercent":1}},
+  {"title":"Moi nhat","url":"https://site/rank/0/{{page}}.html"},
+  {"title":"Hoan thanh","url":"https://site/category/finish/12/{{page}}.html"}
+]
+```
+
+- **Thanh ngang phân nhóm** = mục tiêu đề có `style.layout_wrapBefore = true` + `layout_flexBasisPercent = 1`.
+  **KHÔNG** dùng `type:"text"` — kiểu đó render thành ô nhập.
+- Mục tiêu đề có `url` rỗng: không phải tab, chỉ để ngắt hàng.
+- Kiểm tra số đo: mỗi tab phải ra **đúng số thẻ như HTML** (Feixingwen **16** thẻ/tab = 3 `div.book_list_img li`
+  + 13 `div.CGsectionTwo-right-content-unit`; 12/12 tab = **192** thẻ, ~6 s).
+
+## B. Phân trang
+
+- Trang search/explore: `{{page}}` trong URL; trang mục lục: `ruleToc.nextTocUrl`.
+- `nextTocUrl` nên **tự giới hạn**: chỉ sinh từ trang 1 (đo: trên trang 1 ra `/catalog/2.html`, trên trang 2 trả `""`)
+  để app không tải lặp vô hạn.
+- Site có tổng số trang in trong HTML thì parse con số đó rồi sinh danh sách URL, nối bằng `\n` (một chuỗi).
+- Tab **không phân trang** (danh sách ngắn): đừng nhét `{{page}}` — sẽ request trang 2 trống và app báo nguồn chết (§15).
+
+## C. `searchUrl` và `checkKeyWord`
+
+- `checkKeyWord` là từ khoá app dùng khi bấm nút test / kiểm tra nguồn. **Đo** từ khoá ra nhiều thẻ nhất trên HTML thật
+  rồi mới chọn: Feixingwen `alpha` = **18** thẻ, tên tác giả `dodo77` = **2** thẻ (site đẩy sách tác giả sang khối khác).
+- Từ khoá tiếng Việt / không ASCII: cân nhắc `{{key}}` tự encode; nếu site dùng bảng mã riêng thì encode tay trong
+  `@js:` hoặc đặt `charset`.
+- Nhiều endpoint: `searchUrl` có thể nối bằng `&&`.
+
+## D. Rule explore/search cần gì
+
+Tám trường chuẩn: `bookList`, `name`, `bookUrl`, `author`, `kind`, `intro`, `coverUrl`, `lastChapter`.
+Quy ước của ta: `ruleExplore` **7 khoá** (không `lastChapter`), `ruleSearch` **8 khoá + checkKeyWord** — giữ nhất quán
+giữa các nguồn để cùng một harness đo được hết.
+
+## E. Ảnh bìa trong danh sách
+
+- Đọc attribute lạ bằng `@_src` (Jsoup `attr()`), không phải `@src`.
+- Nếu site trả ảnh đệm chung: chặn đúng URL đó để app tự vẽ bìa mặc định (`##^https://<cdn>/book-image\.jpg$##`).
+- Muốn bìa nét hơn: đổi path ảnh (ca macthu `/covers-nho/240/` → `/480/`) **bắt buộc** chuyển `coverUrl` sang `@js:`
+  vì chuỗi rule thuần không thay được một phần của URL — việc này vẫn còn treo.
