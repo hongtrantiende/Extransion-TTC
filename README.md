@@ -74,15 +74,4 @@ Base raw khi dựng lại catalog:
 
 ```text
 https://raw.githubusercontent.com/hongtrantiende/Extransion-TTC/main
-```
-
-## Ghi chú
-
-- Đường dẫn zip/icon trong catalog **đã đổi** từ `.../extensions/...` sang `.../vbook/...` từ đợt tái cấu trúc
-  05-12-2026; entry cũ trong bản backup vẫn trỏ `extensions/` nên chúng không còn tải được.
-- `scripts/catalog.py validate` hiện báo đúng **2** ERROR (`no book source JSON files found`,
-  `no RSS source JSON files found`) vì hai lane đang trống — **đúng** sau đợt dọn, chưa cần sửa.
-- `vbook/studio/studio.js push` chạy `git add .` toàn repo; không dùng khi muốn commit chọn lọc.
-- `dict.zip` (**11 103 284 B**) cùng `VietPhrase.txt`, `Name.txt`, `PhienAm.txt`, `Pronouns.txt`,
-  `novela-ner-model-d10.zip` là dữ liệu app tải về, **không** di chuyển khỏi root và **không** được xoá.
-- `vbook/skill/` là bản copy nguyên trạng repo của người khác (repo gốc không có LICENSE) — chỉ đọc, đừng sửa.
+``
