@@ -665,3 +665,52 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
 - **Chắt sang đâu:** `references/10` mục E (thêm bullet đính chính "đừng sửa file" + case vendor); số liệu đầy đủ ở
   `docs/dev/operating-knowledge.md` §4.70 và `docs/dev/source-knowledge.md` §4.48. Hai bản sao skill giờ **cố ý lệch về
   cấu trúc** (bản này 20 file, bản kia 28 file), nội dung §1–§23 vẫn một nguồn.
+
+## 24. Nguồn audio đầu tiên (`metruyenaudio.online`, 06-12): ba lỗi chỉ máy thật mới lộ
+
+Bối cảnh: người dùng yêu cầu làm nguồn **loại audio** (`bookSourceType: 1`) cho `https://metruyenaudio.online/`.
+Site là Next.js App Router, không có `__NEXT_DATA__`, toàn bộ dữ liệu nằm trong khối flight
+`self.__next_f.push([1,"…"])` với dấu nháy bị escape thành `\"`. Đo offline (fixture + harness Node) xong mới đẩy
+vào máy; cả **ba** lỗi dưới đây offline đều im lặng.
+
+- **Bài học 1 — `@js:` phải bọc IIFE, `return` trần chết ngay lần parse:** viết `@js:var x=…; return x;` thì offline
+  (`new Function('src','result', body)`) chạy trơn, nhưng Rhino của app nạp rule như **script**, không phải **thân
+  hàm**, nên biên dịch fail: `com.script.ScriptException: org.mozilla.javascript.EvaluatorException: invalid
+  return (<Unknown Source>#1)` — sập cả 5 target cùng lúc, và harness Node của mình thì vẫn chạy tốt nên lỗi lọt.
+  Khuôn đúng: `@js:(function(){ … return x; })()`. Kiểm lại 19 nguồn trong repo: **14** file dùng `(function`, các
+  file còn lại (`sto9`, `alicesw`, `manga18fx`, `damconuong`, `wikicv`) kết thúc bằng **biểu thức** chứ không phải
+  `return` trần (`sang-tac-viet` dùng cả khối 36 dòng, dòng cuối là `res`). Tức Rhino chấp nhận hai dạng — giá trị
+  biểu thức cuối, hoặc `return` **bên trong** một hàm. Luật mới: **mọi** mảnh `@js:` sinh ra phải đi qua một hàm
+  `js()` duy nhất để bọc `(function(){` … `})()`; harness offline phải soi BOTH khuôn (trả `return ` + body, và
+  trả expression cuối) thì mới phát hiện lệch với app.
+- **Bài học 2 — `bookList`/`chapterList` phải là `ArrayList` thật, mảng JS trả 0 mục không báo lỗi:** khớp
+  `experience.md` §17 nhưng lần này lộ ở cả **Search** lẫn **Explore** (`return out;` với `out` là mảng JS).
+  Thêm helper `toList(a)` (`new Packages.java.util.ArrayList()` + `.add`) rồi `return toList(out)`; riêng `chapterList`
+  build thẳng `ArrayList` và dùng `.add`, không `.push`.
+- **Bài học 3 — payload flight thay chuỗi dài bằng tham chiếu `$NN`:** `story.description` của quyển
+  `xuyen-khong-lam-shipper…` là `"$38"` (Next.js tách text sang chunk khác), nguồn trả nguyên `$38` vào ô giới
+  thiệu. Offline không thấy vì fixture parse ra chuỗi thường. Cách sửa rẻ nhất: nếu `description` rỗng hoặc khớp
+  `/^\$\d+$/` thì lấy `meta[name=description]` qua `java.getElements(...)` + `.attr('content')`, và **chặn** nội
+  dung rơi về khuôn SEO (`Đọc và nghe … online miễn phí.`) — quyển `so-huu-he-thong…` mô tả rỗng thật, thà để trống
+  còn hơn nhét câu quảng cáo vào kệ sách.
+- **Bài học 4 — cùng một site, hai layout card khác nhau:** `/kham-pha` render `<article>` +
+  `a.story-card-surface` + `h3.story-card-title`, còn `/bang-xep-hang` chỉ có `<a class="flex …">` trần. Rule chọn
+  theo lớp bao (article) chạy được tab này nhưng trả **0 mục** ở tab kia. Quét theo **neo chung** rồi đọc nhãn con
+  theo `tagName()` (`h2,h3,h4,p,span,img`) thì cả hai layout ra 20 mục, và tự khỏi cho trang chủ (31 mục).
+- **Bài học 5 — audio khác chữ ở đúng một trường:** fork phát bằng `AudioPlay.kt:190-197`, dùng **kết quả
+  `ruleContent.content` làm URL file nghe**; `ContentRule` không có khoá audio riêng. Vậy `content` phải trả URL
+  media tuyệt đối, ở đây là `https://metruyenaudio.online/api/audio/<id>` (302 → `media.…/audio-stream/<token>`,
+  `audio/mpeg`, `accept-ranges: bytes`, token sống ~6 giờ, không cần cookie). Trả văn bản hoặc để rỗng thì app báo
+  "chưa lấy được liên kết tài nguyên".
+- **Bài học 6 — khoá VIP chỉ là badge:** chapter `coinPrice > 0` đánh `isVip` để người dùng thấy chương nào phải
+  trả xu; đừng đặt `isPay` vì app sẽ chặn cả việc thử phát. Chương khoá thật (lần anonymous) trả trang không có
+  `offlineChapterIds` → `content` rỗng → `ContentEmptyException`, đúng hành vi mong muốn. Muốn nghe đầy đủ thì
+  đăng nhập (`loginUrl` + `enabledCookieJar: true` đã ghi sẵn trong comment của nguồn).
+- **Bài học 7 — Search phải dùng `/api/search` và nhận nợ robots.txt:** HTML `/tim-kiem` nhân đôi mọi thẻ (kết quả
+  trùng khi parse DOM), API trả sạch 50 mục nhưng nằm sau `Disallow: /api/`. Đánh dấu rõ trong
+  `bookSourceComment`; các tab Khám phá/Info/Toc/Content vẫn đi HTML thuần (`Allow: /`).
+- **Số đo chốt (06-12):** Search 50 mục; Khám phá 20/20/31 mục trên 3 layout; Info 7/7 trường; Toc 42/42 và 9/9 và
+  22/22 mục (HTML chỉ render 40 link cho 42 chapter); Content trả URL `/api/audio/…` cho chương mở, rỗng cho chương
+  khoá. File **27 139 B**, 39 tab, 27 khối `@js:`, `customOrder: 100`, `loginUrl` = `/login`.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `metruyenaudio` + mục nguồn audio),
+  `docs/legado/books.md` (mục "Nguồn audio (`bookSourceType: 1`)"), `memory/episodic/*`.

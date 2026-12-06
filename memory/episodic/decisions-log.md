@@ -163,3 +163,21 @@ This document records the architectural decisions made during development.
 - **Context**: HHTQ `.m3u8` URL from the player iframe was a wrapper page, not an HLS playlist. Fetching with `Referer: https://hhtq.io/` returned 403; `Referer: https://yanhh3d.chat/` returned 200 HTML with `data-obf`.
 - **Decision**: Update `chap.js` to fetch the wrapper with the player origin as `Referer`, base64-decode `data-obf`, parse `{sU,pU,eK,hD}`, and return `pU` with `User-Agent`/`Referer` headers. Keep a direct-URL fallback only when no `data-obf` exists. Bump to version 2 and upload the zip through `POST /uploadExtension` because Novela/Legado returns 404 for `/install`.
 - **Consequences**: Device test with a unique temporary plugin name returned the `pU` URL (`.../stream-plain?t=...`) and a valid HLS playlist. Segments are PNG polyglot files with MPEG-TS starting at byte 271; ExoPlayer's HLS TS fallback should skip the prefix. Existing `HHTQ` name remains cached in `/test` until the app is restarted. Catalog validator passes 193/193/193, 0 errors.
+
+## 2026-12-06
+
+### Decision: Add the first audio source (`metruyenaudio`, `bookSourceType: 1`)
+- **Status**: Built, measured offline, verified 5/5 targets on the phone through the web-service bridge,
+  catalog rebuilt and validated; committed to the session outcome branch.
+- **Context**: The user asked for an audio book source for `https://metruyenaudio.online/`. The lane had 19 text,
+  image and video sources and no `bookSourceType: 1` entry, so nothing in the repo documented the audio contract.
+- **Decision**: Generate the source with a single Python script (`json.dump`, no hand edits). Use
+  `https://metruyenaudio.online/api/search?q={{key}}&limit=50` for Search only, and parse the Next.js flight
+  payload for Explore, Info, Toc and Content. Emit every JS rule as `@js:(function(){ ... })()`. Mark paid
+  chapters with `isVip` (badge) rather than `isPay` so the app still attempts playback. Keep
+  `enabledCookieJar: false` and document `loginUrl` as the path to the locked catalogue. `customOrder: 100`,
+  group `Tiếng Việt;Audio`.
+- **Consequences**: Lane grows to 20 sources (311 951 B of JSON, aggregate 319 801 B, 935 explore tabs,
+  183 `@js:` blocks). Anonymous playback works for roughly the first five chapters per book; beyond that
+  `/api/audio/<id>` returns 403 and the chapter resolves to empty content. Search depends on an endpoint that
+  robots.txt disallows, which is recorded in `bookSourceComment` and `references/09`.

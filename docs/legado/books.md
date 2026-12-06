@@ -1,20 +1,20 @@
 # Book source Legado
 
-## Trạng thái (đo 05-12-2026, sau đợt dựng lại)
+## Trạng thái (đo 06-12-2026, sau khi thêm nguồn audio đầu tiên)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **19** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **284 812 B** |
-| Aggregate `sources.json` (root) | **292 433 B**, **19** phần tử |
+| Book source hợp lệ | **20** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **311 951 B** |
+| Aggregate `sources.json` (root) | **319 801 B**, **20** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn | **896** |
-| Chỗ `{{page}}` | **642** |
-| Khối `@js:` | **156** |
-| Nguồn dùng `exploreUrl` mảng JSON | **17/19** |
+| Tab khám phá cộng dồn | **935** |
+| Chỗ `{{page}}` | **678** |
+| Khối `@js:` | **183** |
+| Nguồn dùng `exploreUrl` mảng JSON | **18/20** |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
@@ -22,7 +22,7 @@ Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy c�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (19 file)
+legado/books/<slug>.json     source đang dùng (20 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -38,11 +38,12 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
 | `Tranh 18+, Comic` (1) | manga18fx |
 | `Truyện Việt` (1) | ocua-vu (Nhanhocuaduongvu) |
+| `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | bỏ trống (2) | alicesw, sang-tac-viet |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
-**19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**.
+**19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio** (**27 139 B**, `bookSourceType: 1`) — lane có **20** nguồn (**311 951 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -64,6 +65,15 @@ Validator chỉ bắt `bookSourceName`, `bookSourceUrl`, và ít nhất một tr
 dung; `bookSourceType` và `enabled` không bị bắt nhưng app cần để hiện đúng. **Không đổi `bookSourceUrl`** của nguồn
 đang dùng nếu không có lý do — Legado dùng URL làm định danh (`BookSourceDao` khớp theo `bookSourceUrl`), đổi URL là
 mất toàn bộ truyện đã lưu trên kệ và gãy cả nút thêm từ nguồn RSS.
+
+### Nguồn audio (`bookSourceType: 1`)
+
+`metruyenaudio.json` là nguồn nói đầu tiên, khác nguồn chữ ở đúng **một** chỗ: fork phát nhạc bằng
+`AudioPlay`, và `AudioPlay.kt:190-197` lấy **kết quả của `ruleContent.content` làm URL file nghe** (rỗng là app
+báo "chưa lấy được liên kết tài nguyên"), không có trường riêng cho audio. Vì vậy `ruleContent.content` phải trả
+URL media tuyệt đối (`https://…/api/audio/<id>`), không trả văn bản. `ruleToc.chapterUrl` trỏ trang nghe từng
+chương, `ruleToc.isVip` bật badge cho chương `coinPrice > 0`, còn `ruleBookInfo` + `ruleSearch`/`ruleExplore` giữ
+nguyên khuôn 8/7 khoá như nguồn chữ.
 
 ## Aggregate
 
@@ -117,7 +127,7 @@ Gỡ: xoá file, build lại, validate — không để phần tử mồ côi tr
 | Chuỗi `@css:` lặp ở nhánh sau của `\|\|` (jsoup nổ `SelectorParseException`) | `hentaiz.json`, `hentaivietsub.json` |
 | Bìa đang lấy `/240/`, nên lên `/480/` | `macthu.json` |
 | Chưa đẩy vào DB máy (`customOrder` 99) | `nmkl.json` |
-| Chưa chạy lại 5 target sau khi copy sang repo này | cả **19** nguồn |
+| Chưa chạy lại 5 target sau khi copy sang repo này | **19** nguồn cũ (metruyenaudio đã chạy đủ 5/5, 06-12) |
 
 ## Lỗi thường gặp
 

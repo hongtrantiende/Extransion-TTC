@@ -137,3 +137,44 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Validation**: `python3 scripts/catalog.py validate` catches missing zips/icons, bad books/RSS and accidental `sourcesData` re-introduction.
 
 
+
+## 2026-12-06
+
+### Rhino rejects top-level `return` in `@js:` rules (source `metruyenaudio`)
+- **Issue**: First on-device run of the new audio source failed on all five debug targets with
+  `com.script.ScriptException: org.mozilla.javascript.EvaluatorException: invalid return (<Unknown Source>#1)`.
+  The same rules produced correct results in the offline Node harness.
+- **Cause**: The app hands each `@js:` payload to Rhino as a *script*, not as a function body, so a bare
+  top-level `return` is a compile error. The offline harness used `new Function(names, body)`, which wraps the
+  body in a function and therefore accepts bare `return`.
+- **Fix**: Every generated rule now goes through one `js()` helper that emits `@js:(function(){ ... })()`.
+  Audited the 19 existing sources: 14 already use `(function`, the rest end with a trailing expression
+  (`sang-tac-viet` ends with `res`), none uses a top-level `return`.
+- **Rule going forward**: an offline harness must evaluate rules the same way the app does. Either prefix with
+  `return ` only for `(function` bodies, or run both shapes and compare.
+
+### Next.js flight payload replaces long strings with `$NN` references
+- **Discovery**: On `metruyenaudio.online`, `story.description` for some books is the literal `"$38"` because
+  React Server Components hoist long text into a separate `T` chunk. Parsing the object offline looked fine
+  (fixture-dependent), but the device showed `$38` in the book intro field.
+- **Fix**: When the parsed value is empty or matches `/^\$\d+$/`, fall back to
+  `java.getElements('meta[name=description]')` and read `attr('content')`. Reject the SEO template
+  ("Doc va nghe ... online mien phi.") so books that genuinely have no description stay empty instead of
+  showing marketing copy on the shelf.
+
+### One site, two card layouts
+- **Discovery**: `/kham-pha` renders `<article>` wrappers with `a.story-card-surface` and
+  `h3.story-card-title`; `/bang-xep-hang` renders bare `<a>` cards with none of those classes. A rule anchored on
+  the wrapper element returned 20 books on one tab and 0 on another.
+- **Fix**: Anchor on the common denominator `a[href^="/truyen/"]`, deduplicate by slug (pages render each list
+  twice: 40 anchors / 20 books), and read children by `tagName()` (`h2,h3,h4,p,span,img`). Same rule now yields
+  20/20/31 items across the three measured layouts.
+
+### Audio sources: `ruleContent.content` is the media URL
+- **Discovery**: The fork plays audio through `AudioPlay.kt:190-197`, which uses the value of
+  `ruleContent.content` as the playback URL; `ContentRule` has no dedicated audio field. Returning text (or an
+  empty string) makes the app report a missing resource link.
+- **Result**: `metruyenaudio` returns `https://metruyenaudio.online/api/audio/<id>`, which 302-redirects to a
+  signed `media.metruyenaudio.online/audio-stream/<token>` URL (`audio/mpeg`, `accept-ranges: bytes`, token
+  lifetime about six hours, no cookie required). Locked chapters produce an empty content and a clean
+  `ContentEmptyException`.

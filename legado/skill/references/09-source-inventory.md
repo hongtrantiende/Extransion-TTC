@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **19** book source + **2** RSS source (đo thật 05-12-2026)
+# 09 — Kho nguồn Legado: **20** book source + **2** RSS source (đo thật 05-12-2026, thêm nguồn audio 06-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,11 +9,11 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **19** | **284 812** |
+| `legado/books/*.json` | **20** | **311 951** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **292 433** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **319 801** |
 
-Đo trong nội dung JSON: **896** tab khám phá, **642** chỗ `{{page}}`, **156** khối `@js:`; **17/19** nguồn đặt
+Đo trong nội dung JSON: **935** tab khám phá, **678** chỗ `{{page}}`, **183** khối `@js:`; **18/20** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
@@ -37,6 +37,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `nmkl.json` | Nmkl | nmkl.site | 10 | **99** | WordPress, cố ý không đặt `tocUrl` |
 | `hentaiz.json` | Hentaiz | hentaiz.bot | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
+| `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>` |
 
 Hai `RssSource` (`legado/rss/`):
 
@@ -51,3 +52,7 @@ dung thì phải bắt đầu bằng `@js:`. Xem `scripts/catalog.py` `validate_
 
 **Quy ước đặt tên (đã chốt, đừng bàn lại):** `bookSourceName` = nhãn chính của domain, viết hoa chữ cái đầu, giữ phần
 còn lại; thương hiệu thật (kể cả chữ Hán) nằm trong `bookSourceComment`, không nằm ở tên.
+
+**Nguồn audio (06-12):** `metruyenaudio` chứng minh khuôn cho `bookSourceType: 1` — khác nguồn chữ ở đúng
+một chỗ: `ruleContent.content` phải trả URL media tuyệt đối (fork `AudioPlay.kt:190-197` dùng chính giá trị đó
+làm link phát), không trả văn bản. Chi tiết bẫy: `legado/skill/experience.md` §24.
