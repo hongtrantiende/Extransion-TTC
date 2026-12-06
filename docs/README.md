@@ -15,10 +15,10 @@
 |---|---|
 | Hiểu repo, entry point, data flow | `project/architecture.md` |
 | Tiếp tục công việc sau nhiều phiên | `project/decisions.md`, `project/lessons.md` |
-| Tạo/sửa nguồn Legado: quy trình, 11 tài liệu tham chiếu, 6 khuôn mẫu, nhật ký §1–§25 | `legado/skill/SKILL.md` |
+| Tạo/sửa nguồn Legado: quy trình, 11 tài liệu tham chiếu, 6 khuôn mẫu, nhật ký §1–§26 | `legado/skill/SKILL.md` |
 | Sửa book source Legado | `legado/books.md` |
 | Sửa RSS source Legado | `legado/rss.md` |
-| Kiểm kê 21 nguồn đang có (domain, số tab, cái bẫy) | `../legado/skill/references/09-source-inventory.md` |
+| Kiểm kê 22 nguồn đang có (domain, số tab, cái bẫy) | `../legado/skill/references/09-source-inventory.md` |
 | Hợp đồng file nguồn mà validator kiểm tra | `../legado/books/README.md`, `../legado/rss/README.md` |
 
 ## Nguyên tắc tài liệu

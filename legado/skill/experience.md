@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§26**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§27**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§25)
+## 0.1. Mục lục nhanh (§1–§26)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -50,6 +50,9 @@ Quy ước cứng:
 | 19 | Web khó: gọi đúng tên lớp chặn trước khi đụng rule, captcha thì dừng | `references/11` |
 | 22 | Chép skill sang repo khác: `.agents/skills/` + README ghi rõ bản sao, đừng sửa 27 file | `references/10` mục E |
 | 23 | Tái cấu trúc repo nguồn thành 2 lane + đường dẫn suy từ `__dirname` là thứ phải sửa khi dời folder | `references/10` mục E |
+| 24 | Nguồn audio đầu tiên: 3 lỗi chỉ máy thật mới lộ (`metruyenaudio`) | `references/09` |
+| 25 | Nguồn video đầu tiên tự dựng: payload RSC, segment giả dạng ảnh, bẫy `//` trong rule (`tutienhoi`) | `references/09` |
+| 26 | Blob SSR không đóng ở `</script>`; play-info ra DASH thì tìm cửa `fallback-play-info` MP4 (`hongguoduanju`) | `references/09` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -793,3 +796,72 @@ API**: dò 8 endpoint (`/api/movies`, `/api/search`, `/api/detail`, `/api/player
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `tutienhoi` + mục nguồn video),
   `docs/legado/books.md` (mục "Nguồn video (`bookSourceType: 4`)"), `memory/episodic/decisions-log.md` +
   `lessons-learned.md`.
+
+## 26. Nguồn video Hoa thứ hai (`hongguoduanju.com`, 06-12): blob SSR không đóng ở `</script>`, play-info ra DASH, và cửa `fallback-play-info`
+
+Bối cảnh: sau khi dịch ngược `VnttsDownload-Setup-1.2.6.exe` và xác nhận nó cào đúng trang này, người dùng hỏi
+"làm nguồn được ko". Site Next.js/RD-loader, nội dung nằm trong blob `_ROUTER_DATA`, tìm kiếm có API JSON riêng,
+**không Cloudflare, không cần cookie** — dễ hơn cả `sto9` lẫn `tutienhoi`. Nhưng ca này suýt trả lời "không": 18
+item đầu tiên soi qua `play-info` đều là DASH. Phải đi hết 8 bước của skill (đo → expectation → rule → harness →
+E2E → tài liệu) mới kết luận được.
+
+- **Bài học 1 — blob SSR không kết thúc ở `</script>`, và marker phải đọc từ HTML thật chứ không từ trí nhớ:**
+  không tồn tại `window._ROUTER_DATA`; anchor đúng là `>_ROUTER_DATA = {`, ngay sau đó vẫn còn JS chạy
+  `Object.assign(_ROUTER_DATA.loaderData[e],r)` trong **cùng** thẻ script. Cắt tới `</script>` thì `JSON.parse` chết.
+  Cách đúng: đếm ngoặc `{`/`}` có theo dõi chuỗi — gặp `"` thì bật trạng thái trong-string, trong-string chỉ `\` mới
+  escape được nháy, ngoặc trong chuỗi không được tính. Off-by-one hay vấp: `m[0].length` của regex
+  `/>_ROUTER_DATA\s*=\s*\{/` **đã gồm** dấu `{`, nên điểm khởi đầu là `m.index + m[0].length - 1`.
+- **Bài học 2 — rule thiếu `return` thì im lặng trả `undefined`, harness phải bắt được:** Rhino nạp rule như script,
+  nhưng khi bọc vào `(function(){ … })()` thì completion value của biểu thức cuối **không** còn là giá trị hàm. Toàn
+  bộ rule sinh ra chạy không exception mà ra rỗng. Sửa ở gốc: `js()` dựng rule phải `assert "return " in body`.
+  Lần này phải chuyển 10 rule từ "biểu thức cuối" sang `return`; thay cả loạt bằng `return a.join(' / ')` thì sinh
+  `return return` — phải collapse. Bài học chung: harness chỉ đếm exception thì vô dụng, phải so **kiểu và số mục**
+  theo bảng expectation.
+- **Bài học 3 — `POST /api/video/protected/play-info` trả DASH, mà DASH thì Legado bó tay:** body
+  `{series_id,item_id,definition:'720p'`; khi là DASH thì có `play_info` với `media-video-avc1` +
+  `media-audio-und-mp4a`, mỗi luồng kèm `init_range`/`index_range` và **`kid` + `player_access_key`**. Hai luồng
+  tách rời không về một file được, mà đã có `kid` thì không đụng vào (quy tắc của repo: bỏ qua DRM). `ruleContent.content`
+  chỉ có một chân: trả về **một URL media tuyệt đối**. Dừng ở đây sẽ kết luận "không làm được".
+- **Bài học 4 — cửa sống là `POST /api/video/protected/fallback-play-info`:** body chỉ `{item_id}`, trả
+  `main_url` là **MP4 progressive trọn tập** (360x640). Chứng minh bằng cách mổ hộp MP4 chứ không tin phần mở rộng:
+  fetch `Range: bytes=0-262143` rồi đi tree `ftyp/moov/mvhd/trak/tkhd/stsd` → `avc1` + `mp4a` mux trong một file,
+  `moov` trước `mdat` (faststart), `mvhd` duration **178.86 s**, toàn file **11.7 MB**, mỗi lần range-check trả
+  `206 video/mp4`. Cùng khoá `legacy_play_info.main_url` bên `play-info` cũng là MP4, nên thứ tự ưu tiên chốt:
+  `legacy_play_info.main_url` → `fallback-play-info.main_url` → thông báo lỗi bằng tiếng Việt (`[KHO CHAY]` khi chỉ
+  còn DASH có `kid`, `[LOI]` khi rỗng). Phải loại fallback nếu URL chứa `/video/public/` — đó là trailer/đoạn quảng
+  cáo, không phải tập phim.
+- **Bài học 5 — TTL của URL ngắn hơn một buổi xem:** đo 8 lần trong ngày ra **2979–3716 s** (~50 phút). Vậy
+  `ruleContent` phải **resolve khi mở**, nhét URL vào `chapterBody` hoặc cache vào toc là hỏng chắc. Khác hẳn kiểu
+  `tocUrl`: ở đây không có API danh sách tập (dò 6 endpoint, toàn `404`), danh sách lấy từ
+  `seriesDetail.vid_list` ngay trong blob chi tiết — quy tắc giống hệt `webtruyenchu` (§12): có dữ liệu trong
+  loader thì đừng đi mò API.
+- **Bài học 6 — số tập mở được do server chọn và trôi trong ngày:** `accessible_episode_cnt` của cùng một title đo
+  sáng ra **3**, chiều ra **5**; `episode_cnt` thì đứng yên. Tập bị khoá **không xuất hiện ở bất kỳ field nào**
+  (không có placeholder, không có "mở app để xem"), nên nguồn chỉ có 3–5 tập đầu mỗi phim. Đây là giới hạn sản
+  phẩm, phải ghi thẳng vào comment của file nguồn và vào tài liệu — đừng để người dùng tưởng rule sai.
+- **Bài học 7 — ma trận `definition` và các mã lỗi thật đo được:** `720p` OK; `540p`/`270p`/`1080p`/`raw` trả
+  **400**; `480p`/`360p` trả DASH hoặc **502**; `series_id` không khớp `item_id` trả **403**. `/api/search/result/`
+  thỉnh thoảng **502** — vòng retry có sleep, và đo bằng `curl -L --compressed` chứ đừng gửi tay
+  `accept-encoding: gzip` qua `urllib` (nhận nguyên bytes nén rồi tưởng API hỏng).
+- **Bài học 8 — gọi đúng tên lớp chặn trước khi tin "có SDK là có chữ ký":** `hi.76e388bfaa.js` khai danh sách
+  đường dẫn đi qua bdms signing, phủ `/api/video/protected/` và `v\d+-(reading|hgweb).qznovelvod.com`. Nhưng mọi
+  endpoint đã thử đều trả lời **ẩn danh**: không Cloudflare, không bắt UA, không cần Referer, không cookie, không
+  signature. Tương phản với `downloads.vntts.site` (phải giả TLS của Chrome) và `tutienhoi.com` (`403` khi thiếu
+  UA). Kết luận: giữ header lịch sự, **không** ký request, không giả mobile SDK.
+- **Bài học 9 — khi cầu nối trình duyệt tắt thì HTML là người chỉ đường:** personal browser trả
+  `PERSONAL_BROWSER_DISABLED`; không đoán mò `/api/search`, mà đọc script khởi tạo bdms nằm trong chính trang
+  `/search` — nó liệt kê `/api/search/result/` (10 kết quả/trang, `totalPages` ~22) và `/api/search/suggestion/`.
+- **Bài học 10 — tìm kiếm tiếng Việt vô dụng trên site tiếng Trung:** explore là đường chính. Nhét **tên tiếng Việt
+  làm nhãn tab** chứ không phải chuỗi truy vấn (`romance` → "Tinh cam", `costume` → "Co trang", `fantasy` →
+  "Huyen huyen"), và dùng đường dẫn canonical: `/category/comic` chạy, `/category/comic/romance` → `404` (`curl`
+  vào `/category?tab=2` chỉ ra trang "Moved Permanently" 17 byte). Tab được sinh từ chính danh sách category moi
+  ra trong blob, không bịa.
+- **Số đo chốt (06-12):** harness offline đủ 5 mốc — **65/65 đỗ**; E2E live trên series `7710503618658454553` —
+  INFO đủ trường, TOC **5** mục, mọi content URL range-check `206 video/mp4`. Fixture: `search.json` 16 249 B,
+  `detail.html` 208 111 B, `detail2.html` 313 533 B, 4 trang category 149–261 KB. File **27 148 B**, 21 khoá,
+  **44** tab, **30** khối `@js:`, `customOrder: 102`, nhóm `Video`, `respondTime: 180000`,
+  `enabledCookieJar: false`; ký tự ngoài ASCII duy nhất là `☆` (không Hán, không emoji, không ký tự vô hình).
+  Chưa xác nhận: **chưa bấm play trên điện thoại** — nguồn mới dựng, chưa qua cầu nối.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `hongguoduanju` + mục "Nguồn video nước ngoài"),
+  `docs/legado/books.md` (mục cùng tên), `legado/books/README.md` (nợ kỹ thuật của nguồn này),
+  `memory/episodic/decisions-log.md` + `lessons-learned.md`.

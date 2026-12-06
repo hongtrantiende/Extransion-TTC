@@ -1,20 +1,20 @@
 # Book source Legado
 
-## Trạng thái (đo 06-12-2026, sau khi thêm nguồn video đầu tiên tự dựng)
+## Trạng thái (đo 06-12-2026, sau khi thêm nguồn video ngoài tiếng Việt đầu tiên)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **21** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **346 445 B** |
-| Aggregate `sources.json` (root) | **354 516 B**, **21** phần tử |
+| Book source hợp lệ | **22** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **373 593 B** |
+| Aggregate `sources.json` (root) | **382 077 B**, **22** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn | **974** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **694** |
-| Khối `@js:` | **209** |
-| Nguồn dùng `exploreUrl` mảng JSON | **19/21** |
+| Tab khám phá cộng dồn | **1018** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **734** |
+| Khối `@js:` | **239** |
+| Nguồn dùng `exploreUrl` mảng JSON | **20/22** |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
@@ -22,7 +22,7 @@ Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy c�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (21 file)
+legado/books/<slug>.json     source đang dùng (22 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -40,13 +40,14 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Truyện Việt` (1) | ocua-vu (Nhanhocuaduongvu) |
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
+| `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, chỉ 3-5 tập đầu mở cho khách |
 | bỏ trống (2) | alicesw, sang-tac-viet |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
 **19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio**
-(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) — lane có **21**
-nguồn (**346 445 B**).
+(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 148 B**,
+`bookSourceType: 4`) — lane có **22** nguồn (**373 593 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -102,12 +103,53 @@ HHTQ (`references/09`) gặp cùng kiểu nhưng offset 271.
 Server chặn request **không có User-Agent** (thiếu UA thì master, media playlist lẫn segment đều `403 text/plain`)
 nhưng không đòi cookie lẫn Referer — giữ UA Chrome Android trong `header` là đủ.
 
+### Nguồn video nước ngoài (`hongguoduanju.com`)
+
+`hongguoduanju.json` là nguồn `bookSourceType: 4` đầu tiên **không phải site tiếng Việt** và cũng là nguồn đầu tiên
+test giả thuyết "dịch ngược ra cách APK tải phim" ( installer VnttsDownload 1.2.6 / VietsubProMax 2.0.14, bóc
+`app.asar` rồi đọc `backend/vntts-backend.exe`). Toàn bộ đo thật 06-12-2026:
+
+- **Không có lớp chặn nào**: `hongguoduanju.com` trả `200` cả khi gửi `okhttp/4.12.0` lẫn khi **không gửi
+  User-Agent**; CDN `v11-/v26-/v3-hgweb.qznovelvod.com` cũng vậy, `Accept-Ranges: bytes`, không Referer, không
+  cookie, không chữ ký. Khác hẳn `downloads.vntts.site` (Cloudflare, phải giả lập TLS Chrome) và `tutienhoi.com`
+  (thiếu UA là `403`).
+- **Search là API JSON**: `GET /api/search/result/?query=<kw>&page=<n>` → `searchList` 10 kết quả,
+  `totalCount` ~215, `totalPages` 22, `page=` phân trang thật. Nhưng máy chủ tiếng Trung nên từ khoá Việt/ASCII
+  không khớp tên nào — server vẫn trả ~200 kết quả **gợi ý** (`đọc truyen`, `tu tien` đều có kết quả). Vì vậy
+  nguồn này sống bằng tab Khám phá, không sống bằng Tìm kiếm.
+- **Khám phá không có API**: dữ liệu nằm trong blob `>_ROUTER_DATA = {"loaderData":...}` của SSR. Rule tach blob
+  bằng bộ đếm ngoặc `{}` có bỏ qua chuỗi (regex `.*?` tới `</script>` **chết** vì sau blob còn JS
+  `Object.assign(_ROUTER_DATA.loaderData[e],r)`). `/category/real-drama`, `/category/ai-drama`,
+  `/category/comic-drama`, `/category/comic` + 24 slug thể loại, `recommendList` 24 thẻ/trang,
+  `pagination.totalPages` 34. `/category/comic/romance` → `404` (nhánh comic không có slug thể loại) nên tab
+  truyện tranh để trần.
+- **Mục lục chỉ có tập đã mở**: `seriesDetail.vid_list` = danh sách `item_id` xem được, `accessible_episode_cnt`
+  đo được **3-5/100** và **3-5/1000** (con số này đổi theo thời điểm: cùng một phim đo buổi sáng ra 3, buổi chiều
+  ra 5). Tập chưa mở **không xuất hiện ở bất kỳ đâu** trong `/detail`, `/player`, `/category`, `/api/search`
+  — nên rule liệt kê đúng số tập xem được, không bịa tập rỗng.
+- **Nội dung phải giai URL lúc mở tập**: `POST /api/video/protected/play-info {series_id, item_id, definition}`
+  trả một trong hai dạng. `legacy_play_info.main_url` = **mp4 tiến độ** thật (`ftyp isom`, 720x1280,
+  `Content-Range bytes 0-63/14015836`); `play_info` = **DASH tách luồng** (`media-video-avc1` +
+  `media-audio-und-mp4a`, có `kid`, `player_access_key`, `init_range`/`index_range`) — Legado không ghép được hai
+  luồng và nguồn không đụng vào lớp mã hoá, nên rule **bỏ hẳn `play_info`** và rơi sang
+  `POST /api/video/protected/fallback-play-info {item_id}`: endpoint này trả `main_url` **mp4 trọn vẹn một tập**
+  (`moov` faststart, 2 trak `avc1` + `mp4a`, `mvhd` = 178.86 s trên 11.7 MB, 360x640) chứ không phải đoạn 10 giây
+  quảng cáo — phân biệt bằng cách loại URL chứa `/video/public/`.
+- **Hạn URL**: `url_expire - server_time` đo được **2979-3716 s** (~50 phút), nên giá trị trả về chỉ dùng ngay,
+  không lưu.
+- `definition` duy nhất có hàng là `720p` (`480p`/`360p` cho DASH, `540p`/`1080p`/`270p`/`raw` → `400`
+  `protected_playback_unavailable`; sai `series_id` kèm `item_id` → `403`).
+
+Harness offline (`/tmp/hg/h.mjs`) chạy trên fixture đã lưu: **65/65 đỗ** (Search 10 thẻ + 8 field, Explore
+5 fixture × 24 thẻ, Info 8 field × 2 phim, Toc 5 tập, Content 5/5 ra URL `qznovelvod.com` và range `206
+video/mp4`). **Chưa chạy qua cầu nối điện thoại** — xem `legado/skill/experience.md` §26.
+
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 21 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 22 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

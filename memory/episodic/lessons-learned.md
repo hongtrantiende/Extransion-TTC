@@ -252,3 +252,40 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Fix**: count array elements; for string `exploreUrl` use `max(lines split on newline and &&, count of ::)`. With
   that definition 21 sources measure 974 tabs / 714 `{{page}}` / 209 `@js:`, and removing `tutienhoi` reproduces the
   previous 935 / 678 / 183 exactly. The definition is now written into the table it produces.
+
+### An SSR blob is not delimited by `</script>`, and `_ROUTER_DATA` has no `window.` prefix
+- **Discovery**: on `hongguoduanju.com` the payload starts at `>_ROUTER_DATA = {` (no `window.`) and the same script
+  tag continues with `Object.assign(_ROUTER_DATA.loaderData[e],r)`, so slicing to `</script>` produced invalid JSON
+  on every page. Slicing by brace counting works, but the string state machine is mandatory - braces inside titles
+  unbalance the count - and the start index is `m.index + m[0].length - 1` because the matched regex already
+  contains the opening brace.
+- **Fix**: one shared brace-counting extractor embedded in every HTML-reading rule, proven on five fixtures
+  (4 category pages 149-261 KB, 2 detail pages 208-313 KB).
+
+### Rules generated without `return` pass a naive harness and return undefined on the app
+- **Discovery**: wrapping rule bodies in `(function(){ ... })()` drops Rhino's script completion value, so the ten
+  rules written as a trailing expression ran without throwing and yielded nothing. The harness reported them as
+  green because it only counted exceptions.
+- **Fix**: the generator's `js()` helper now asserts `"return " in body`; the harness compares types and item counts
+  against the expectation table, which turned the run into a real 65/65 gate.
+
+### When the primary play endpoint returns DASH, look for the fallback before declaring the source dead
+- **Discovery**: 18 of 18 items on a category page resolved to `play_info` with `media-video-avc1` +
+  `media-audio-und-mp4a`, separate `init_range`/`index_range` and a `kid` - two streams Legado cannot merge, and a
+  keyed track the repo rules say not to touch. `POST /api/video/protected/fallback-play-info` with only
+  `{"item_id"}` instead returns a single progressive MP4, verified by walking the box tree of a 256 KiB ranged
+  fetch: `ftyp/moov/mvhd/trak/tkhd/stsd`, `avc1` + `mp4a` in one file, `moov` before `mdat`, 360x640, 178.86 s.
+- **Caveat measured the hard way**: the fallback also serves trailer clips whose URL contains
+  `/video/public/`, so that substring is a rejection test, not a success test.
+
+### Server-changed free episode counts must be treated as unknown until the user opens the book
+- **Discovery**: `accessible_episode_cnt` for one title read 3 in the morning and 5 in the afternoon on the same
+  day, while `episode_cnt` stayed fixed. Locked episodes are absent from every field, so the source genuinely only
+  has 3-5 chapters. URL TTL measured 2979-3716 s across 8 samples, so resolution has to happen at open time
+  (`ruleContent`), never at toc build time.
+
+### A documented signing SDK does not mean the endpoints require a signature
+- **Discovery**: `hi.76e388bfaa.js` lists `/api/video/protected/` and `v\d+-(reading|hgweb).qznovelvod.com` as bdms
+  signing targets, yet every tested endpoint answers anonymously - no Cloudflare, no UA requirement, no Referer, no
+  cookie, no signature. Contrast `downloads.vntts.site` (needs Chrome TLS impersonation) and `tutienhoi.com` (403
+  without a UA). Classify the blocking layer by measurement before writing any request-shaping code.

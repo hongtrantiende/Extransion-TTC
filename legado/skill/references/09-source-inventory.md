@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **21** book source + **2** RSS source (đo thật 05-12-2026, thêm nguồn audio + video 06-12)
+# 09 — Kho nguồn Legado: **22** book source + **2** RSS source (đo thật 05-12-2026, thêm nguồn audio + video 06-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,11 +9,11 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **21** | **346 445** |
+| `legado/books/*.json` | **22** | **373 593** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **354 516** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **382 077** |
 
-Đo trong nội dung JSON: **974** tab khám phá, **714** chỗ `{{page}}`, **209** khối `@js:`; **19/21** nguồn đặt
+Đo trong nội dung JSON: **1018** tab khám phá, **756** chỗ `{{page}}`, **239** khối `@js:`; **20/22** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
@@ -39,6 +39,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
 | `tutienhoi.json` | Tu Tiên Hội | tutienhoi.com | 39 | **101** | **`bookSourceType: 4`** (video) đầu tiên tự dựng; không có API (8 endpoint probe đều 404), đọc payload RSC trong HTML qua `data-tp-tip`; `ruleContent.content` trả khoá `native_hls_url` (TS nguyên chất), không trả `hls_url` (segment giả dạng PNG); thiếu User-Agent là `403` ở cả master lẫn segment |
+| `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung `POST /api/video/protected/play-info` → `legacy_play_info.main_url` (mp4 that), roi sang `POST /api/video/protected/fallback-play-info` → mp4 360x640 tron ven; URL het han ~50 phut |
 
 Hai `RssSource` (`legado/rss/`):
 
@@ -63,3 +64,13 @@ làm link phát), không trả văn bản. Chi tiết bẫy: `legado/skill/exper
 field phải mổ từ payload RSC. Khuôn khác nguồn chữ ở hai chỗ: `ruleContent.content` trả URL playlist tuyệt đối cho
 trình phát, và một mục `chapter` là một lần phát (`/xem-phim/…`) chứ không phải một đoạn văn bản. Bẫy nặng nhất là
 segment giả dạng ảnh — xem `experience.md` §25 và `docs/legado/books.md`.
+
+
+**Nguồn video nước ngoài (06-12):** `hongguoduanju` là nguồn `bookSourceType: 4` đầu tiên không phải site tiếng
+Việt — nền tảng phim ngắn của Douyin, mở hoàn toàn: không Cloudflare, không đòi User-Agent thật, không chữ ký,
+không cookie. Hai chỗ khác mọi nguồn trước đó: search là **API JSON thật trả về theo trang** (`page=`), còn
+khám phá thì **không có API** nên phải bóc blob `>_ROUTER_DATA` khỏi SSR bằng bộ đếm ngoặc `{}` biết chuỗi; và
+`ruleContent.content` phải **gọi tiếp một API POST khác** ngay lúc mở tap để lấy URL mp4 vừa hết hạn sau ~50 phút.
+Ràng buộc thật của nguồn: mỗi phim chỉ mở **3-5 tập đầu** cho khách vãng lai, `accessible_episode_cnt` do server
+quyết, tập khoá không lộ ở bất kỳ đâu nên mục lục không bịa tập rỗng. Bẫy `legacy_play_info` so với
+`play_info` (DASH + `kid`) — xem `experience.md` §26.

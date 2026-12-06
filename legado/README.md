@@ -7,13 +7,13 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§25), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **21** nguồn, **346 445 B** JSON |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§26), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **22** nguồn, **373 593 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 06-12-2026): **54 file / 611 374 B** — `skill/` **27 file /
-217 263 B**, `books/` **22 file / 350 936 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**354 516 B**, **21** phần tử) bằng
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 06-12-2026): **55 file / 648 881 B** — `skill/` **27 file /
+227 352 B**, `books/` **23 file / 378 353 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**382 077 B**, **22** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
@@ -22,8 +22,8 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**354 
 2. Cần viết rule sâu: `skill/creation/SKILL.md`, tra `skill/creation/reference.md`, mẫu ở `skill/creation/examples.md`.
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
-4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (21 nguồn, **974** tab khám phá).
-5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§26**.
+4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (22 nguồn, **1018** tab khám phá).
+5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§27**.
 
 ## Kiểm tra
 

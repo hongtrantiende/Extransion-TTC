@@ -200,3 +200,22 @@ This document records the architectural decisions made during development.
   `@js:` blocks). Playback is proven at the byte level - `native_hls_url` yields byte-exact MPEG-TS with H.264 and
   AAC - but end-to-end playback still needs a real tap on the play button. Because stream tokens expire within
   minutes, the source must re-resolve the watch page per play rather than cache a playlist URL.
+
+### Decision: Build a video source for `hongguoduanju.com` and skip DASH instead of chasing it
+- **Status**: Built, 65/65 offline harness, one live end-to-end run on a second series, catalog rebuilt and
+  validated (`OK: 0 errors, 0 warning(s)`). Not yet tested through the phone bridge.
+- **Context**: The user asked whether a source was possible after the `VnttsDownload` installer was reverse
+  engineered and shown to scrape this site. `play-info` returned DASH with a `kid` for 18 of 18 sampled items, which
+  Legado cannot play or merge, and the repo rule is to leave DRM alone.
+- **Decision**: Read catalog data from the `_ROUTER_DATA` blob (brace-counting extractor, string-aware) and use the
+  public JSON search API for Search only. Build the chapter list from `seriesDetail.vid_list` - locked episodes are
+  simply absent, so the book carries only the 3-5 free episodes the server exposes - and resolve the media URL at
+  open time: `legacy_play_info.main_url` first, then `fallback-play-info.main_url` (progressive 360x640 MP4,
+  rejected when the URL contains `/video/public/`), otherwise a Vietnamese `[KHO CHAY]` / `[LOI]` message. Never
+  sign a request or impersonate the mobile SDK. Generate the file with one Python script and `json.dump`.
+  `customOrder: 102`, group `Video`, `enabledCookieJar: false`, `respondTime: 180000`, explore tabs labelled in
+  Vietnamese because the site has no Vietnamese corpus.
+- **Consequences**: Lane grows to 22 sources (373 593 B of JSON, aggregate 382 077 B, 1018 explore tabs, 239
+  `@js:` blocks) and gains its first foreign-language video entry. The source is thin by nature - a few episodes per
+  title - which is stated in the file comment so it is not mistaken for a rule bug, and stream URLs die after
+  roughly 50 minutes, so cached books must re-resolve before playing.
