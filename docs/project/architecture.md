@@ -25,7 +25,7 @@ Extransion-TTC/
 ├── PhienAm.txt                  #    165 998 B
 ├── Pronouns.txt                 #      1 170 B
 ├── legado/                      # LANE 1 — skill + nguồn Legado
-│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 227 352 B)
+│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 229 345 B)
 │   │   ├── SKILL.md             # hub
 │   │   ├── experience.md        # §1–§26, mục kế tiếp §27
 │   │   ├── references/          # 01–11 (09 = kiểm kê 22 nguồn)
@@ -33,11 +33,11 @@ Extransion-TTC/
 │   │   ├── creation/            # cú pháp rule chi tiết (3 file)
 │   │   ├── devtools/            # cầu nối máy thật (SKILL.md + 3 script)
 │   │   └── README.md
-│   ├── books/                   # 22 book source <slug>.json = 373 593 B + README
+│   ├── books/                   # 22 book source <slug>.json = 374 011 B + README
 │   ├── rss/                     # 2 RSS source + sources.json (19 177 B) + README
 │   └── README.md
 ├── docs/                        # tri thức dự án: project/, legado/
-├── memory/                      # 4 file / 70 822 B (nhật ký, không phải nguồn chuẩn)
+├── memory/                      # 4 file / 74 069 B (nhật ký, không phải nguồn chuẩn)
 ├── scripts/                     # 5 file / 19 766 B (catalog.py + 4 script stv_*)
 └── .agents/                     # 2 file / 9 683 B (AGENTS.md + behavior-rules.md)
 ```

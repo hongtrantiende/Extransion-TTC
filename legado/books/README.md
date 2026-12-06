@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **22**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **373 593 B** |
+| Byte JSON trong folder | **374 011 B** |
 | Tab khám phá cộng dồn | **1018** |
 | Chỗ `{{page}}` cộng dồn | **756** |
 | Khối `@js:` cộng dồn | **239** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/22** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`) |
-| `sources.json` root | **382 077 B**, **22** phần tử |
+| `sources.json` root | **382 496 B**, **22** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -64,8 +64,9 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   jsoup nên nhánh đó nổ `SelectorParseException`).
 - `macthu.json`: bìa đang lấy `/240/`, nên nâng lên `/480/`.
 - `nmkl.json` (order 99): chưa đẩy vào DB máy.
-- `hongguoduanju.json` (order 102): mới đo offline **65/65** (`legado/skill/experience.md` §26), chưa chạy
-  cầu nối điện thoại; mỗi phim chỉ giai được **3-5 tập đầu** vì server khoá phần còn lại.
+- `hongguoduanju.json` (order 102): offline **65/65**, đã cài vào app và đo qua cầu nối (Search 10, Khám phá
+  3 tab × 24, Toc 5, Content ra MP4 thật); mỗi phim chỉ giai được **3-5 tập đầu**, series truyện tranh thì server
+  chặn khách hoàn toàn — chưa có ai bấm play thật (`legado/skill/experience.md` §26).
 - Cả **19** nguồn ở đây là **bản sao file** trừ ba nguồn dựng mới (`metruyenaudio`, `tutienhoi`,
   `hongguoduanju`); muốn chắc phải
   test lại qua dịch vụ web 1122/1123 bằng

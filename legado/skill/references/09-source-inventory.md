@@ -9,9 +9,9 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **22** | **373 593** |
+| `legado/books/*.json` | **22** | **374 011** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **382 077** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **382 496** |
 
 Đo trong nội dung JSON: **1018** tab khám phá, **756** chỗ `{{page}}`, **239** khối `@js:`; **20/22** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
@@ -39,7 +39,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
 | `tutienhoi.json` | Tu Tiên Hội | tutienhoi.com | 39 | **101** | **`bookSourceType: 4`** (video) đầu tiên tự dựng; không có API (8 endpoint probe đều 404), đọc payload RSC trong HTML qua `data-tp-tip`; `ruleContent.content` trả khoá `native_hls_url` (TS nguyên chất), không trả `hls_url` (segment giả dạng PNG); thiếu User-Agent là `403` ở cả master lẫn segment |
-| `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung `POST /api/video/protected/play-info` → `legacy_play_info.main_url` (mp4 that), roi sang `POST /api/video/protected/fallback-play-info` → mp4 360x640 tron ven; URL het han ~50 phut |
+| `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung `POST /api/video/protected/play-info` → `legacy_play_info.main_url` (mp4 that), roi sang `POST /api/video/protected/fallback-play-info` → mp4 360x640 tron ven; URL het han ~50 phut; da cai vao app + do qua cau noi (Search 10, Explore 3 tab x 24, Toc 5, Content mp4 that) |
 
 Hai `RssSource` (`legado/rss/`):
 

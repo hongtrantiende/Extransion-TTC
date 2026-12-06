@@ -289,3 +289,26 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   signing targets, yet every tested endpoint answers anonymously - no Cloudflare, no UA requirement, no Referer, no
   cookie, no signature. Contrast `downloads.vntts.site` (needs Chrome TLS impersonation) and `tutienhoi.com` (403
   without a UA). Classify the blocking layer by measurement before writing any request-shaping code.
+
+
+### Rhino hands Java a lazy ConsString, so java.get/java.post blow up only on the device
+- **Discovery**: `hongguoduanju` resolved content fine in the offline harness (which proxies `java.post` through
+  curl) and failed on the phone with `java.lang.ClassCastException: org.mozilla.javascript.ConsString cannot be
+  cast to java.lang.String`. Rhino represents `a + b` as a lazy node, and `String(x)` returns that same node
+  instead of flattening it.
+- **Fix**: pass every string argument through `function SS(x) { return String(x).toString(); }` before handing it
+  to `java.post` (URL, body, and any concatenated header value).
+
+### A throwing java.post hides the HTTP status that explains a locked episode
+- **Discovery**: the same rule produced an empty result for a comic series; a device-side diagnostic showed both
+  play endpoints returning code `0`, i.e. the call had **thrown**, while the identical request from the sandbox
+  answered `403 {"error": ...}`. Swallowing the exception erased the difference between "network broken" and
+  "server refuses anonymous guests".
+- **Fix**: return `[statusCode, body]` from the fetch helper (`0` meaning threw) and branch the user-facing
+  message on it, so locked episodes print `[KHO CHAY] ... can tai khoan HongGuo` instead of a generic error.
+
+### Offline green does not mean installed green
+- **Discovery**: pushing `hongguoduanju` with `POST /saveBookSource` and running the five keys through
+  `bridge_debug.py` reproduced Search 10 / Explore 24 x 3 / Toc 5 / real MP4 URLs - and exposed the two bugs above
+  that 65/65 offline tests had never seen.
+- **Fix**: any source that calls `java.*` from inside a rule must be bridge-tested before being called done.

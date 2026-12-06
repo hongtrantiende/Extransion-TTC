@@ -203,7 +203,8 @@ This document records the architectural decisions made during development.
 
 ### Decision: Build a video source for `hongguoduanju.com` and skip DASH instead of chasing it
 - **Status**: Built, 65/65 offline harness, one live end-to-end run on a second series, catalog rebuilt and
-  validated (`OK: 0 errors, 0 warning(s)`). Not yet tested through the phone bridge.
+  validated (`OK: 0 errors, 0 warning(s)`). Phone-bridge results and two Rhino-only fixes are recorded in the
+  `hongguoduanju` license decision below.
 - **Context**: The user asked whether a source was possible after the `VnttsDownload` installer was reverse
   engineered and shown to scrape this site. `play-info` returned DASH with a `kid` for 18 of 18 sampled items, which
   Legado cannot play or merge, and the repo rule is to leave DRM alone.
@@ -215,7 +216,24 @@ This document records the architectural decisions made during development.
   sign a request or impersonate the mobile SDK. Generate the file with one Python script and `json.dump`.
   `customOrder: 102`, group `Video`, `enabledCookieJar: false`, `respondTime: 180000`, explore tabs labelled in
   Vietnamese because the site has no Vietnamese corpus.
-- **Consequences**: Lane grows to 22 sources (373 593 B of JSON, aggregate 382 077 B, 1018 explore tabs, 239
+- **Consequences**: Lane grows to 22 sources (374 011 B of JSON, aggregate 382 496 B, 1018 explore tabs, 239
   `@js:` blocks) and gains its first foreign-language video entry. The source is thin by nature - a few episodes per
   title - which is stated in the file comment so it is not mistaken for a rule bug, and stream URLs die after
   roughly 50 minutes, so cached books must re-resolve before playing.
+
+
+### Decision: Keep `hongguoduanju` anonymous-only instead of riding the Vntts license server
+- **Status**: Source installed on the phone through the bridge (`POST /saveBookSource`), five milestones measured
+  on the real app; two Rhino-only defects fixed.
+- **Context**: The user asked why the source stops at 5 episodes when the reverse-engineered desktop app plays the
+  whole series. The app never queries `hongguoduanju.com` for that: `apps/desktop/main.js` routes every HongGuo
+  call to the bundled Python backend (`mediaPost` -> `/v1/honggua/videos/resolve` with
+  `{book_id, video_ids, level, fast}`), the backend is license-gated (`/license/status`, `/license/activate`) and
+  talks to `https://vntts.site`, and it hands the renderer a `download_token`, not a playable URL. The series
+  contract carries `trial_accessible_episode_count` and per-episode `trial_locked`, which the UI labels "Can mua
+  ban quyen" - full access there is paid server-side access, not a scraping trick.
+- **Decision**: Stay on the anonymous public path (3-5 episodes of live-action and AI drama; comic series are 403
+  for guests) and report the block honestly in the chapter body. Do not reproduce the licensed resolve flow.
+- **Consequences**: The source is thin by design. If the user later wants the rest, the legitimate route is their
+  own HongGuo account cookie injected through `app.getVar`, which still cannot play anything the site serves as
+  DASH with a `kid`.

@@ -856,12 +856,28 @@ E2E → tài liệu) mới kết luận được.
   "Huyen huyen"), và dùng đường dẫn canonical: `/category/comic` chạy, `/category/comic/romance` → `404` (`curl`
   vào `/category?tab=2` chỉ ra trang "Moved Permanently" 17 byte). Tab được sinh từ chính danh sách category moi
   ra trong blob, không bịa.
+- **Bài học 11 — `java.post` nhận chuỗi thật, không nhận `ConsString` của Rhino (lỗi chỉ máy thật mới lộ):**
+  offline harness bọc `java.post` bằng curl nên không bao giờ chạm vấn đề. Trên máy, rule gọi
+  `java.post(SS(u), String(bo), HD)` chết ngay: `java.lang.ClassCastException:
+  org.mozilla.javascript.ConsString cannot be cast to java.lang.String`. Rhino giữ phép nối chuỗi dạng
+  **lazy node**, còn `String(x)` **không flatten** — nó trả lại đúng ConsString đó. Phải gọi
+  `String(x).toString()` thì mới ra `java.lang.String` thật. URL và body đều nối bằng `+` nên cả hai đều dính.
+  Phòng bệnh: mọi tham số chuỗi đưa vào `java.get`/`java.post` phải đi qua helper flatten.
+- **Bài học 12 — `java.post` bắn exception khi server trả 403, chứ không trả body lỗi:** đo qua cầu nối, tập phim
+  truyện tranh (`7111943588446997534`) khiến cả hai endpoint trả mã `0` trong bản đồ mã hoá — nghĩa là lời gọi
+  **ném**, thân rỗng. Cùng item đó gọi từ sandbox thì nhận `403 {"error":…}`. Vậy `catch` nuốt mất tín hiệu
+  "bị khoá"; phải ghi nhận cả mã lỗi (`[Number(r.statusCode()), body]`, `0` = ném) để rule phân biệt
+  "không có mạng" với "server từ chối khách", và in thông báo tiếng Việt tương ứng (`[KHO CHAY]`).
 - **Số đo chốt (06-12):** harness offline đủ 5 mốc — **65/65 đỗ**; E2E live trên series `7710503618658454553` —
-  INFO đủ trường, TOC **5** mục, mọi content URL range-check `206 video/mp4`. Fixture: `search.json` 16 249 B,
-  `detail.html` 208 111 B, `detail2.html` 313 533 B, 4 trang category 149–261 KB. File **27 148 B**, 21 khoá,
+  INFO đủ trường, TOC **5** mục, mọi content URL range-check `206 video/mp4`. **Cầu nối điện thoại (06-12,
+  `bridge_debug.py` qua tunnel):** Search `drama` → **10** sách; Khám phá `real-drama` **24**, `comic` **24**,
+  `ai-drama` **24**; Info + Toc tự động **5** tập; Content phim người thật và phim AI ra URL
+  `https://v*-hgweb.qznovelvod.com/...` (`mime_type=video_mp4`); Content tập của series truyện tranh →
+  `[KHO CHAY]` đúng như thiết kế. Đã `POST /saveBookSource` bản cuối vào DB máy. Fixture: `search.json` 16 249 B,
+  `detail.html` 208 111 B, `detail2.html` 313 533 B, 4 trang category 149–261 KB. File **27 566 B**, 21 khoá,
   **44** tab, **30** khối `@js:`, `customOrder: 102`, nhóm `Video`, `respondTime: 180000`,
   `enabledCookieJar: false`; ký tự ngoài ASCII duy nhất là `☆` (không Hán, không emoji, không ký tự vô hình).
-  Chưa xác nhận: **chưa bấm play trên điện thoại** — nguồn mới dựng, chưa qua cầu nối.
+  Chưa xác nhận: người dùng bấm play thật trong app (debug chỉ chứng minh rule trả đúng URL).
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `hongguoduanju` + mục "Nguồn video nước ngoài"),
   `docs/legado/books.md` (mục cùng tên), `legado/books/README.md` (nợ kỹ thuật của nguồn này),
   `memory/episodic/decisions-log.md` + `lessons-learned.md`.

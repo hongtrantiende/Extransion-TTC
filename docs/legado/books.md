@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **22** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **373 593 B** |
-| Aggregate `sources.json` (root) | **382 077 B**, **22** phần tử |
+| Byte JSON `legado/books/*.json` | **374 011 B** |
+| Aggregate `sources.json` (root) | **382 496 B**, **22** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn | **1018** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **734** |
@@ -46,8 +46,8 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
 **19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio**
-(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 148 B**,
-`bookSourceType: 4`) — lane có **22** nguồn (**373 593 B**).
+(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 566 B**,
+`bookSourceType: 4`) — lane có **22** nguồn (**374 011 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -142,7 +142,12 @@ test giả thuyết "dịch ngược ra cách APK tải phim" ( installer VnttsD
 
 Harness offline (`/tmp/hg/h.mjs`) chạy trên fixture đã lưu: **65/65 đỗ** (Search 10 thẻ + 8 field, Explore
 5 fixture × 24 thẻ, Info 8 field × 2 phim, Toc 5 tập, Content 5/5 ra URL `qznovelvod.com` và range `206
-video/mp4`). **Chưa chạy qua cầu nối điện thoại** — xem `legado/skill/experience.md` §26.
+video/mp4`). Nguồn đã được **cài vào app** qua cầu nối (`POST /saveBookSource`) và đo lại bằng
+`bridge_debug.py`: Search `drama` **10** sách, Khám phá `real-drama`/`comic`/`ai-drama` mỗi tab **24** sách,
+Info + Toc **5** tập, Content trả URL `v11/v3-hgweb.qznovelvod.com/...` (`mime_type=video_mp4`), tập thuộc series
+truyện tranh (server từ chối với khách) thì trả `[KHO CHAY]`. Máy thật lộ một lỗi mà offline không thấy:
+`java.post` từ chối `ConsString` của Rhino — phải flatten bằng `String(x).toString()` (`experience.md` §26).
+Chưa xác nhận: người dùng bấm play thật trong app.
 
 ## Aggregate
 
