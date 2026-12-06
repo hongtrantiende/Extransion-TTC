@@ -178,3 +178,15 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   signed `media.metruyenaudio.online/audio-stream/<token>` URL (`audio/mpeg`, `accept-ranges: bytes`, token
   lifetime about six hours, no cookie required). Locked chapters produce an empty content and a clean
   `ContentEmptyException`.
+
+### Paywall on metruyenaudio: `freeAt` schedule, not `isFree`
+- **Discovery**: Chapters 2-5 of `ca-gioi-giai-tri…` report `isFree: false` and `coinPrice: 10`, yet
+  `/api/audio/<id>` returns 200 with a real MP3, because their `freeAt` timestamps (16-19 Oct) had already passed.
+  Chapters with `freeAt: null` return 403 `{"error":"Khong co quyen truy cap"}`. The site unlocks about one chapter
+  per day at 10:00 UTC and sells the rest as coins (`/nap-coin`).
+- **Fix**: `ruleToc.chapterList` now stores `o = isFree || freeAt <= now` and `ruleToc.isVip` reads that flag, so the
+  badge tracks real playability instead of price. The comparison is done on ISO **strings** built with
+  `getUTCFullYear()/getUTCMonth()/…` because Rhino's `Date.parse` is unreliable on `…T…Z` input.
+- **Negative result (checked, no bypass)**: `/api/chapter/<id>`, `/api/story/<id>`, `/api/audio/<id>?preview=1`,
+  `/api/books`, `/api/truyen/audio`, `/api/progress/<id>` all return 403 or 404 for a locked chapter. Media tokens
+  are signed server-side, so locked chapters are not obtainable without an account and coins.

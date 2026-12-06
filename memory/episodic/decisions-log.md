@@ -177,7 +177,7 @@ This document records the architectural decisions made during development.
   chapters with `isVip` (badge) rather than `isPay` so the app still attempts playback. Keep
   `enabledCookieJar: false` and document `loginUrl` as the path to the locked catalogue. `customOrder: 100`,
   group `Tiếng Việt;Audio`.
-- **Consequences**: Lane grows to 20 sources (311 951 B of JSON, aggregate 319 801 B, 935 explore tabs,
+- **Consequences**: Lane grows to 20 sources (312 627 B of JSON, aggregate 320 477 B, 935 explore tabs,
   183 `@js:` blocks). Anonymous playback works for roughly the first five chapters per book; beyond that
   `/api/audio/<id>` returns 403 and the chapter resolves to empty content. Search depends on an endpoint that
   robots.txt disallows, which is recorded in `bookSourceComment` and `references/09`.

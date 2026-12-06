@@ -709,8 +709,18 @@ vào máy; cả **ba** lỗi dưới đây offline đều im lặng.
 - **Bài học 7 — Search phải dùng `/api/search` và nhận nợ robots.txt:** HTML `/tim-kiem` nhân đôi mọi thẻ (kết quả
   trùng khi parse DOM), API trả sạch 50 mục nhưng nằm sau `Disallow: /api/`. Đánh dấu rõ trong
   `bookSourceComment`; các tab Khám phá/Info/Toc/Content vẫn đi HTML thuần (`Allow: /`).
+- **Bài học 8 — đừng tin `isFree`/`coinPrice`, hãy so `freeAt` với now:** đo lại mới thấy các chương 2–5 của quyển
+  `ca-gioi…` vẫn `isFree: false`, `coinPrice: 10` **nhưng** mang `freeAt` đã quá hạn (16→19/10) và `/api/audio/<id>`
+  trả **200** + mp3 thật; chương 6+ có `freeAt: null` thì **403** "Khong co quyen truy cap". Site mở dần **1 chương
+  mỗi ngày** (10:00 Z) và bán phần còn lại bằng coin (`/nap-coin`). Nên `isVip` phải tính theo `freeAt <= now`, không
+  theo `coinPrice` — nếu không thì 4 chương nghe được vẫn dính badge VIP. Vì `freeAt` đổi liên tục nên giá trị này
+  **phải tính lúc parse mục lục**, không được đông cứng vào file nguồn. Rhino cũ có thể không parse nổi ISO có `T`/`Z`
+  → tự dựng chuỗi UTC bằng `getUTC*` rồi so sánh **chuỗi**, không dùng `Date.parse`.
+- **Bài học 9 — cổng trả phí nằm ở server, không có đường vòng cho khách:** thử `/api/chapter/<id>`,
+  `/api/story/<id>`, `?preview=1`, `/api/books`, `/api/truyen/audio`, `/api/progress/<id>` → toàn 403 hoặc 404. ID
+  chương có sẵn trong payload của trang sách nhưng token media sinh phía server nên không tự suy ra được.
 - **Số đo chốt (06-12):** Search 50 mục; Khám phá 20/20/31 mục trên 3 layout; Info 7/7 trường; Toc 42/42 và 9/9 và
   22/22 mục (HTML chỉ render 40 link cho 42 chapter); Content trả URL `/api/audio/…` cho chương mở, rỗng cho chương
-  khoá. File **27 139 B**, 39 tab, 27 khối `@js:`, `customOrder: 100`, `loginUrl` = `/login`.
+  khoá. File **27 815 B**, 39 tab, 27 khối `@js:`, `customOrder: 100`, `loginUrl` = `/login`.
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `metruyenaudio` + mục nguồn audio),
   `docs/legado/books.md` (mục "Nguồn audio (`bookSourceType: 1`)"), `memory/episodic/*`.

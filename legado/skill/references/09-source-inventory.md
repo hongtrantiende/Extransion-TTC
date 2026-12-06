@@ -9,9 +9,9 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **20** | **311 951** |
+| `legado/books/*.json` | **20** | **312 627** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **319 801** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **320 477** |
 
 Đo trong nội dung JSON: **935** tab khám phá, **678** chỗ `{{page}}`, **183** khối `@js:`; **18/20** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
@@ -37,7 +37,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `nmkl.json` | Nmkl | nmkl.site | 10 | **99** | WordPress, cố ý không đặt `tocUrl` |
 | `hentaiz.json` | Hentaiz | hentaiz.bot | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
-| `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>` |
+| `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
 
 Hai `RssSource` (`legado/rss/`):
 

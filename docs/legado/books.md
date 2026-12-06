@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **20** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **311 951 B** |
-| Aggregate `sources.json` (root) | **319 801 B**, **20** phần tử |
+| Byte JSON `legado/books/*.json` | **312 627 B** |
+| Aggregate `sources.json` (root) | **320 477 B**, **20** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn | **935** |
 | Chỗ `{{page}}` | **678** |
@@ -43,7 +43,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
-**19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio** (**27 139 B**, `bookSourceType: 1`) — lane có **20** nguồn (**311 951 B**).
+**19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio** (**27 815 B**, `bookSourceType: 1`) — lane có **20** nguồn (**312 627 B**).
 
 ## Hợp đồng dữ liệu
 
