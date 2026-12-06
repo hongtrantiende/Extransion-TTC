@@ -236,4 +236,26 @@ This document records the architectural decisions made during development.
   for guests) and report the block honestly in the chapter body. Do not reproduce the licensed resolve flow.
 - **Consequences**: The source is thin by design. If the user later wants the rest, the legitimate route is their
   own HongGuo account cookie injected through `app.getVar`, which still cannot play anything the site serves as
-  DASH with a `kid`.
+  DASH with a `kid`. (Corrected by the next decision below: `app.getVar` does not exist in this fork's rule scope.)
+
+
+### Decision: Unlock `hongguoduanju` through the shared cookie jar plus `loginUrl`, not source variables
+- **Status**: Implemented, reinstalled on the phone (`save 200`, read-back `enabledCookieJar: true`,
+  `loginUrl` kept, `loginCheckUrl` dropped), regression pass clean. Awaiting a real in-app login before the
+  unlocked-episode path can be called verified.
+- **Context**: The user pointed out that some titles are free yet still stop at 5 episodes. Re-measuring 14 series
+  confirmed every one of them is `pay_type: 0` with `accessible_episode_cnt = 5`, so the ceiling is an account gate
+  rather than a paywall, and no anonymous route enumerates locked vids (9 guessed endpoints 404, sitemaps contain
+  zero `/player/` URLs, the player page's `videoList` is empty). Adding a cookie through a source variable failed:
+  the measured `@js:` scope has only Rhino natives plus `java`, `Packages`, `javax`, `net`, `getClass`,
+  `JavaAdapter`, `JavaImporter` - no `app`, `api`, `getVar`, `getCookie` - an undeclared `{{var}}` throws
+  `ReferenceError`, and `POST /saveBookSource` silently discards `bookSourceVariable`, `variables` and
+  `loginCheckUrl`. A device probe then showed the app's `httpbin.org/cookies/set` cookie visible to
+  `java.get('https://httpbin.org/cookies')`, i.e. rule requests share the app's cookie jar.
+- **Decision**: Turn on `enabledCookieJar`, point `loginUrl` at the homepage (the site has no `/login` route - the
+  form is a modal) so the user signs in once inside the app, and let the existing rules inherit the session. Keep
+  skipping DASH/`kid` material: a logged-in session that only yields DRM streams still ends at a clear message.
+- **Consequences**: The source can grow past 5 episodes with no rule change, and no credential ever lives in the
+  JSON. But behaviour now depends on user state, so measurements have to be taken twice (guest vs logged in), and
+  the DRM ceiling is unchanged - if the site serves episodes 6+ only as DASH with `kid`, the source will report the
+  block rather than play it.

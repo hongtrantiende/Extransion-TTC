@@ -868,16 +868,33 @@ E2E → tài liệu) mới kết luận được.
   **ném**, thân rỗng. Cùng item đó gọi từ sandbox thì nhận `403 {"error":…}`. Vậy `catch` nuốt mất tín hiệu
   "bị khoá"; phải ghi nhận cả mã lỗi (`[Number(r.statusCode()), body]`, `0` = ném) để rule phân biệt
   "không có mạng" với "server từ chối khách", và in thông báo tiếng Việt tương ứng (`[KHO CHAY]`).
+- **Bài học 13 — muốn vượt trần tập miễn phí thì phải đăng nhập, và fork này cho đi đường tắt: cookie jar dùng
+  chung:** người dùng báo "phim free mà vẫn 5 tập" — đo lại đúng: 14/14 series có `pay_type: 0` (không thu tiền)
+  vẫn `accessible_episode_cnt = 5`, vậy trần này là **cửa tài khoản**, không phải paywall, và rule không sửa được.
+  Cách duy nhất hợp lệ: làm cho request của rule **mang cookie đăng nhập**. Trên máy, `java.get('.../cookies')`
+  sau khi app gọi `httpbin.org/cookies/set?hgtest=1` trả `{"cookies":{"hgtest":"1"}}` → `java.get`/`java.post` của
+  rule và các fetch của app **chung một cookie jar**, chỉ cần `enabledCookieJar: true` + `loginUrl` để người dùng
+  đăng nhập ngay trong app. Đường đã thử và chết: biến nguồn `{{hgcookie}}` — scope `@js:` đo được chỉ có
+  `java`, `Packages`, `javax`, `net`, `getClass`, `JavaAdapter`, `JavaImporter` (không có `app`, `api`, `getVar`,
+  `getCookie`), mà `{{var}}` chưa khai báo thì Rhino bắn `ReferenceError` ngay trong `@js:`; `POST /saveBookSource`
+  còn **âm thầm bỏ** `bookSourceVariable`/`variables`/`loginCheckUrl` nên có muốn nhét cũng không xuống DB. Bài học
+  chung: đừng thiết kế rule phụ thuộc biến nguồn trước khi đo xem fork có nạp chúng không; và luôn đọc lại source
+  vừa save để biết field nào sống.
 - **Số đo chốt (06-12):** harness offline đủ 5 mốc — **65/65 đỗ**; E2E live trên series `7710503618658454553` —
   INFO đủ trường, TOC **5** mục, mọi content URL range-check `206 video/mp4`. **Cầu nối điện thoại (06-12,
   `bridge_debug.py` qua tunnel):** Search `drama` → **10** sách; Khám phá `real-drama` **24**, `comic` **24**,
   `ai-drama` **24**; Info + Toc tự động **5** tập; Content phim người thật và phim AI ra URL
   `https://v*-hgweb.qznovelvod.com/...` (`mime_type=video_mp4`); Content tập của series truyện tranh →
-  `[KHO CHAY]` đúng như thiết kế. Đã `POST /saveBookSource` bản cuối vào DB máy. Fixture: `search.json` 16 249 B,
-  `detail.html` 208 111 B, `detail2.html` 313 533 B, 4 trang category 149–261 KB. File **27 566 B**, 21 khoá,
+  `[KHO CHAY]` đúng như thiết kế. Đã `POST /saveBookSource` bản cuối vào DB máy. **Lần cài thứ hai (06-12, sau khi
+  bật đăng nhập):** save 200, đọc lại thấy `enabledCookieJar: true`, `loginUrl` nguyên vẹn, `loginCheckUrl` bị bỏ;
+  chạy lại đủ mốc không hồi quy — Search **10**, `real-drama` **24**, Info + Toc **5**, Content
+  `v11/v3-hgweb.qznovelvod.com/...mime_type=video_mp4`. Fixture: `search.json` 16 249 B,
+  `detail.html` 208 111 B, `detail2.html` 313 533 B, 4 trang category 149–261 KB. File **27 885 B**, 23 khoá,
   **44** tab, **30** khối `@js:`, `customOrder: 102`, nhóm `Video`, `respondTime: 180000`,
-  `enabledCookieJar: false`; ký tự ngoài ASCII duy nhất là `☆` (không Hán, không emoji, không ký tự vô hình).
-  Chưa xác nhận: người dùng bấm play thật trong app (debug chỉ chứng minh rule trả đúng URL).
+  `enabledCookieJar: true`, `loginUrl = https://hongguoduanju.com/`; ký tự ngoài ASCII duy nhất là `☆` (không Hán,
+  không emoji, không ký tự vô hình).
+  Chưa xác nhận: người dùng bấm play thật trong app (debug chỉ chứng minh rule trả đúng URL), và số tập mở ra **sau
+  khi đăng nhập**.
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `hongguoduanju` + mục "Nguồn video nước ngoài"),
   `docs/legado/books.md` (mục cùng tên), `legado/books/README.md` (nợ kỹ thuật của nguồn này),
   `memory/episodic/decisions-log.md` + `lessons-learned.md`.

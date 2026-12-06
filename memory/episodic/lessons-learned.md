@@ -312,3 +312,25 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   `bridge_debug.py` reproduced Search 10 / Explore 24 x 3 / Toc 5 / real MP4 URLs - and exposed the two bugs above
   that 65/65 offline tests had never seen.
 - **Fix**: any source that calls `java.*` from inside a rule must be bridge-tested before being called done.
+
+### Rule-side java.get/java.post share the app's cookie jar - that is how a source logs in
+- **Discovery**: A `hongguoduanju` probe set a cookie through the app (`https://httpbin.org/cookies/set?hgtest=1`)
+  and then had the rule call `java.get('https://httpbin.org/cookies')`; the response was
+  `{"cookies":{"hgtest":"1"}}`. The rule traffic therefore carries whatever session the user establishes in the UI.
+- **Fix**: For any site whose extra content is behind a session, set `enabledCookieJar: true` and a working
+  `loginUrl`, and let the rules inherit cookies - do not try to store credentials inside the source JSON.
+
+### Source variables are not a reliable channel in this fork
+- **Discovery**: `{{hgcookie}}` referenced from a rule threw `ReferenceError: "hgcookie" is not defined`, the
+  measured `@js:` scope contains only `java`, `Packages`, `javax`, `net`, `getClass`, `JavaAdapter`,
+  `JavaImporter` (no `app`, `api`, `getVar`, `getCookie`), and `POST /saveBookSource` silently dropped
+  `bookSourceVariable`, `variables` and `loginCheckUrl` while keeping `loginUrl` and `enabledCookieJar`.
+- **Fix**: Treat the saved source as a whitelist discovered by experiment: read the source back after every save
+  and build only on fields that survive. Never design a rule around a variable before the fork proves it injects it.
+
+### "Free" and "anonymous" are different gates
+- **Discovery**: All 14 sampled `hongguoduanju` series reported `pay_type: 0` yet `accessible_episode_cnt = 5`, and
+  locked episode ids appear nowhere in `/detail`, `/player`, `/category` or the sitemaps - so the limit was never
+  about money and could not be lifted by choosing different episodes in the rule.
+- **Fix**: When a site serves only part of a list, record both the price field and the access field before
+  labelling the behaviour a paywall; if price says free, suspect the session and test with a login.

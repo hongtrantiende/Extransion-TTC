@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **22** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **374 011 B** |
-| Aggregate `sources.json` (root) | **382 496 B**, **22** phần tử |
+| Byte JSON `legado/books/*.json` | **374 330 B** |
+| Aggregate `sources.json` (root) | **382 827 B**, **22** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn | **1018** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **734** |
@@ -40,14 +40,14 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Truyện Việt` (1) | ocua-vu (Nhanhocuaduongvu) |
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
-| `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, chỉ 3-5 tập đầu mở cho khách |
+| `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, khách chỉ xem 3-5 tập đầu; bật cookie jar + `loginUrl` để đăng nhập trong app |
 | bỏ trống (2) | alicesw, sang-tac-viet |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
 **19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio**
-(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 566 B**,
-`bookSourceType: 4`) — lane có **22** nguồn (**374 011 B**).
+(**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 885 B**,
+`bookSourceType: 4`) — lane có **22** nguồn (**374 330 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -139,6 +139,19 @@ test giả thuyết "dịch ngược ra cách APK tải phim" ( installer VnttsD
   không lưu.
 - `definition` duy nhất có hàng là `720p` (`480p`/`360p` cho DASH, `540p`/`1080p`/`270p`/`raw` → `400`
   `protected_playback_unavailable`; sai `series_id` kèm `item_id` → `403`).
+- **Trần 5 tập là cửa tài khoản, không phải paywall — nguồn đã bật đường đăng nhập:** đo 14 series thì **14/14**
+  có `pay_type: 0` (miễn phí) mà vẫn `accessible_episode_cnt = 5`, tức server giới hạn theo **phiên khách**, không
+  theo giá tập. Item khoá cũng **không thể liệt kê vô danh**: 9 endpoint đoán đều `404`, sitemap không có URL
+  `/player/` nào, `videoList` của trang player rỗng. Cách mở hợp lệ duy nhất là mang cookie đăng nhập — và fork này
+  cho đi đường tắt: nghiệm trên máy cho thấy `java.get`/`java.post` của rule **dùng chung cookie jar với app**
+  (app gọi `httpbin.org/cookies/set?hgtest=1` xong `java.get('https://httpbin.org/cookies')` thấy `hgtest=1`), nên
+  nguồn bật `enabledCookieJar: true` và đặt `loginUrl = https://hongguoduanju.com/` (site không có route `/login`,
+  form đăng nhập là modal trên trang chủ) — người dùng đăng nhập một lần trong app là các request sau của rule tự
+  mang cookie. Đường biến nguồn (`{{hgcookie}}`) đã thử và bỏ: scope `@js:` không có `app`/`api`/`getVar`/`getCookie`,
+  `{{var}}` chưa khai báo thì `ReferenceError`, mà `POST /saveBookSource` lại **lặng lẽ bỏ** `bookSourceVariable`,
+  `variables`, `loginCheckUrl`. Sau khi bật jar, chạy lại cầu nối không thấy hồi quy: Search **10**, Khám phá
+  `real-drama` **24**, Info + Toc **5**, Content vẫn ra `mime_type=video_mp4`. **Chưa đo được sau đăng nhập** — trần
+  tập khi có tài khoản sẽ xác nhận ở lần đo kế.
 
 Harness offline (`/tmp/hg/h.mjs`) chạy trên fixture đã lưu: **65/65 đỗ** (Search 10 thẻ + 8 field, Explore
 5 fixture × 24 thẻ, Info 8 field × 2 phim, Toc 5 tập, Content 5/5 ra URL `qznovelvod.com` và range `206
