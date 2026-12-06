@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **20** book source + **2** RSS source (đo thật 05-12-2026, thêm nguồn audio 06-12)
+# 09 — Kho nguồn Legado: **21** book source + **2** RSS source (đo thật 05-12-2026, thêm nguồn audio + video 06-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,11 +9,11 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **20** | **312 627** |
+| `legado/books/*.json` | **21** | **346 445** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **320 477** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **354 516** |
 
-Đo trong nội dung JSON: **935** tab khám phá, **678** chỗ `{{page}}`, **183** khối `@js:`; **18/20** nguồn đặt
+Đo trong nội dung JSON: **974** tab khám phá, **714** chỗ `{{page}}`, **209** khối `@js:`; **19/21** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
@@ -38,6 +38,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `hentaiz.json` | Hentaiz | hentaiz.bot | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
+| `tutienhoi.json` | Tu Tiên Hội | tutienhoi.com | 39 | **101** | **`bookSourceType: 4`** (video) đầu tiên tự dựng; không có API (8 endpoint probe đều 404), đọc payload RSC trong HTML qua `data-tp-tip`; `ruleContent.content` trả khoá `native_hls_url` (TS nguyên chất), không trả `hls_url` (segment giả dạng PNG); thiếu User-Agent là `403` ở cả master lẫn segment |
 
 Hai `RssSource` (`legado/rss/`):
 
@@ -56,3 +57,9 @@ còn lại; thương hiệu thật (kể cả chữ Hán) nằm trong `bookSourc
 **Nguồn audio (06-12):** `metruyenaudio` chứng minh khuôn cho `bookSourceType: 1` — khác nguồn chữ ở đúng
 một chỗ: `ruleContent.content` phải trả URL media tuyệt đối (fork `AudioPlay.kt:190-197` dùng chính giá trị đó
 làm link phát), không trả văn bản. Chi tiết bẫy: `legado/skill/experience.md` §24.
+
+**Nguồn video (06-12):** `tutienhoi` là nguồn `bookSourceType: 4` đầu tiên không có API chống lưng — ba nguồn
+`Video 18+` (`topxx`, `hentaiz`, `hentaivietsub`) đều lấy dữ liệu từ JSON endpoint hoặc DOM thuần, còn ở đây mọi
+field phải mổ từ payload RSC. Khuôn khác nguồn chữ ở hai chỗ: `ruleContent.content` trả URL playlist tuyệt đối cho
+trình phát, và một mục `chapter` là một lần phát (`/xem-phim/…`) chứ không phải một đoạn văn bản. Bẫy nặng nhất là
+segment giả dạng ảnh — xem `experience.md` §25 và `docs/legado/books.md`.

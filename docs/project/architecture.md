@@ -13,11 +13,11 @@ Ngoài ra repo giữ **dữ liệu ngôn ngữ của app** — `dict.zip`, `Viet
 
 Root giữ `sources.json` làm entry point duy nhất để app, link và thói quen sử dụng không bị phá.
 
-## Cây hiện tại (sau bốn đợt ngày 05-12-2026)
+## Cây hiện tại (sau bốn đợt 05-12-2026 và hai nguồn mới 06-12-2026)
 
 ```text
 Extransion-TTC/
-├── sources.json                 # aggregate 19 book source Legado, sinh bằng catalog.py build
+├── sources.json                 # aggregate 21 book source Legado, sinh bằng catalog.py build
 ├── dict.zip                     # 11 103 284 B — dữ liệu app tải, KHÔNG xoá, KHÔNG dời
 ├── VietPhrase.txt               # 31 017 369 B
 ├── Name.txt                     #  7 233 451 B
@@ -25,19 +25,19 @@ Extransion-TTC/
 ├── PhienAm.txt                  #    165 998 B
 ├── Pronouns.txt                 #      1 170 B
 ├── legado/                      # LANE 1 — skill + nguồn Legado
-│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 200 492 B)
+│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 217 263 B)
 │   │   ├── SKILL.md             # hub
-│   │   ├── experience.md        # §1–§23, mục kế tiếp §24
-│   │   ├── references/          # 01–11 (09 = kiểm kê 19 nguồn)
+│   │   ├── experience.md        # §1–§25, mục kế tiếp §26
+│   │   ├── references/          # 01–11 (09 = kiểm kê 21 nguồn)
 │   │   ├── templates/           # 6 khuôn
 │   │   ├── creation/            # cú pháp rule chi tiết (3 file)
 │   │   ├── devtools/            # cầu nối máy thật (SKILL.md + 3 script)
 │   │   └── README.md
-│   ├── books/                   # 19 book source <slug>.json = 284 812 B + README
+│   ├── books/                   # 21 book source <slug>.json = 346 445 B + README
 │   ├── rss/                     # 2 RSS source + sources.json (19 177 B) + README
 │   └── README.md
 ├── docs/                        # tri thức dự án: project/, legado/
-├── memory/                      # 4 file / 53 369 B (nhật ký, không phải nguồn chuẩn)
+├── memory/                      # 4 file / 65 860 B (nhật ký, không phải nguồn chuẩn)
 ├── scripts/                     # 5 file / 19 766 B (catalog.py + 4 script stv_*)
 └── .agents/                     # 2 file / 9 283 B (AGENTS.md + behavior-rules.md)
 ```

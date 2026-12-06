@@ -181,3 +181,22 @@ This document records the architectural decisions made during development.
   183 `@js:` blocks). Anonymous playback works for roughly the first five chapters per book; beyond that
   `/api/audio/<id>` returns 403 and the chapter resolves to empty content. Search depends on an endpoint that
   robots.txt disallows, which is recorded in `bookSourceComment` and `references/09`.
+
+### Decision: Build the first self-made video source (`tutienhoi`, `bookSourceType: 4`) with chapter mapping A
+- **Status**: Built, measured offline, verified 5/5 milestones plus four extra tabs on the phone through the
+  web-service bridge, catalog rebuilt and validated (`OK: 0 errors, 0 warning(s)`).
+- **Context**: The lane held 20 sources; three `Video 18+` entries came from public APIs or plain DOM, so nothing
+  documented a video source whose data only exists inside a Next.js RSC payload. The user chose mapping **A**: one
+  chapter = one film part, taken from `series_parts.items[]`, with the episode count and duration carried in the
+  chapter label.
+- **Decision**: Generate the source from one Python script (`json.dump`, no hand edits) with a `js()` helper that
+  collapses each rule to a single-line IIFE and refuses stray `//`. Decode flight strings with one
+  `replace(/\\(.)/g, '$1')` pass. Build lists in three ordered passes (`data-tp-tip` cards, container boxes for
+  sibling posters, bare anchors with a poster map). Point `bookUrl` at `/chi-tiet-phim/...` and `chapterUrl` at
+  `/xem-phim/.../<part>`, synthesising one chapter from `movie.watch_url` when a film has no parts. Content prefers
+  `native_hls_url` over the three PNG-disguised keys. `customOrder: 101`, group `Tiếng Việt;Video`, Chrome Android
+  UA in `header`, `enabledCookieJar: false`, `respondTime: 180000`.
+- **Consequences**: Lane grows to 21 sources (346 445 B of JSON, aggregate 354 516 B, 974 explore tabs, 209
+  `@js:` blocks). Playback is proven at the byte level - `native_hls_url` yields byte-exact MPEG-TS with H.264 and
+  AAC - but end-to-end playback still needs a real tap on the play button. Because stream tokens expire within
+  minutes, the source must re-resolve the watch page per play rather than cache a playlist URL.

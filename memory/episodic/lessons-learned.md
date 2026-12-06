@@ -190,3 +190,65 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Negative result (checked, no bypass)**: `/api/chapter/<id>`, `/api/story/<id>`, `/api/audio/<id>?preview=1`,
   `/api/books`, `/api/truyen/audio`, `/api/progress/<id>` all return 403 or 404 for a locked chapter. Media tokens
   are signed server-side, so locked chapters are not obtainable without an account and coins.
+
+### `//` comments inside a `@js:` rule silently kill the rest of the rule
+- **Discovery**: Rhino loads a rule as a script and the app stores each rule as a **single line**, so a `//` note in
+  the middle of a JS body comments out everything after it. The offline harness still ran because Node keeps the
+  newlines from the generator's multi-line body.
+- **Fix**: the generator's `js()` helper now collapses the body to one line and then scans it, raising on any `//`
+  that is not part of `https://`, `'//'`, `](` or `)//`. No rule can be emitted with a bare line comment.
+
+### One left-to-right pass is the only correct RSC string un-escaper
+- **Discovery**: flight/RSC payloads sit inside a JS string literal, so `"` appears as `\"` and a nested quote as
+  `\\\"`. Sequenced replaces (`\"` first, then `\\\\`) corrupt descriptions that contain nested quotes, and the
+  damage is invisible until a book with quotes in its intro is opened.
+- **Fix**: `String(t).replace(/\\(.)/g, '$1')` - one pass, one escaped character consumed per step. Side lesson:
+  the object marker searched before that pass must be quote-free; an earlier `indexOf('\\"movie\\":{')` silently
+  missed after JSON re-escaping, and the loose `indexOf('movie')` matched `"movieId"`.
+
+### Video sources: the segment extension lies, the bytes do not
+- **Discovery**: `tutienhoi.com` serves the same stream under four keys. `hls_url`, `wrapped_hls_url` and
+  `direct_hls_url` list segments named `0.css 1.js 2.ttf 3.woff2 4.svg 5.webp 6.png 7.jpg`, each file starting with
+  the 95-byte PNG header `89 50 4E 47` before real MPEG-TS. `native_hls_url` serves plain `.ts` (first byte `0x47`,
+  length divisible by `188`). Stripping the 95 bytes proves the disguised variant is genuine TS: PAT (tid 0, program
+  1, PMT PID 4096), video stream type `0x1b` (H.264) PID 256, audio `0x0f` (AAC ADTS), PES/NAL histogram
+  6 SPS / 6 PPS / 6 IDR / 534 non-IDR.
+- **Result**: the content rule prefers `native_hls_url` and only falls back to the others. HHTQ hit the same trick
+  with offset 271, so the offset is per-site and must be measured, never assumed.
+- **Rule going forward**: for any video source, the offline harness must fetch master -> media playlist -> first
+  segment and report lead bytes, TS offset and `mod188`. That is how playability gets argued before anyone presses
+  play on a phone.
+
+### Legado field typing: `wordCount` is Int, `ruleBookInfo.status` does not exist
+- **Discovery**: returning `"143 tập · 2g00p"` from `wordCount` renders garbage because the field is an integer, and
+  a `status` key inside `ruleBookInfo` is accepted by the file but ignored by the app (checked against
+  `references/03-fields.md`).
+- **Fix**: `wordCount` returns `String(o.total_episodes)` only; completion state ("Hoan thanh" / "Dang ra") is
+  folded into `kind`. Duration lives in the chapter label where it is actually read.
+
+### Explore lists need a container pass when the poster is a sibling of the link
+- **Discovery**: on `/bang-xep-hang` and `/lich-phat-song` the cover `<img>` sits next to the `<a>`, not inside it,
+  so an anchor-first pass returned 13 items with 13 empty covers. Reordering the three passes (tip cards ->
+  container boxes -> bare anchors with an id-keyed poster map) fixed it to 13/13.
+- **Second-order bug**: the bare-anchor pass must run last or it marks items as seen and starves the container pass.
+  Also `aria-label` ("Xem <title>") duplicates the name, so guard with `alt !== nm` before writing it into `kind`.
+
+### tutienhoi gates on User-Agent only, and its stream tokens die in minutes
+- **Discovery**: without `User-Agent`, master, media playlist and segments all answer `403 text/plain`; with
+  `okhttp/4.12.0` or a Chrome Android UA they answer 200. `Referer` and cookies are not required. Stream URLs carry
+  short-lived tokens, so reusing a captured playlist returns 404.
+- **Fix**: keep the Chrome Android UA in the source `header`, `enabledCookieJar: false`, and re-fetch the watch page
+  before any measurement.
+
+### No API on tutienhoi: eight probes, all dead ends
+- **Discovery**: `/api/movies`, `/api/search`, `/api/detail`, `/api/player`, `/api/series-parts`, `/api/auth/me`,
+  `/api/recommend`, `/api/v1/movies` all 404; `/api/player-log` is POST-only (405 on GET) telemetry. Only one
+  distinct `/api/` string exists across 1.5 MB of captured HTML.
+- **Result**: the source stays on the HTML/RSC path, which also keeps it inside robots.txt (`Disallow: /api/`).
+
+### Aggregate metrics need a stated counting definition
+- **Discovery**: recounting explore tabs gave 764/768 against the documented 935 because `damconuong.exploreUrl` is
+  a single line joined with `&&` holding 207 `::` entries.
+- **Fix**: count array elements; for string `exploreUrl` use `max(lines split on newline and &&, count of ::)`. With
+  that definition 21 sources measure 974 tabs / 714 `{{page}}` / 209 `@js:`, and removing `tutienhoi` reproduces the
+  previous 935 / 678 / 183 exactly. The definition is now written into the table it produces.

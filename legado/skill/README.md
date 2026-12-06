@@ -4,20 +4,20 @@ Ngày **05-12-2026** ba skill được gộp về **một** folder `legado/skill
 `.agents/skills/legado-source-kit/`, `legado-source-creation/`, `legado-source-devtools/`). Nội dung chép từ repo
 `hongtrantiende/novela-md3`, commit `eac542e88`, đường dẫn gốc `.qoder/skills/`.
 
-**27 file / 200 492 B** (đo `git ls-files` + `wc -c`, 05-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
+**27 file / 217 263 B** (đo `git ls-files` + `wc -c`, 06-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
 
 | Phần | File | Byte | Dùng khi |
 |---|---:|---:|---|
 | `SKILL.md` | 1 | 9 149 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
-| `experience.md` | 1 | 74 438 | Nhật ký bài học §1–§23 theo khuôn §0; mục kế tiếp là **§24** |
-| `references/01`–`11` | 11 | 50 843 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
+| `experience.md` | 1 | 89 404 | Nhật ký bài học §1–§25 theo khuôn §0; mục kế tiếp là **§26** |
+| `references/01`–`11` | 11 | 52 627 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
 | `templates/` | 6 | 9 418 | Khuôn: bảng expectation, `explore-tabs.json`, `harness_rule.py`, 3 khuôn `@js:` |
 | `creation/` | 3 | 31 283 | Cú pháp rule chi tiết: `css` / `xpath` / `json` / `@js:` / `\|\|` / `&&`, các mục trong "Sửa nguồn sách", `reference.md`, `examples.md` |
 | `devtools/` | 4 | 20 996 | Kết nối máy thật: dịch vụ web HTTP `1122`, WebSocket debug `1123`, POST `/saveBookSource`, script `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1` |
 
-Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 143 848 B**; bản gốc ở `novela-md3`
-**155 780 B / 20 file** — hai số lệch nhau vì viết lại §6 cho khớp folder gộp và vì đã bỏ tài liệu đăng chợ của
-lane bị gỡ, không phải vì thêm nội dung mới.
+Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 160 598 B**; bản gốc ở `novela-md3`
+**155 780 B / 20 file** — hai số lệch nhau vì viết lại §6 cho khớp folder gộp, vì đã bỏ tài liệu đăng chợ của lane
+bị gỡ, và vì hai mục nhật ký mới §24 (audio) và §25 (video).
 
 ## Điểm khác bản gốc (chỉ đường dẫn, không đổi chữ)
 
@@ -27,7 +27,7 @@ Bản sao này khác `novela-md3` đúng **9** chỗ link nội bộ, tất cả
 - `creation/SKILL.md`: `../legado-source-kit/…` → `../…` (4 chỗ).
 - `devtools/SKILL.md`: `../legado-source-kit/…` → `../…` (2 chỗ).
 - `SKILL.md` mục 6: số liệu folder viết lại cho khớp bản gộp + thêm số lane `legado/books`, `legado/rss`.
-- `references/09-source-inventory.md`: **bản riêng cho repo này** — kê 19 book source + 2 RSS source đang nằm
+- `references/09-source-inventory.md`: **bản riêng cho repo này** — kê 21 book source + 2 RSS source đang nằm
   trong `legado/`, kèm bẫy từng nguồn và hợp đồng validator; bản gốc kê 22 file trong `.qoder/sources/`.
 - `experience.md` và `references/10-external-skills.md`: sao từ `eac542e88`, sau này chỉ cắt/bỏ các mục nói về lane
   extension đã gỡ, phần chữ còn lại giữ nguyên.
@@ -38,7 +38,7 @@ Bản sao này khác `novela-md3` đúng **9** chỗ link nội bộ, tất cả
 2. Cần hiểu rule sâu hơn → `creation/SKILL.md`.
 3. Cần test trên máy → `devtools/SKILL.md`.
 4. Cần biết nguồn nào đang có và bẫy của nó → `references/09-source-inventory.md`.
-5. Làm xong một nguồn → **ghi bài học mới** vào `experience.md` theo khuôn §0 (mục kế tiếp là **§24**),
+5. Làm xong một nguồn → **ghi bài học mới** vào `experience.md` theo khuôn §0 (mục kế tiếp là **§26**),
    rồi chắt phần tái sử dụng sang `references/` tương ứng.
 
 ## Vì sao không còn ở `.agents/skills/`

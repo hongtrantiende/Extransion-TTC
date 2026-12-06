@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§24**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§26**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§23)
+## 0.1. Mục lục nhanh (§1–§25)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -724,3 +724,72 @@ vào máy; cả **ba** lỗi dưới đây offline đều im lặng.
   khoá. File **27 815 B**, 39 tab, 27 khối `@js:`, `customOrder: 100`, `loginUrl` = `/login`.
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `metruyenaudio` + mục nguồn audio),
   `docs/legado/books.md` (mục "Nguồn audio (`bookSourceType: 1`)"), `memory/episodic/*`.
+
+## 25. Nguồn video đầu tiên tự dựng (`tutienhoi.com`, 06-12): payload RSC, segment giả dạng ảnh, và cái bẫy `//`
+
+Bối cảnh: người dùng đưa `https://tutienhoi.com/…` và chốt **phương án A** cho mục lục — một chương = một
+phần phim (`series_parts.items[]`), nhãn chương mang luôn số tập và thời lượng. Site Next.js App Router, **không có
+API**: dò 8 endpoint (`/api/movies`, `/api/search`, `/api/detail`, `/api/player`, `/api/series-parts`,
+`/api/auth/me`, `/api/recommend`, `/api/v1/movies`) toàn `404`; chỉ `/api/player-log` tồn tại nhưng `405` với GET —
+đó là cổng telemetry. Robots `Disallow: /api/`. Vậy mọi field phải mổ từ payload RSC nằm trong HTML, đi theo đúng
+8 bước của skill: đo offline → bảng expectation → rule → harness → test 5 mốc trên máy → cập nhật tài liệu.
+
+- **Bài học 1 — rule `@js:` là một dòng, nên `//` bên trong thân là tự sát:** Rhino nạp rule như **script** (đã ghi
+  ở §24), và app nối rule thành **một dòng**. Ai viết `// ghi chú` ở giữa thân rule là toàn bộ phần còn lại của
+  rule bị comment mất — offline chạy đúng, trên máy ra rỗng. Lần này phòng bệnh ngay ở chỗ sinh rule: hàm `js()`
+  duy nhất bọc `(function(){ … })()` rồi **dựng sẵn máy quét** — gặp `//` không nằm trong `https://`, `'//'`, `](`,
+  `)//` là raise, không cho file đi qua. Sửa rule thủ công thì phải xoá sạch `//` khỏi thân.
+- **Bài học 2 — decode payload RSC chỉ bằng MỘT vòng `t.replace(/\\(.)/g, '$1')`:** chuỗi trong payload sống bên
+  trong string literal của JS, nên `"` hiện ra là `\"` và nháy lồng là `\\\"`. Ai non tay chạy `.replace(/\\"/g,'"')`
+  trước rồi mới tới `\\\\` sẽ làm hỏng mô tả có nháy lồng (dấu `\` bị ăn sai thứ tự). Một vòng trái→phải, mỗi lần ăn
+  đúng một ký tự được escape, là cách duy nhất đúng. Hệ quả tiếp theo: **marker tìm object phải không chứa nháy** —
+  từng viết `indexOf('\\"movie\\":{')` (double-escape) rồi `JSON.stringify` co `\"` về `"`, marker lệch mà không báo
+  lỗi; chuyển sang marker sạch nháy (`preamble(name)`) rồi tìm trên chuỗi đã giải mã. Cũng đừng tìm lỏng kiểu
+  `indexOf('movie')` — ăn trúng `"movieId"`. Dùng `new RegExp('"NAME"\\s*:\\s*OP')` rồi cắt theo ngoặc cân bằng.
+- **Bài học 3 — một neo DOM chung ăn được mọi tab:** mọi card của site mang `data-tp-tip` (JSON thô của phim), nên
+  pass 1 chỉ cần `java.getElements('[data-tp-tip]')`. Nhưng hai tab bảng (`/bang-xep-hang`, `/lich-phat-song`)
+  không có thuộc tính đó, phải lùi về DOM. Bìa ở đây nằm **bên ngoài** thẻ `<a>` (element anh em trong cùng `li` /
+  `article` / `div`), nên quét theo `a` sẽ ra 13 mục **không ảnh**; phải quét theo **hộp chứa** rồi `box.select('img')`.
+  Thứ tự ba pass là bắt buộc: tip → hộp chứa → link trần (kèm bản đồ bìa nối theo id). Để pass link trần chạy trước
+  thì mục đã đánh dấu "seen" mất, `lich-phat-song` tụt còn 0/13 bìa. Cùng tab còn một lỗi tế nhị: `aria-label`
+  ="Xem …" trùng tên, nhét thẳng vào `kind` thành lặp tựa — chặn bằng `alt !== nm`.
+- **Bài học 4 — `ruleBookInfo.status` không tồn tại, `wordCount` là Int:** đặt `status` vào `ruleBookInfo` thì app
+  im lặng bỏ qua (`references/03-fields.md`), phải gộp trạng thái "Hoàn thành / Đang ra" vào `kind`. `wordCount`
+  khai là chuỗi `"143 tập · 2g00p"` thì máy hiển thị rác; trường này là Int nên chỉ trả `String(o.total_episodes)`
+  — máy đọc "143 chữ", thời lượng đã có trong nhãn chương.
+- **Bài học 5 — hai đường link khác nhau cho một phim:** `bookUrl` trỏ `/chi-tiet-phim/<slug>` (nơi có
+  `series_parts`, mô tả, số tập), còn `chapterUrl` trỏ `/xem-phim/<slug>/<part>` (nơi có object `playback`).
+  Nguồn chữ quen gộp một trang; video thì không thể, vì trang chi tiết không có URL phát và trang xem không có danh
+  sách phần. Phim lẻ không có `series_parts` → dựng **một chương tổng** từ `movie.watch_url` để mục lục không rỗng.
+- **Bài học 6 (nặng nhất) — segment giả dạng ảnh PNG:** cùng một luồng, site phát bốn khoá. Ba khoá
+  `hls_url` / `wrapped_hls_url` / `direct_hls_url` có playlist gọi segment là `0.css 1.js 2.ttf 3.woff2 4.svg
+  5.webp 6.png 7.jpg`, thân mỗi file mở đầu bằng `89 50 4E 47` (PNG header, 95 byte) rồi mới tới MPEG-TS. ExoPlayer
+  khớp segment theo **nội dung**, không theo phần mở rộng, nhưng không ai đảm bảo bộ đệm 95 byte thừa. Khoá
+  `native_hls_url` mới là TS nguyên chất: byte đầu `0x47`, độ dài chia hết `188`, tên `.ts`. Kiểm chứng đã cắt thật
+  ở byte 95: đọc ra PAT (tid 0, chương trình 1 → PMT PID 4096), PMT khai luồng video `0x1b` (H.264) PID 256 và audio
+  `0x0f` (AAC ADTS); quét PES/NAL ra histogram 6 SPS / 6 PPS / 6 IDR / 534 non-IDR. Kết luận: **luôn ưu tiên
+  `native_hls_url`**, các khoá kia chỉ là đường lùi. HHTQ (`references/09`) gặp y hệt nhưng offset 271 — con số này
+  là của từng site, phải đo.
+- **Bài học 7 — cổng chắn chỉ là User-Agent, còn token thì chết nhanh:** thiếu UA thì master, media playlist lẫn
+  segment đều `403 text/plain`; đặt `okhttp/4.12.0` hoặc UA Chrome Android là `200`, **không cần Referer, không cần
+  cookie**. Nhưng URL luồng mang token hết hạn sau ít phút, nên mọi phép đo phải fetch lại trang xem trước khi cắt
+  segment — dùng fixture cũ thì receiving 404 và tưởng rule sai.
+- **Bài học 8 — harness offline phải đo cả chuỗi HLS, không chỉ parse:** ca `content` trong harness ngoài việc chạy
+  rule còn fetch master → media playlist → segment đầu tiên và in byte đầu, offset TS, `mod188`. Đó là cách trả lời
+  câu "máy có phát được không" khi chưa có ai bấm nút play trên điện thoại. Master của site là `EXT-X-VERSION:6`,
+  2 bitrate (854x480 ~1.38 Mbps, 1920x1080 ~7.75 Mbps), 3 rendition `TYPE=AUDIO` trong group `audio` (Original
+  `zh` DEFAULT=NO, Huyền Kiếm `vi` DEFAULT=YES, Vân Mộng `vi` DEFAULT=NO), không `EXT-X-MAP`, không `CODECS`.
+- **Bài học 9 — số đo tab phải có định nghĩa, không có định nghĩa thì hai người đếm ra hai số:** đợt này cộng dồn
+  bị lệch (764/768 so với 935 đã ghi) vì `damconuong.exploreUrl` là **một dòng** nối bằng `&&` chứa 207 mục `::`.
+  Định nghĩa chốt: số phần tử mảng `exploreUrl`; nếu là chuỗi thì lấy `max(số dòng tách theo `\n` và `&&`, số `::`)`.
+  Theo đó: 21 nguồn = **974** tab, **714** chỗ `{{page}}`, **209** khối `@js:`; trừ `tutienhoi` ra lại đúng bộ số cũ
+  (**935 / 678 / 183**, `{{page}}` đếm cả file). Ghi định nghĩa ngay trong bảng để lần sau khỏi cãi.
+- **Số đo chốt (06-12):** offline harness đủ 5 mốc (Search/Explore/Info/Toc/Content). Trên máy qua bridge: Search
+  **23**, Khám phá **30**, Xếp hạng **50**, Lịch phát sóng **13** (đủ bìa), thể loại **30**, phim lẻ **30**, Info
+  **7/8** trường trên cả hai hình thái phim, Toc **3 / 5 / 6 / 1 / 7 / 11** mục, Content trả đúng URL
+  `native_hls_url` và chuỗi phát `200 → 200 → 200` (segment `0.ts`, 318 096 B, offset 0). File **33 818 B**, 21
+  khoá, 39 tab, 26 khối `@js:`, `customOrder: 101`, nhóm `Tiếng Việt;Video`, `respondTime: 180000`,
+  `enabledCookieJar: false`. Chưa xác nhận: người dùng bấm play thật.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `tutienhoi` + mục nguồn video),
+  `docs/legado/books.md` (mục "Nguồn video (`bookSourceType: 4`)"), `memory/episodic/decisions-log.md` +
+  `lessons-learned.md`.
