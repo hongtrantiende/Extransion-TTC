@@ -262,10 +262,10 @@ This document records the architectural decisions made during development.
 
 
 ### Decision: Expose site search sorting as labelled sub-sources in `searchUrl` instead of a rule or a variable
-- **Status**: Implemented and installed on the phone (`save 200`, read-back `searchUrl` 1563 chars / 9 labels,
-  66 explore tabs intact, `customOrder: 11`, search `tu tien` -> 48 books). Repo file rebuilt and revalidated
-  (`catalog.py validate` -> OK, 0 errors 0 warnings). Not yet confirmed by an actual tap on a label in the app's
-  search screen.
+- **Status**: **Rolled back the same day.** Installed on the phone (`save 200`, read-back 1563 chars / 9 labels,
+  search -> 48 books), but the user then searched on the real device and reported the order had not changed: this
+  fork runs only the **first** URL of `searchUrl` and offers no sub-source picker in the search screen. Superseded
+  by the next decision. The mistake was treating "the bridge parses the labels" as "the user can choose them".
 - **Context**: The user sent a screenshot of the sangtacviet search page and asked why the source only ever shows
   recently-updated stories, and whether the site's "Luot doc tong" (total views) option could be selectable in the
   app. Measured first: `/io/searchtp/searchBooks` accepts `sort` together with `findinname`, and all nine values
@@ -279,3 +279,21 @@ This document records the architectural decisions made during development.
   label has to be validated by a direct comparison against the unlabelled URL. It also makes
   `legado/books/sang-tac-viet.json` officially diverge from its `novela-md3` original, which the verbatim-copy
   provenance note in `legado/books/README.md` now records.
+
+
+### Decision: Ship sangtacviet search sorting as keyword suffixes, with total-views as the new default
+- **Status**: Implemented, installed on the phone (`save 200`; read-back `searchUrl` 719 chars, no `::`, no `&&`,
+  66 explore tabs intact, `customOrder: 11`, `variableComment` untouched) and verified against the live site for four
+  sort cases. Repo file 20 652 -> 20 578 B, `sources.json` rebuilt, `catalog.py validate` -> OK, 0 errors 0 warnings.
+  Not yet confirmed by the user typing a `#tag` on a real keyboard.
+- **Context**: The user wants search results ordered by total views, the way the site's own dropdown does, and
+  reported that this APK cannot pick between several search sub-sources. Measured alternatives: labelled `searchUrl`
+  (only the first URL runs), source variable in `{{}}` (ReferenceError even with a default value), client-side
+  re-sorting of the returned cards (would only order within one page, not globally).
+- **Decision**: Encode the choice in the keyword suffix (`#tong`, `#moi`, `#capnhat`, `#tuan`, `#ngay`, `#thich`,
+  `#theo`, `#dau`, `#khong`) and resolve it with two `{{…}}` expressions inside `searchUrl`. When no tag is present,
+  default to `sort=view`, because total views is what the user actually asked to see.
+- **Consequences**: Works with no app feature, no extra source row and no login, and the same trick is reusable for
+  every site with a search ordering parameter. Costs: the default order of this source changed (regression for
+  anyone who liked "recently updated", now reachable with `#khong`), the suffix is undiscoverable unless documented,
+  and `bookSourceComment` plus the docs now carry the tag table as the only user-facing manual.

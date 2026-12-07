@@ -1,6 +1,6 @@
 # Book source Legado
 
-## Trạng thái (đo 07-12-2026, sau khi thêm tab sắp xếp trong màn hình Tìm kiếm cho `sangtacviet`)
+## Trạng thái (đo 07-12-2026, sau khi đổi cách chọn kiểu sắp xếp khi tìm kiếm của `sangtacviet`)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
@@ -8,11 +8,11 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **22** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **375 536 B** |
-| Aggregate `sources.json` (root) | **384 033 B**, **22** phần tử |
+| Byte JSON `legado/books/*.json` | **375 462 B** |
+| Aggregate `sources.json` (root) | **383 959 B**, **22** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn | **1018** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **734** (toàn bộ file JSON: **764**) |
+| Chỗ `{{page}}` trong `exploreUrl` | **734** (toàn bộ file JSON: **756**) |
 | Khối `@js:` | **239** |
 | Nguồn dùng `exploreUrl` mảng JSON | **20/22** |
 
@@ -41,14 +41,14 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
 | `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, khách chỉ xem 3-5 tập đầu; bật cookie jar + `loginUrl` để đăng nhập trong app |
-| bỏ trống (2) | alicesw, **sang-tac-viet** — nguồn duy nhất có 9 nhãn sắp xếp trong `searchUrl` |
+| bỏ trống (2) | alicesw, **sang-tac-viet** — nguồn duy nhất chọn được kiểu sắp xếp lúc tìm kiếm (qua `#tag` trong từ khoá) |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
 **19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio**
 (**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 885 B**,
-`bookSourceType: 4`) — lane có **22** nguồn (**375 536 B**). Ngày 07-12 sửa `sang-tac-viet.json` (**19 446 → 20 652 B**)
-để thêm 9 nhãn sắp xếp khi tìm kiếm.
+`bookSourceType: 4`) — lane có **22** nguồn (**375 462 B**). Ngày 07-12 sửa `sang-tac-viet.json` (**19 446 → 20 578 B**)
+để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá.
 
 ## Hợp đồng dữ liệu
 
@@ -163,24 +163,34 @@ truyện tranh (server từ chối với khách) thì trả `[KHO CHAY]`. Máy t
 `java.post` từ chối `ConsString` của Rhino — phải flatten bằng `String(x).toString()` (`experience.md` §26).
 Chưa xác nhận: người dùng bấm play thật trong app.
 
-### Tab sắp xếp khi tìm kiếm (`sangtacviet`, 07-12)
+### Chọn kiểu sắp xếp khi tìm kiếm (`sangtacviet`, 07-12)
 
 Site `sangtacviet.com` có dropdown sắp xếp trong form tìm kiếm (mới nhất, mới cập nhật, **lượt đọc tổng**, lượt đọc
-tuần, lượt đọc ngày, lượt thích, lượt theo dõi, lượt đánh dấu). Nguồn cũ chỉ ghim một URL không `sort`, nên trong app
-kết quả luôn ra theo thứ tự "vừa có chương mới" và người dùng không chọn lại được.
+tuần, lượt đọc ngày, lượt thích, lượt theo dõi, lượt đánh dấu). Nguồn cũ ghim một URL không `sort`, nên trong app kết
+quả luôn ra theo thứ tự "vừa có chương mới" và người dùng không chọn lại được.
 
-Đo ngày 07-12: endpoint `/io/searchtp/searchBooks` nhận `sort` **đồng thời** với `findinname`. Với từ khoá `tu tien`,
-cả 9 kiểu đều trả **48** card nhưng sách đầu tiên và kích thước đáp án khác nhau — sort có hiệu lực thật.
+Đo 07-12: endpoint `/io/searchtp/searchBooks` nhận `sort` **đồng thời** với `findinname`; với cùng một từ khoá, cả 9
+kiểu đều trả **48** card nhưng sách đầu tiên và kích thước đáp án khác nhau — sort có hiệu lực thật.
 
-Cơ chế trong app: `searchUrl` được phép chứa **nhiều URL nối bằng `&&`**, mỗi URL dán nhãn `Nhan::URL`; mỗi nhãn hiện
-thành một mục chọn ngay trong màn hình Tìm kiếm. `sang-tac-viet.json` giờ mang 9 nhãn, giữ nguyên URL cũ làm phần tử
-đầu tiên (`Mac dinh`) để hành vi mặc định không đổi. Trên máy thật (qua cầu nối), bản dán nhãn cho ra đúng kết quả như
-bản không dán nhãn cùng `sort` — app gỡ nhãn trước khi fetch — và bản nhãn tiếng Việt chạy y hệt.
+Ba cách nối từ sort vào app, cả ba đều thử trên máy thật:
 
-Kiểm chứng: `POST /saveBookSource → 200`, đọc lại DB thấy `searchUrl` 1563 ký tự / 9 nhãn, 66 tab khám phá,
-`customOrder: 11`; search `tu tien` → **48** sách, `catalog.py validate` → `OK: 0 errors, 0 warning(s)`. Chưa bấm thử
-nhãn trên màn hình Tìm kiếm thật — mới chứng minh app parse nhãn và fetch đúng URL. Chi tiết
-`legado/skill/experience.md` §27.
+| Cách | Kết quả trên APK |
+|---|---|
+| `searchUrl` nhiều nhãn `Nhan::URL&&…` | **Chết.** App chỉ chạy URL đầu tiên; fork không có chỗ chọn sub-source trong màn hình Tìm kiếm. Debug bridge parse được chuỗi nhãn nên log không lộ lỗi này. |
+| Biến nguồn (`variableComment` kiểu `radio`) + `{{sortmode}}` trong URL | **Chết.** `ReferenceError: "sortmode" is not defined`, kể cả khi đã khai báo giá trị mặc định. |
+| Biểu thức `{{…}}` đọc `key` ngay trong `searchUrl` | **Sống.** Lựa chọn nằm ở đuôi từ khoá. |
+
+Cơ chế đang dùng: gõ `truong sinh#tuan` → `#tuan` bị cắt khỏi `findinname` và thành `sort=viewweek`. Không ghi gì =
+**`sort=view` (tổng lượt đọc)** — tức thứ tự mặc định của nguồn này đã đổi theo yêu cầu của người dùng; muốn như cũ thì
+gõ `#khong`. Bảng tag: `tong` · `moi` · `capnhat` · `tuan` · `ngay` · `thich` · `theo` · `dau` · `khong`; tag lạ bị bỏ
+qua nên từ khoá có dấu `#` không hỏng tìm kiếm.
+
+Kiểm chứng (07-12, cầu nối + site đối chiếu từng cặp): `truong sinh` → "Bắt đầu trường sinh vạn cổ…" = site
+`sort=view`; `truong sinh#tuan` → "Trường sinh tu tiên, từ vẽ phù bắt đầu" = `sort=viewweek`; `truong sinh#khong` →
+"Nguyệt tìm táng Aigues lệ…" = không sort; `tu tien#moi` → "Tu tiên: Ta dựa vào thu về phế phẩm thành Thánh" =
+`sort=new`. Save 200, đọc lại DB: `searchUrl` 719 ký tự, không còn `::`/`&&`, 66 tab khám phá nguyên vẹn,
+`customOrder: 11`. `catalog.py validate` → `OK: 0 errors, 0 warning(s)`. Chưa xác nhận: cú gõ `#tag` bằng bàn phím
+thật của người dùng. Chi tiết `legado/skill/experience.md` §27 (đính chính) và §28.
 
 ## Aggregate
 

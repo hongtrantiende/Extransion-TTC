@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **22** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, tab sắp xếp khi tìm kiếm 07-12)
+# 09 — Kho nguồn Legado: **22** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm 07-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,18 +9,18 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **22** | **375 536** |
+| `legado/books/*.json` | **22** | **375 462** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **384 033** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **383 959** |
 
-Đo trong nội dung JSON: **1018** tab khám phá, **764** chỗ `{{page}}` (toàn file; **734** nếu chỉ tính trong
+Đo trong nội dung JSON: **1018** tab khám phá, **756** chỗ `{{page}}` (toàn file; **734** nếu chỉ tính trong
 `exploreUrl`), **239** khối `@js:`; **20/22** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
 |---|---|---|---:|---:|---|
 | `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | 20 | -10 | nhiều `@js:` nhất (**29**), nguồn chữ Hán→Việt có bộ từ điển tên |
-| `sang-tac-viet.json` | Sangtacviet | sangtacviet.com | 66 | -1 | nội dung qua `java.evalWebView` (`references/04` lớp 7), `lastUpdateTime` = 0, **9 nhãn sắp xếp trong `searchUrl`** (`experience.md` §27) |
+| `sang-tac-viet.json` | Sangtacviet | sangtacviet.com | 66 | -1 | nội dung qua `java.evalWebView` (`references/04` lớp 7), `lastUpdateTime` = 0, sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28) |
 | `sto9.json` | Sto9 | sto9.com | 20 | 0 | Cloudflare, 4 lỗi chỉ máy thật lộ (`references/08`) |
 | `talebed.json` | Talebed | www.talebed.com | 37 | 0 | tab không phân trang (`experience.md` §15), 26 khối `@js:` |
 | `topxx.json` | Topxx | topxx.vip | 28 | 0 | nhóm `Video 18+` |
@@ -56,13 +56,15 @@ dung thì phải bắt đầu bằng `@js:`. Xem `scripts/catalog.py` `validate_
 **Quy ước đặt tên (đã chốt, đừng bàn lại):** `bookSourceName` = nhãn chính của domain, viết hoa chữ cái đầu, giữ phần
 còn lại; thương hiệu thật (kể cả chữ Hán) nằm trong `bookSourceComment`, không nằm ở tên.
 
-**Tab sắp xếp khi tìm kiếm (07-12):** `searchUrl` của cùng một nguồn có thể là nhiều URL nối bằng `&&`, mỗi URL dán
-nhãn `Nhan::URL`; app biến mỗi nhãn thành một mục chọn ngay trong màn hình Tìm kiếm, gõ từ khoá xong bấm nhãn là kết
-quả đổi theo sort của site. `sang-tac-viet` đang mang **9** nhãn (`Mac dinh`, `Mới`, `Mới cập nhật`, `Lượt đọc tổng`,
-`Lượt đọc tuần`, `Lượt đọc ngày`, `Lượt thích`, `Lượt theo dõi`, `Lượt đánh dấu`) tương ứng 9 giá trị `sort` mà site
-nhận kèm `findinname`. Hai điều phải kiểm tra trước khi áp cho nguồn khác: **URL đầu tiên** là thứ tự chạy khi không
-chọn nhãn (giữ nguyên để khỏi hồi quy), và sort phải được đo thật với chính từ khoá tìm kiếm. Chi tiết
-`experience.md` §27.
+**Sắp xếp khi tìm kiếm (07-12, đã đính chính):** ba đường đều được đo trên máy thật cho cùng một nhu cầu "chọn
+tổng lượt đọc lúc tìm". (1) `searchUrl` nhiều nhãn `Nhan::URL&&…`: app **chỉ chạy URL đầu tiên**, fork không có chỗ
+chọn sub-source trong màn hình Tìm kiếm → chữ chết. (2) Biến nguồn (`variableComment` kiểu `radio`) tham chiếu bằng
+`{{sortmode}}` trong `searchUrl`: `ReferenceError` ngay cả khi có giá trị mặc định. (3) **Còn sống:** biểu thức
+`{{…}}` bên trong `searchUrl` đọc `key`, nên lựa chọn nằm ở **đuôi từ khoá** — `truong sinh#tuan` cắt `#tuan` khỏi
+`findinname` và đổi thành `sort=viewweek`. `sang-tac-viet` dùng bảng tag `tong`(view, **mặc định khi không tag**),
+`moi`(new), `capnhat`(update), `tuan`(viewweek), `ngay`(viewday), `thich`(like), `theo`(following), `dau`(bookmarked),
+`khong`(không sort); tag lạ bị bỏ qua nên từ khoá có `#` không hỏng. Chứng minh bằng cách so **sách đầu tiên** app trả
+với sách đầu tiên site trả cho từng sort. Chi tiết `experience.md` §27 (đính chính) và §28.
 
 **Nguồn audio (06-12):** `metruyenaudio` chứng minh khuôn cho `bookSourceType: 1` — khác nguồn chữ ở đúng
 một chỗ: `ruleContent.content` phải trả URL media tuyệt đối (fork `AudioPlay.kt:190-197` dùng chính giá trị đó

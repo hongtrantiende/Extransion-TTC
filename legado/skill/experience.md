@@ -935,7 +935,54 @@ app**. Đây không phải lỗi rule — `searchUrl` cũ chỉ ghim đúng mộ
   `POST /saveBookSource → 200`, đọc lại DB thấy `searchUrl` **1563** ký tự / **9** nhãn, 66 tab, `customOrder: 11`,
   `enabled: true`, search `tu tien` → **48** sách. Chưa xác nhận: cú bấm nhãn thật trên màn hình Tìm kiếm — cầu nối
   mới chứng minh app parse được nhãn và fetch đúng URL tương ứng.
+- **Đính chính (cùng ngày, sau khi người dùng bấm thử trên máy):** câu "mỗi nhãn hiện thành một mục chọn trong màn
+  hình Tìm kiếm" là **SAI với fork này**. Người dùng tìm `trường sinh` vẫn ra đúng thứ tự mặc định và báo APK **không
+  có chỗ chọn** — debug bridge chỉ chạy **URL đầu tiên** của `searchUrl`, các nhãn còn lại là chữ chết. Bằng chứng
+  "app parse được chuỗi nhiều nhãn" không đương nhiên là "người dùng chọn được". Kết luận về UI bắt buộc phải có
+  người dùng hoặc ảnh màn hình xác nhận, không suy từ log. §28 ghi cơ chế thay thế đã chạy thật.
+
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `sang-tac-viet` + bảng số đo), `docs/legado/books.md`
   (mục mới "Tab sắp xếp khi tìm kiếm"), `legado/books/README.md`, `memory/episodic/decisions-log.md` +
   `lessons-learned.md`. Cơ chế này đáng áp cho mọi nguồn có sort (`sto9`, `feixingwen`, `lcread`, `talebed`,
   `xtruyen`…) nhưng **phải đo sort trên máy trước**, đừng copy mù.
+
+
+## 28. Sắp xếp khi tìm kiếm, cách thật chạy được trên fork (`sangtacviet`, 07-12): mã hoá lựa chọn vào **chính từ khoá**
+
+Bối cảnh: §27 vừa cài đã bị người dùng bác — tìm `trường sinh` vẫn ra "mới cập nhật", vì APK không cho chọn
+sub-source của `searchUrl`. Phải tìm cơ chế khác **không phụ thuộc** tính năng mới của UI. Đo tiếp trên máy thật, kết luận trong một buổi.
+
+- **Bài học 1 — `searchUrl` chấp nhận biểu thức `{{…}}` JS và `key` nằm sẵn trong phạm vi:** đây là đường còn sống.
+  Viết `findinname={{(function(){…})()}}&sort={{(function(){…})()}}` thì app eval được, không ReferenceError, và
+  `String(key)` cho đúng từ khoá người dùng gõ. Nghĩa là **mã hoá lựa chọn sắp xếp vào chính từ khoá**: người dùng gõ
+  `truong sinh#tuan` → phần `#tuan` bị cắt khỏi `findinname` và biến thành `sort=viewweek`. Không cần tab, không cần
+  biến nguồn, không cần APK tính năng gì thêm.
+- **Bài học 2 — biến nguồn cũng chết ở cùng chỗ với `hgcookie` (§26 Bài học 13):** thử `variableComment` khai báo
+  `{"key":"sortmode","value":"view","type":"radio","options":[…]}` rồi tham chiếu `{{String(sortmode)}}` trong
+  `searchUrl` → máy bắn `com.script.ScriptException: ReferenceError: "sortmode" is not defined` ngay từ bước Search,
+  **kể cả khi đã có `value` mặc định**. Vậy `variableComment` chỉ là định nghĩa để app vẽ ô nhập; giá trị không được
+  nạp vào phạm vi `{{}}` của URL. Đừng thiết kế tính năng nào dựa trên biến nguồn cho tới khi đo xong cú này.
+- **Bài học 3 — đối chiếu kết quả của app với kết quả của site, từng sort một:** cầu nối in `Lấy thành công:` bị cắt
+  ở dấu cách đầu tiên nên **không đọc được** `&sort=` trong log. Cách chứng minh đúng: so **sách đầu tiên** app trả
+  với sách đầu tiên site trả cho cùng sort. `truong sinh` → app ra "Bắt đầu trường sinh vạn cổ…" = site `sort=view`;
+  `truong sinh#tuan` → "Trường sinh tu tiên, từ vẽ phù bắt đầu" = site `sort=viewweek`; `truong sinh#khong` →
+  "Nguyệt tìm táng Aigues lệ…" = site không sort; `tu tien#moi` → "Tu tiên: Ta dựa vào thu về phế phẩm thành Thánh" =
+  site `sort=new`. Bốn cặp trùng khít, mỗi kiểu 48 kết quả → vừa chứng minh `sort` được map đúng, vừa chứng minh
+  `#tag` bị cắt sạch khỏi từ khoá (nếu còn thì site trả 0 kết quả).
+- **Bài học 4 — mặc định phải là cái người dùng hỏi, không phải cái an toàn nhất:** người dùng muốn "tổng lượt đọc",
+  nên khi từ khoá **không** có `#tag`, rule trả `sort=view` chứ không trả rỗng. Hệ quả phải nói thẳng: thứ tự mặc định
+  của nguồn này **đã đổi** so với trước (trước là "vừa có chương mới"), ai muốn như cũ gõ `#khong`.
+- **Bài học 5 — `#tag` chỉ được nhận khi trùng bảng từ điển:** nhánh `if(mp[t]===undefined) return k;` giữ nguyên từ
+  khoá khi người dùng gõ dấu `#` cho việc khác (tên truyện có `#`, ký tự đặc biệt…), nên tính năng không phá tìm kiếm
+  thông thường. Bảng tag: `tong` (view), `moi` (new), `capnhat` (update), `tuan` (viewweek), `ngay` (viewday),
+  `thich` (like), `theo` (following), `dau` (bookmarked), `khong` (không sort).
+- **Số đo chốt (07-12):** `legado/books/sang-tac-viet.json` **20 652 → 20 578 B**, `searchUrl` từ 9 nhãn (1571 ký tự,
+  chết) còn **1 URL 721 ký tự** chứa hai biểu thức `{{}}`; `sources.json` **384 033 → 383 959 B**; `{{page}}` toàn lane tụt **764 → 756** (chín URL thành một);
+  `catalog.py validate` → `OK: 0 errors, 0 warning(s)`. Trên máy: `POST /saveBookSource → 200`, đọc lại DB thấy
+  `searchUrl` 719 ký tự, **0** lần `::`, **0** lần `&&`, 66 tab khám phá giữ nguyên, `customOrder: 11`,
+  `variableComment` còn nguyên biến vi/zh; ba lần search (`truong sinh`, `tu tien#moi`, `truong sinh#khong`) đều
+  **48** sách và **không** lỗi script. Chưa xác nhận: người dùng gõ thử `#tag` trên bàn phím thật.
+- **Chắt sang đâu:** sửa trực tiếp §27 (mục "Đính chính"), `references/09-source-inventory.md` (dòng
+  `sang-tac-viet` + mục "Sắp xếp khi tìm kiếm"), `docs/legado/books.md` (mục cùng tên), `legado/books/README.md`,
+  `memory/episodic/decisions-log.md` + `lessons-learned.md`. **Áp dụng chung:** ở fork này, muốn người dùng chọn
+  chế độ lúc tìm kiếm thì nhét lựa chọn vào **từ khoá**, đừng dùng nhãn `searchUrl`, đừng dùng biến nguồn.

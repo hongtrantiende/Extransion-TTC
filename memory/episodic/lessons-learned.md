@@ -336,12 +336,23 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   labelling the behaviour a paywall; if price says free, suspect the session and test with a login.
 
 
-### `searchUrl` accepts `Label::URL&&Label::URL` - the labels become sort tabs in the search screen
+### `Label::URL&&Label::URL` in `searchUrl` parses but is dead weight - this fork only runs the first URL
 - **Discovery**: Replacing one sangtacviet search URL with nine labelled URLs joined by `&&` made the phone fork
   parse them cleanly: debug search still returned 48 books, and the labelled `Lượt đọc tổng::...&sort=view`
   produced exactly the same leading book as the unlabelled `...&sort=view` URL while the default entry produced a
   different one. So the app strips the label before fetching, and the first entry is what runs when the user selects
   no label. Diacritics in the label are fine.
-- **Fix**: When a site exposes ordering in its search endpoint, encode the options as labelled sub-sources in
-  `searchUrl` rather than inventing variables or explore tabs. Keep the historical URL first to avoid a silent
-  regression, and verify each label against an unlabelled probe on the device.
+- **Fix**: Do not use labelled sub-sources for search options in this fork. A debug-bridge log that shows all nine
+  labels parsed proves only that the string survives saving - it does not prove the UI exposes a picker. Ask for (or
+  screenshot) the actual screen before documenting a user-visible behaviour. See the next lesson for what does work.
+
+### Put user-chosen search options in the keyword itself - `{{…}}` inside `searchUrl` is the only live channel
+- **Discovery**: With labelled sub-sources and source variables both dead, `searchUrl` still accepts JS expressions in
+  `{{…}}`, and `key` is bound there. So `truong sinh#tuan` can be split inside the URL: one expression strips the
+  `#tag` from `findinname`, another maps it to `sort=viewweek`. Cross-checking the leading book returned by the app
+  against the leading book returned by the site for each sort matched four times out of four (default -> `view`,
+  `#tuan` -> `viewweek`, `#khong` -> unsorted, `#moi` -> `new`), each returning 48 books, which also proves the tag
+  really leaves the keyword (a leftover `#tuan` would return zero).
+- **Fix**: For any site that exposes ordering in its search endpoint, ship the options as keyword suffixes plus one
+  default that matches what the user asked for, and document the suffix list in `bookSourceComment`. Guard the
+  mapping with `if (map[tag] === undefined) return keyword;` so a `#` typed for another reason is left alone.

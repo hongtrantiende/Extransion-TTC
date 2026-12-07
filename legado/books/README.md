@@ -17,34 +17,35 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 07-12-2026, sau khi thêm tab sắp xếp trong màn hình Tìm kiếm cho `sangtacviet`)
+## Trạng thái hiện tại (đo 07-12-2026, sau khi đổi cách chọn kiểu sắp xếp khi tìm kiếm của `sangtacviet`)
 
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **22**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **375 536 B** |
+| Byte JSON trong folder | **375 462 B** |
 | Tab khám phá cộng dồn | **1018** |
-| Chỗ `{{page}}` cộng dồn | **764** |
+| Chỗ `{{page}}` cộng dồn | **756** |
 | Khối `@js:` cộng dồn | **239** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/22** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`) |
-| `sources.json` root | **384 033 B**, **22** phần tử |
+| `sources.json` root | **383 959 B**, **22** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
 `Light Novel;Nước ngoài;docln` **1**, `Tranh 18+,Comic` **1**, `Truyện Việt` **1**, và **2** nguồn bỏ trống
 (`alicesw`, `sang-tac-viet`).
 
-**`sang-tac-viet` là nguồn duy nhất có `searchUrl` nhiều nhãn** — 9 URL nối bằng `&&`, mỗi URL dán nhãn
-`Nhan::URL` để màn hình Tìm kiếm của app hiện 9 mục chọn sắp xếp (mặc định, mới, mới cập nhật, lượt đọc tổng, tuần,
-ngày, thích, theo dõi, đánh dấu). Đo 07-12: sort chạy thật với `findinname`, 48 kết quả mỗi kiểu, sách đầu khác nhau.
+**`sang-tac-viet` là nguồn duy nhất cho chọn kiểu sắp xếp lúc tìm kiếm** — nhưng **không** bằng nhãn `searchUrl`
+(fork chỉ chạy URL đầu tiên, không có UI chọn sub-source) và **không** bằng biến nguồn (`ReferenceError`); mà bằng
+đuôi từ khoá: `truong sinh#tuan`, `tu tien#moi`, `truong sinh#khong`. Không ghi gì = **lượt đọc tổng** (`sort=view`).
+Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
 
 Lịch sử: **10** nguồn cũ (`dualeotruyenkf`, `gongzicp`, `jjwxc`, `mangaball`, `novel-archive`, `novela`,
 `damconuong`, `manga18fx`, `sang-tac-viet`, `wikicv` — 286 789 B) bị xoá ngày 05-12 ở commit `622936d`; đợt dựng lại
 này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `hongtrantiende/novela-md3` (`.qoder/sources/`), giữ lại
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`.
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**20 652 B**) đã **lệch** so với bản gốc ở `novela-md3` vì thêm
-9 nhãn sắp xếp vào `searchUrl` (07-12); các nguồn khác vẫn nguyên trạng.
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**20 578 B**) đã **lệch** so với bản gốc ở `novela-md3` vì thêm
+cơ chế sắp xếp lúc tìm kiếm vào `searchUrl` (07-12); các nguồn khác vẫn nguyên trạng.
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 
