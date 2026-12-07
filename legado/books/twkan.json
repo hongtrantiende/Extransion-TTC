@@ -1,0 +1,59 @@
+{
+  "bookSourceComment": "Nguon sach Trung (ban phien am truyen thong) - do 07-12 qua cau noi may that, vi sandbox bi Cloudflare chan 403.\nTim kiem: POST /search body searchkey={{key}}&searchtype=all charset utf8.\nKham pha: khuon URL duy nhat /novels/<loai>_<the loai>_<trang thai>_<trang>.html\n  loai: newhot (sach moi nong), weekvisit (nhan doc tuan), allvote (de cu), ticket (ve thang)\n  the loai: 0 tat ca, 1 huyen huyen ky ao, 2 vo hiep tien hiep, 3 hien dai do thi, 4 lich su quan su,\n            5 khoa huyen, 6 tro choi thi dau, 7 khung bo linh di, 8 ngon tinh, 9 dong man dong nhan, 10 the loai khac\n  trang thai: 0 dang tiep dien (Lian Zai), 1 ban hoan thanh (Quan Ben); trang bat dau tu 1.\nCau truc item: <ul id=\"article_list_content\"><li> <a class=imgbox><img data-src=bia></a> <div class=newnav><h3><a>ten</a></h3><div class=labelbox><label><a>tac gia</a></label><label>trang thai</label></div><ol>gioi thieu</ol><div class=zxzj><p><span>chuong gan day</span><a href=/txt/id/chap>chuong moi</a></p></div></div></li>\nMot trang 30 li (khac trang tim kiem: 48). Muc luc: /ajax_novels/chapterlist/<id>.html (ruleBookInfo.tocUrl doi 'book').\nKham pha: 25 tab = 5 bang xep hang + 10 the loai dang tiep dien + 10 the loai hoan thanh, 3 hang (wrapBefore).\nChu y: tab hien ten tieng Viet (Han-Viet) de doc; URL ASCII thuan, khong can percent-encode.\nTEN NGUON: ban dang chay tren may dung HTTP POST /saveBookSource khong giu duoc ten co chu Han -- gu 'tai wan xiao shuo wang TWKan' chu Han thi DB tra ve 'Twkan' (nhan tir domain), trong khi bookSourceGroup chu Han va toan bo exploreUrl (25 nhan co dau) van giu nguyen. Muon hien ten goc thi doi lai bang tay trong app.",
+  "bookSourceGroup": "自制",
+  "bookSourceName": "Twkan",
+  "bookSourceType": 0,
+  "bookSourceUrl": "https://twkan.com",
+  "bookUrlPattern": "https?://twkan\\.com/book/\\d+\\.html",
+  "customButton": false,
+  "customOrder": 1,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "eventListener": false,
+  "exploreUrl": "[{\"title\": \"Xếp hạng: Mới hot\", \"url\": \"https://twkan.com/novels/newhot_0_0_{{page}}.html\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Xếp hạng: Đọc nhiều (tuần)\", \"url\": \"https://twkan.com/novels/weekvisit_0_0_{{page}}.html\"}, {\"title\": \"Xếp hạng: Đề cử\", \"url\": \"https://twkan.com/novels/allvote_0_0_{{page}}.html\"}, {\"title\": \"Xếp hạng: Vé tháng\", \"url\": \"https://twkan.com/novels/ticket_0_0_{{page}}.html\"}, {\"title\": \"Xếp hạng: Bản hoàn thành\", \"url\": \"https://twkan.com/novels/newhot_0_1_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Huyền Huyễn Kỳ Ảo\", \"url\": \"https://twkan.com/novels/newhot_1_0_{{page}}.html\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Tiếp diễn: Võ Hiệp Tiên Hiệp\", \"url\": \"https://twkan.com/novels/newhot_2_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Hiện Đại Đô Thị\", \"url\": \"https://twkan.com/novels/newhot_3_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Lịch Sử Quân Sự\", \"url\": \"https://twkan.com/novels/newhot_4_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Khoa Huyễn\", \"url\": \"https://twkan.com/novels/newhot_5_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Trò Chơi Thi Đấu\", \"url\": \"https://twkan.com/novels/newhot_6_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Khủng Bố Linh Dị\", \"url\": \"https://twkan.com/novels/newhot_7_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Ngôn Tình\", \"url\": \"https://twkan.com/novels/newhot_8_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Động Mạn Đồng Nhân\", \"url\": \"https://twkan.com/novels/newhot_9_0_{{page}}.html\"}, {\"title\": \"Tiếp diễn: Thể Loại Khác\", \"url\": \"https://twkan.com/novels/newhot_10_0_{{page}}.html\"}, {\"title\": \"Hoàn thành: Huyền Huyễn Kỳ Ảo\", \"url\": \"https://twkan.com/novels/newhot_1_1_{{page}}.html\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Hoàn thành: Võ Hiệp Tiên Hiệp\", \"url\": \"https://twkan.com/novels/newhot_2_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Hiện Đại Đô Thị\", \"url\": \"https://twkan.com/novels/newhot_3_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Lịch Sử Quân Sự\", \"url\": \"https://twkan.com/novels/newhot_4_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Khoa Huyễn\", \"url\": \"https://twkan.com/novels/newhot_5_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Trò Chơi Thi Đấu\", \"url\": \"https://twkan.com/novels/newhot_6_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Khủng Bố Linh Dị\", \"url\": \"https://twkan.com/novels/newhot_7_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Ngôn Tình\", \"url\": \"https://twkan.com/novels/newhot_8_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Động Mạn Đồng Nhân\", \"url\": \"https://twkan.com/novels/newhot_9_1_{{page}}.html\"}, {\"title\": \"Hoàn thành: Thể Loại Khác\", \"url\": \"https://twkan.com/novels/newhot_10_1_{{page}}.html\"}]",
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0 Mobile Safari/537.36\", \"Referer\": \"https://twkan.com/\"}",
+  "lastUpdateTime": 1786940379121,
+  "respondTime": 180000,
+  "ruleBookInfo": {
+    "author": "meta[property=\"og:novel:author\"]@content",
+    "coverUrl": "meta[property=\"og:image\"]@content",
+    "intro": "meta[property=\"og:description\"]@content",
+    "kind": "meta[property=\"og:novel:category\"]@content,meta[property=\"og:novel:status\"]@content",
+    "lastChapter": "meta[property=\"og:novel:latest_chapter_name\"]@content",
+    "name": "meta[property=\"og:novel:book_name\"]@content||h1@text",
+    "tocUrl": "{{baseUrl.replace(/book/, 'ajax_novels/chapterlist')}}"
+  },
+  "ruleContent": {
+    "content": "#txtcontent0@html||#txtcontent@html||.txtnav@html",
+    "nextContentUrl": "",
+    "replaceRegex": "##.*[記记]住本站域名.*|.*GOOGLE搜索TWKAN.*|.*本章完.*|.*把本網站分享到.*|.*把本网站分享到.*",
+    "themeAware": false,
+    "title": "h1@text"
+  },
+  "ruleExplore": {
+    "author": ".labelbox@label.0@text",
+    "bookList": "#article_list_content li",
+    "bookUrl": "h3 a@href",
+    "coverUrl": "img@data-src||img@src",
+    "intro": "ol@text",
+    "kind": ".labelbox@label.1@text",
+    "lastChapter": ".zxzj a@text",
+    "name": "h3@text"
+  },
+  "ruleSearch": {
+    "author": ".labelbox@label.0@text",
+    "bookList": "#article_list_content li",
+    "bookUrl": "h3 a@href",
+    "coverUrl": "img@data-src||img@src",
+    "intro": "ol@text",
+    "name": "h3@text"
+  },
+  "ruleToc": {
+    "chapterList": "ul li a",
+    "chapterName": "text",
+    "chapterUrl": "href"
+  },
+  "searchUrl": "/search,{\"body\":\"searchkey={{key}}&searchtype=all\",\"charset\":\"utf8\",\"method\":\"POST\"}",
+  "weight": 0
+}

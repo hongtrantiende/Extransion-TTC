@@ -68,10 +68,11 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 | Site mã hoá nội dung, chèn watermark, Cloudflare, chặn sandbox | [references/04-anti-scraping.md](references/04-anti-scraping.md) |
 | **Gặp web khó: 403/challenge, TLS chết, captcha, chương khoá VIP** | [references/11-hard-sites.md](references/11-hard-sites.md) |
 | Viết tab khám phá / searchUrl / phân trang | [references/05-explore-search.md](references/05-explore-search.md) |
+| Sandbox bị Cloudflare chắn, không lấy được HTML để khảo sát | [experience.md](experience.md) §29 — ép app in nguyên trang ra log cầu nối |
 | Cần bật cầu nối, đẩy nguồn, đọc log, đối chiếu DB | [references/06-device-bridge.md](references/06-device-bridge.md) |
 | Báo cáo lỗi / viết `bookSourceComment` | [references/07-error-codes.md](references/07-error-codes.md) |
 | Trước khi commit, push, giao file cho user | [references/08-repo-rules.md](references/08-repo-rules.md) |
-| Xem kho 22 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
+| Xem kho 23 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
 | Xem skill của dự án khác đáng lấy gì | [references/10-external-skills.md](references/10-external-skills.md) |
 | **Có bài học mới sau một lượt làm nguồn** | **ghi vào [experience.md](experience.md)** — khuôn ở §0 của file đó |
 | Cần khuôn `@js:` mục lục xáo trộn / giải AES / tab khám phá | [templates/](templates/) |
@@ -97,9 +98,9 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **111 622 B**, **28** heading (`## 0`, `## 0.1`, `## 1`…`## 28`) — mục kế tiếp là **§29**, ghi theo khuôn §0.
-- Tổng byte folder: **243 181 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **186 490 B** / **19** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
+- `experience.md`: **120 204 B**, **29** heading (`## 0`, `## 0.1`, `## 1`…`## 29`) — mục kế tiếp là **§30**, ghi theo khuôn §0.
+- Tổng byte folder: **254 672 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **197 981 B** / **19** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
   do đổi link nội bộ khi gộp folder, phần còn lại do bỏ hẳn tài liệu đăng chợ của lane đã gỡ.
-- Lane nguồn của repo này: `legado/books` **22** JSON / **375 462 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **23** JSON / **382 459 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.

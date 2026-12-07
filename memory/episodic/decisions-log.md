@@ -297,3 +297,27 @@ This document records the architectural decisions made during development.
   every site with a search ordering parameter. Costs: the default order of this source changed (regression for
   anyone who liked "recently updated", now reachable with `#khong`), the suffix is undiscoverable unless documented,
   and `bookSourceComment` plus the docs now carry the tag table as the only user-facing manual.
+
+
+### Decision: Build the twkan explore lane from on-device probing instead of giving up on Cloudflare
+- **Status**: Implemented and installed on the phone (`save 200`); nine explore keys return books, page 2 differs from
+  page 1, and the Info -> Toc -> Content chain runs end to end (one book has 1742 chapters). Search re-checked after
+  the overwrite: 20 results for the site's own keyword. Repo now carries `legado/books/twkan.json` (6 997 B, 25 tabs)
+  as the 23rd source. Not yet confirmed: the user actually opening the Explore tab in the app.
+- **Context**: The user reported that the already-installed `twkan.com` source has no Explore at all - the source had
+  `enabledExplore: false` and an empty `exploreUrl`. Direct fetches from the sandbox return 403 from Cloudflare for
+  every User-Agent tried, so the usual loop (download HTML, build an offline fixture harness, then install) was
+  unavailable.
+- **Decision**: Treat the phone as the only crawler: temporarily rewrite `ruleExplore.bookList` as a one-line `@js:`
+  returning a single-element `ArrayList` of `String(result)`, plus regex/substring probes in the other fields, and
+  read the page structure out of the WebSocket debug log. Once the listing contract was known
+  (`/novels/<type>/<class>/<status>/<page>.html`), ship a pure-CSS `ruleExplore` and 25 explore tabs grouped into
+  three rows via `layout_wrapBefore`, leaving the existing search/bookInfo/toc/content rules untouched so the user's
+  shelf keeps working.
+- **Consequences**: A source that the sandbox cannot reach is still fully reverse-engineerable, and adding Explore to
+  an installed source does not require rewriting it - which matters because changing `bookSourceUrl` would orphan the
+  shelf. Costs: every measurement costs a round trip to the phone and a `--save`, log lines are truncated around 300
+  characters so several probes are needed per page, the first tab of a visual group is a real tab so group labels
+  must carry the tab's own meaning or the UI shows duplicate chips, and the HTTP save channel silently rewrites a
+  Chinese `bookSourceName` to the domain label (`Twkan`), so the repo carries that ASCII name and the user's old
+  display name is gone until edited by hand in the app.

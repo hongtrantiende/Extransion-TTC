@@ -986,3 +986,72 @@ sub-source của `searchUrl`. Phải tìm cơ chế khác **không phụ thuộc
   `sang-tac-viet` + mục "Sắp xếp khi tìm kiếm"), `docs/legado/books.md` (mục cùng tên), `legado/books/README.md`,
   `memory/episodic/decisions-log.md` + `lessons-learned.md`. **Áp dụng chung:** ở fork này, muốn người dùng chọn
   chế độ lúc tìm kiếm thì nhét lựa chọn vào **từ khoá**, đừng dùng nhãn `searchUrl`, đừng dùng biến nguồn.
+
+## 29. Nguồn đã cài sẵn mà thiếu Khám phá (`twkan.com`, 07-12): khi sandbox bị Cloudflare chắn thì cái máy thật là con mắt duy nhất
+
+Bối cảnh: `twkan.com` (truyện chữ tiếng Hán, bảng phiên âm truyền thống) **đã nằm trong app** từ trước, Tìm kiếm và
+Đọc chạy bình thường, nhưng `enabledExplore: false` và `exploreUrl` rỗng nên mở tab Khám phá của nguồn ra trang
+trắng. Việc cần làm chỉ là dựng danh mục — không phải viết lại nguồn. Trở ngại nằm ở chỗ khác: **gọi từ sandbox là
+chết**. Năm User-Agent khác nhau (Chrome desktop, Chrome Android, okhttp, curl, có/không Referer) gửi thẳng tới
+`/novels/…` lẫn `/book/…` đều nhận `403` do Cloudflare, trong khi chính URL đó trên máy thật trả `200` và render đủ
+danh sách. Nghĩa là mọi quy trình quen thuộc (fetch HTML trong sandbox, chạy harness JS offline trên fixture) đều
+không dùng được; chỉ còn cầu nối debug 1122/1123.
+
+- **Bài học 1 — không có HTML thì bắt app in HTML ra log giúp:** đặt `ruleExplore.bookList` thành một khối `@js:`
+  trả `ArrayList` **một** phần tử là `String(result)` — danh sách lúc này gồm đúng "một cuốn sách" mà tên là nguyên
+  văn trang. Các field còn lại (`name`, `bookUrl`, `kind`, `intro`…) mỗi cái lấy **một mẩu nhỏ** bằng regex hoặc
+  `substring(i, i+n)`. Chạy một key `Nhan::URL` là log debug in ra cả cấu trúc trang: tên nhóm, id thể loại, số
+  thẻ `<li>`, markup từng item. Đây là cách duy nhất khảo sát được nguồn chắn sandbox, và nó rẻ: một lần debug =
+  một lát cắt trang.
+- **Bài học 2 — log WebSocket cắt dòng dài (~300 ký tự), nên một lát cắt không đủ:** muốn thấy phần sâu hơn thì
+  tăng offset trong `substring`, hoặc tách thêm field thứ hai thứ ba cùng đọc một vùng. Đừng kết luận "trang không
+  có X" chỉ vì dòng log cụt. Ở cú này chính nhờ offset mới thấy khối `.labelbox` chứa **hai** `label` (tác giả rồi
+  trạng thái) và `.zxzj` chứa chương mới nhất — hai chỗ mà rule CSS sau này bám vào.
+- **Bài học 3 — bẫy `##` trong rule quay lại đúng chỗ đau nhất:** lúc đầu viết `bookList: @js:` nối nhiều lệnh bằng
+  dấu phân cách có hai dấu thăng, máy bắn `EvaluatorException: unterminated string literal`. `##` là ký tự **chế độ
+  thay thế** của Legado, gặp nó trong rule là app cắt rule ra làm hai đoạn để `before##after`, nên cú pháp JS bị
+  xẻ đôi. Luật sắt: trong rule `@js:` **không được xuất hiện `##`**; muốn tách nhiều lần thay thì dùng nhiều field
+  khác nhau (`replaceRegex` riêng), không nối chuỗi.
+- **Bài học 4 — mỗi khối `@js:` phải là IIFE một dòng và có `return` rõ:** script nhiều dòng bị log cắt làm mất
+  nhánh; hàm không `return` thì app nhận `undefined` và báo "danh sách rỗng" chứ không báo lỗi script. Kèm luật cũ:
+  danh sách phải là `Packages.java.util.ArrayList` thật, chuỗi Rhino sinh ra phải flatten
+  `String(x).toString()` nếu định so sánh hoặc nối vào URL.
+- **Bài học 5 — quên `--save` là nguồn của một giả thuyết sai hoàn toàn:** sửa rule xong chạy debug mà không truyền
+  `--save` thì DB trên máy vẫn là bản cũ, log in ra lỗi của **ba phiên trước**. Đã suýt kết luận "server cắt rule ở
+  300 ký tự" chỉ vì số đo độ dài rule đọc ngược từ DB (`GET /getBookSource?url=`) khác hẳn file. Nghiệm đúng: bao
+  giờ cũng `--save` rồi **đọc lại DB** đo độ dài từng field trước khi tin log.
+- **Bài học 6 — một khuôn URL bốn tham số thì không cần `@js:` nào cả:** sau khi khảo sát đủ, toàn bộ danh mục rút
+  về `https://twkan.com/novels/<loai>_<the loai>_<trang thai>_<trang>.html` với `loai` in `newhot` (mới nóng),
+  `weekvisit` (lượt đọc tuần), `allvote` (đề cử), `ticket` (vé tháng); `the loai` `0`..`10`; `trang thai` `0` đang
+  tiếp diễn, `1` hoàn thành; `trang` từ `1`, mỗi trang **30** thẻ `<li>` (khác trang tìm kiếm: **48**). `ruleExplore`
+  vì thế là CSS thuần, **0** khối `@js:` — nguồn cũ (tìm kiếm + đọc) giữ nguyên, chỉ thêm `exploreUrl` + bật
+  `enabledExplore`. Khuôn gọn kiểu này là kết quả tốt nhất của khảo sát: càng ít JS càng ít chỗ để chết.
+- **Bài học 7 — tab nhóm: chip đầu nhóm cũng là một tab thật, đừng để trùng URL:** `style.layout_wrapBefore` chỉ
+  đẩy chip xuống hàng mới, nó **không** tạo một nhãn tiêu đề vô hại. Bản đầu đặt chip tiêu đề ("Bảng xếp hạng (mọi
+  thể loại)") trỏ trùng URL với chip thứ hai ("Mới hot") nên người dùng thấy hai nút y hệt nhau. Bản chốt đặt tên
+  chip mang luôn nhãn nhóm — `Xếp hạng: Mới hot`, `Tiếp diễn: Ngôn Tình`, `Hoàn thành: Khoa Huyễn` — 25 chip, 3
+  hàng, không chip nào trùng URL, và vẫn vỡ nhóm nhờ `wrapBefore` ở chip đầu mỗi hàng.
+- **Bài học 8 — đo đủ 5 target, kể cả khi "chỉ thêm tab":** thêm Khám phá không được làm hỏng đường cũ. Sau khi cài
+  đã chạy lại Tìm kiếm (từ khoá gốc của site, **20** kết quả), Info, Toc (**1742** chương cho truyện `9486`),
+  Content (đoạn văn thật), và hai trang liền của cùng một tab (`newhot_1_0_1` mở đầu `128095`, `_2` mở đầu `128088`)
+  để chứng minh `{{page}}` phân trang thật. Tab ít kết quả (**5** sách ở thể loại linh dị) là **đúng** số truyện site
+  có, không phải rule hỏng — phải đối chiếu với con số hiển thị trên site rồi mới kết luận.
+- **Bài học 9 — `POST /saveBookSource` không giữ `bookSourceName` có chữ Hán:** bản đang chạy trên máy trước đó có
+  ten goc chu Han (5 chu, doc la `tai wan xiao shuo wang`); đẩy file qua HTTP (UTF-8, khai báo `charset=utf-8`) thì `200 OK`, đọc lại DB thấy tên thành
+  **`Twkan`** — nhãn suy ra từ domain, không phải chuỗi bị cắt hay mojibake. Cùng một cú save đó `bookSourceGroup`
+  (2 chữ Hán) và toàn bộ `exploreUrl` 25 nhãn có dấu **còn nguyên**, nên đây là luật riêng của trường tên, không phải
+  lỗi mã hoá chung. Hệ quả: (1) nguồn cài qua cầu nối phải đặt tên ASCII, muốn tên Hán thì người dùng sửa tay trong
+  app; (2) đọc ngược DB về repo phải lấy đúng `bookSourceName` mà DB đang giữ, nếu không lần save sau lại đổi tên
+  người dùng. Repo chốt `bookSourceName: "Twkan"` theo đúng máy. **Chưa phân tích tới gốc** (đo tiếp khi cầu nối sáng
+  lại): gửi tên lai ASCII + Hán (vd `ABCD` them 2 chu Han) để xem app **cắt** hay **thay cả tên** bằng nhãn domain.
+- **Số đo chốt (07-12):** `legado/books/twkan.json` **6 997 B**, 23 trường, `exploreUrl` mảng **25** tab = 5 bảng xếp
+  hạng + 10 thể loại đang tiếp diễn + 10 thể loại hoàn thành, **25** chỗ `{{page}}`; lane books **22 → 23** nguồn
+  (**375 462 → 382 459 B**), tab cộng dồn **1018 → 1043**, `{{page}}` toàn file **756 → 781**, `{{page}}` trong
+  `exploreUrl` **734 → 759**, `@js:` giữ **239**; `sources.json` **383 959 → 391 365 B**; `catalog.py validate` →
+  `OK: 0 errors, 0 warning(s)`. Trên máy: `POST /saveBookSource → 200`, 9 key Khám phá ra sách, chuỗi Info → Toc →
+  Content suốt. Chưa xác nhận: người dùng bấm Khám phá thật trong app.
+- **Chắt sang đâu:** `legado/books/twkan.json` (mới), `references/09-source-inventory.md` (dòng `twkan` + mục "Khám
+  phá `twkan`"), `docs/legado/books.md` (mục "Khám phá cho nguồn đã cài sẵn"), `legado/books/README.md` (bảng trạng
+  thái + mục "Ngoại lệ ký tự"). **Áp dụng chung:** nguồn nào sandbox gọi không tới thì đừng bó tay — dùng `@js:` dump
+  `String(result)` qua cầu nối để đọc trang; nguồn nào đã cài sẵn mà thiếu Khám phá thì chỉ cần thêm `exploreUrl` +
+  `ruleExplore`, giữ nguyên phần còn lại để không mất kệ truyện.

@@ -356,3 +356,22 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Fix**: For any site that exposes ordering in its search endpoint, ship the options as keyword suffixes plus one
   default that matches what the user asked for, and document the suffix list in `bookSourceComment`. Guard the
   mapping with `if (map[tag] === undefined) return keyword;` so a `#` typed for another reason is left alone.
+
+### A Cloudflare-403 source is still crawlable - make the app print the page into the debug log
+- **Discovery**: `twkan.com` answers 403 to every User-Agent sent from the sandbox, yet the same URL renders a full
+  30-item listing inside the app on the phone. Setting `ruleExplore.bookList` to a one-line `@js:` that returns
+  `new Packages.java.util.ArrayList()` containing just `String(result)` makes the debug log print the raw page as the
+  "name" of a one-book list, and each extra field rule returning a small regex or `substring` slice reveals another
+  piece of markup. That is how the whole listing contract was recovered without ever fetching the site directly.
+- **Fix**: When the sandbox is blocked, probe through the bridge instead of abandoning the source - and remember the
+  WebSocket log truncates long lines around 300 characters, so advance the `substring` offset (or add another field)
+  to see deeper into the page. `##` must not appear inside a `@js:` rule: Legado treats it as replace-mode and the
+  script dies with `unterminated string literal`. `references/09` and `experience.md` §29.
+
+### Rule changes reach the phone only with `--save`, and the DB read-back is what the log actually reflects
+- **Discovery**: Running `bridge_debug.py` with an edited `--src` file but without `--save` re-runs the rules that are
+  still stored on the device. The log then shows failures from an older, genuinely broken version, which invited a
+  completely wrong theory that the server truncated rules at 300 characters. Reading the source back with
+  `GET /getBookSource?url=` and measuring each rule length showed the DB simply held the previous file.
+- **Fix**: Always pass `--save` when the point of the run is to test a rule change, and when a result contradicts the
+  file on disk, read the stored source back and compare lengths before forming a hypothesis.

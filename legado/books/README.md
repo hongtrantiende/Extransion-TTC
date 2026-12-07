@@ -17,27 +17,35 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 07-12-2026, sau khi đổi cách chọn kiểu sắp xếp khi tìm kiếm của `sangtacviet`)
+## Trạng thái hiện tại (đo 07-12-2026, sau khi thêm khám phá cho `twkan`)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **22**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **375 462 B** |
-| Tab khám phá cộng dồn | **1018** |
-| Chỗ `{{page}}` cộng dồn | **756** |
+| Nguồn hợp lệ (`catalog.py validate`) | **23**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **382 459 B** |
+| Tab khám phá cộng dồn | **1043** |
+| Chỗ `{{page}}` cộng dồn | **781** |
 | Khối `@js:` cộng dồn | **239** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/22** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`) |
-| `sources.json` root | **383 959 B**, **22** phần tử |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **21/23** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`) |
+| `sources.json` root | **391 365 B**, **23** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
-`Light Novel;Nước ngoài;docln` **1**, `Tranh 18+,Comic` **1**, `Truyện Việt` **1**, và **2** nguồn bỏ trống
-(`alicesw`, `sang-tac-viet`).
+`Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **1**, `Truyện Việt` **1**,
+`Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), và **2** nguồn
+bỏ trống (`alicesw`, `sang-tac-viet`).
 
 **`sang-tac-viet` là nguồn duy nhất cho chọn kiểu sắp xếp lúc tìm kiếm** — nhưng **không** bằng nhãn `searchUrl`
 (fork chỉ chạy URL đầu tiên, không có UI chọn sub-source) và **không** bằng biến nguồn (`ReferenceError`); mà bằng
 đuôi từ khoá: `truong sinh#tuan`, `tu tien#moi`, `truong sinh#khong`. Không ghi gì = **lượt đọc tổng** (`sort=view`).
 Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
+
+**`twkan` vừa có Khám phá (07-12)** — nguồn này từ trước tới nay chạy được Tìm kiếm / Đọc nhưng `enabledExplore: false`
+và `exploreUrl` rỗng. Sandbox gọi thẳng là bị Cloudflare chắn `403`, nên toàn bộ khảo sát đo qua cầu nối trên máy thật
+(`experience.md` §29). 25 tab = 5 bảng xếp hạng + 10 thể loại đang tiếp diễn + 10 thể loại hoàn thành, khuôn URL duy
+nhất `/novels/<loai>_<the loai>_<trang thai>_<trang>.html`. Một lưu ý khi cài lại bằng cầu nối: `POST /saveBookSource`
+không giữ `bookSourceName` có chữ Hán (DB trả nhãn suy từ domain), nên file này đặt tên ASCII `Twkan` đúng như máy
+đang chứa; `bookSourceGroup` và 25 nhãn tab thì vẫn giữ nguyên dấu.
 
 Lịch sử: **10** nguồn cũ (`dualeotruyenkf`, `gongzicp`, `jjwxc`, `mangaball`, `novel-archive`, `novela`,
 `damconuong`, `manga18fx`, `sang-tac-viet`, `wikicv` — 286 789 B) bị xoá ngày 05-12 ở commit `622936d`; đợt dựng lại
@@ -59,10 +67,11 @@ Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo th�
 | `sto9.json` | **30** | `bookSourceComment` (2 053), `ruleBookInfo.wordCount` (53), `ruleContent.replaceRegex` (34) |
 | `talebed.json` | **4** | `checkKeyWord` và `ruleSearch.checkKeyWord` |
 | `manga18fx.json` | **3** | ba emoji `U+1F525`, `U+1F38C`, `U+1F4DA` trong nhãn tab của `exploreUrl` |
-| `sources.json` (root, sinh tự động) | **483** | tổng hợp từ các nguồn trên |
+| `twkan.json` | **28** | `ruleContent.replaceRegex` (26 — các chuỗi watermark tiếng Trung site chèn vào cuối chương), `bookSourceGroup` (2); `bookSourceName` là `Twkan` ASCII vì cầu nối không giữ tên chữ Hán, 25 nhãn tab và `bookSourceComment` cũng Latin nên **0** |
+| `sources.json` (root, sinh tự động) | **511** | tổng hợp từ các nguồn trên (508 chữ Hán + 3 emoji) |
 
 Hai nguồn khác vẫn giữ nguyên escape `\uXXXX` nên file là ASCII thuần dù giá trị sau parse có chữ Hán:
-`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **5** file JSON là nơi duy nhất báo
+`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **6** file JSON là nơi duy nhất báo
 CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mới.
 
 ## Việc còn nợ trên dữ liệu nguồn
@@ -75,7 +84,10 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   không hồi quy (Search 10, Khám phá 3 tab × 24, Toc 5, Content ra MP4 thật); vô danh thì mỗi phim chỉ giai được
   **3-5 tập đầu** kể cả phim `pay_type: 0` — đây là cửa tài khoản nên nguồn đã bật `enabledCookieJar` + `loginUrl`,
   **chưa đo lại sau khi người dùng đăng nhập**, và chưa có ai bấm play thật (`legado/skill/experience.md` §26).
-- Cả **19** nguồn ở đây là **bản sao file** trừ ba nguồn dựng mới (`metruyenaudio`, `tutienhoi`,
-  `hongguoduanju`); muốn chắc phải
+- Cả **19** nguồn ở đây là **bản sao file** trừ bốn nguồn tự dựng (`metruyenaudio`, `tutienhoi`,
+  `hongguoduanju`, khám phá của `twkan`); muốn chắc phải
   test lại qua dịch vụ web 1122/1123 bằng
   `../skill/devtools/scripts/bridge_debug.py`.
+- `twkan.json` (order 1): khám phá mới thêm đã cài vào DB máy và đo thật qua cầu nối — cả 5 tab xếp hạng + một số tab
+  thể loại ra sách, phân trang khác nhau, chuỗi Info → Toc → Content chạy suốt (có truyện 1742 chương). Các tab thể
+  loại còn lại dùng đúng khuôn URL đã đo nên chưa mở từng tab.

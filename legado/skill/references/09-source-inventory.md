@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **22** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm 07-12)
+# 09 — Kho nguồn Legado: **23** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,12 +9,12 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **22** | **375 462** |
+| `legado/books/*.json` | **23** | **382 459** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **383 959** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **391 365** |
 
-Đo trong nội dung JSON: **1018** tab khám phá, **756** chỗ `{{page}}` (toàn file; **734** nếu chỉ tính trong
-`exploreUrl`), **239** khối `@js:`; **20/22** nguồn đặt
+Đo trong nội dung JSON: **1043** tab khám phá, **781** chỗ `{{page}}` (toàn file; **759** nếu chỉ tính trong
+`exploreUrl`), **239** khối `@js:`; **21/23** nguồn đặt
 `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
@@ -28,6 +28,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `webtruyenchu.json` | Webtruyenchu | webtruyenchu.com | 25 | 0 | Next.js, gọi API JSON sau SSR (`experience.md` §12) |
 | `wikicv.json` | Wikicv | wikicv.org | 3 | 0 | khuôn chuỗi `Tên::URL`, **0** khối `@js:` — nguồn đơn giản nhất |
 | `xtruyen.json` | Xtruyen | xtruyen.vn | 50 | 0 | `checkKeyWord` = "Thần Đạo Đan Tôn" |
+| `twkan.json` | Twkan | twkan.com | **25** | 1 | khám phá mới dựng 07-12; sandbox bị Cloudflare `403` nên khảo sát 100% qua cầu nối máy thật (`experience.md` §29) |
 | `docln.json` | Docln | **docln.sbs** | 61 | 3 | đổi domain vì bắt tay TLS chết (`docs/legado/books.md`), decode `xor_shuffle` |
 | `manga18fx.json` | Manga18fx | manga18fx.com | 29 | 3 | đi qua `img01` + header `Host` để vòng qua chặn SNI |
 | `damconuong.json` | Damconuong | damconuong.help | **207** | 10 | nhiều tab nhất, `exploreUrl` nối bằng `&&` |
@@ -87,3 +88,23 @@ quyết, tập khoá không lộ ở bất kỳ đâu nên mục lục không b�
 đây là **cửa tài khoản chứ không phải paywall**; nguồn bật `enabledCookieJar: true` + `loginUrl` (rule `java.*` dùng
 chung cookie jar với app) để người dùng đăng nhập ngay trong app. Bẫy `legacy_play_info` so với
 `play_info` (DASH + `kid`) — xem `experience.md` §26.
+
+**Khám phá `twkan` (07-12):** nguồn TWKan (ten goc chu Han, `twkan.com`) có sẵn trên máy từ trước nhưng `enabledExplore: false` và
+`exploreUrl` rỗng, nên màn Khám phá không có gì. Sandbox gọi thẳng `twkan.com` thì **`403` vì Cloudflare ở cả năm
+User-Agent**, do đó mọi khảo sát phải chạy trên máy thật qua cầu nối 1122/1123 — kỹ thuật đo là tạm biến
+`ruleExplore.bookList` thành một khối `@js:` trả `ArrayList` một phần tử chứa **nguyên văn HTML** (`String(result)`),
+còn từng field khác lấy một mẩu nhỏ bằng regex; log debug in ra đúng cấu trúc trang. Khuôn URL danh sách gộp lại
+thành một khuôn duy nhất `/novels/<loai>_<the loai>_<trang thai>_<trang>.html`: `loai` gồm `newhot` (mới nóng),
+`weekvisit` (lượt đọc tuần), `allvote` (đề cử), `ticket` (vé tháng); `the loai` 0 = mọi thể loại, 1..10 theo thứ tự
+site liệt kê; `trang thai` 0 = đang tiếp diễn, 1 = hoàn thành; trang bắt đầu từ 1. Mỗi trang danh sách có **30** thẻ
+`<li>` (khác trang tìm kiếm: **48**), mỗi thẻ `<img data-src>` bìa, `h3 a` dẫn tới `/book/<id>.html`,
+`.labelbox label.0` tác giả, `label.1` trạng thái, `ol` giới thiệu, `.zxzj a` chương mới nhất. Mục lục là
+`/ajax_novels/chapterlist/<id>.html`, lấy bằng `tocUrl` đổi `book` → chuỗi ajax trong `ruleBookInfo`. `ruleExplore`
+CSS thuần, **0** khối `@js:`, **0** chữ Hán trong nhãn tab. Đã đo qua cầu nối: cả 5 tab xếp hạng và các tab thể loại
+đại diện (1, 5, 10 ở cả hai trạng thái) đều ra đủ **30** sách; tab Khủng Bố Linh Dị (7) ra **5** sách — ít truyện
+thật chứ không phải rule hỏng. Trang 2 khác trang 1 (sách đầu `128095` so với `128088`), chuỗi Info → Toc → Content
+thông (truyện 9486 mục lục **1742** chương), và tìm kiếm bằng từ khoá gốc của site (hai chu Han, nhom truyen
+`yu shou`) vẫn ra **20** kết quả sau khi ghi đè nguồn. Một hệ quả ngoài dự kiến của kênh cài: POST `/saveBookSource`
+**không giữ** `bookSourceName` có chữ Hán — bản gốc trên máy tên `tai wan xiao shuo wang TWKan` (chu Han), đẩy file
+chứa tên đó lên thì DB trả về nhãn suy từ domain (`Twkan`), trong khi `bookSourceGroup` chữ Hán và 25 nhãn tab có dấu
+vẫn nguyên; repo vì vậy ghi tên ASCII theo đúng máy. Chi tiết `experience.md` §29.

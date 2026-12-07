@@ -25,21 +25,21 @@ Extransion-TTC/
 ├── PhienAm.txt                  #    165 998 B
 ├── Pronouns.txt                 #      1 170 B
 ├── legado/                      # LANE 1 — skill + nguồn Legado
-│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 243 181 B)
+│   ├── skill/                   # MỘT thư mục skill Legado duy nhất (27 file / 254 672 B)
 │   │   ├── SKILL.md             # hub
-│   │   ├── experience.md        # §1–§26, mục kế tiếp §27
-│   │   ├── references/          # 01–11 (09 = kiểm kê 22 nguồn)
+│   │   ├── experience.md        # §1–§29, mục kế tiếp §30
+│   │   ├── references/          # 01–11 (09 = kiểm kê 23 nguồn)
 │   │   ├── templates/           # 6 khuôn
 │   │   ├── creation/            # cú pháp rule chi tiết (3 file)
 │   │   ├── devtools/            # cầu nối máy thật (SKILL.md + 3 script)
 │   │   └── README.md
-│   ├── books/                   # 22 book source <slug>.json = 375 462 B + README
+│   ├── books/                   # 23 book source <slug>.json = 382 459 B + README
 │   ├── rss/                     # 2 RSS source + sources.json (19 177 B) + README
 │   └── README.md
 ├── docs/                        # tri thức dự án: project/, legado/
-├── memory/                      # 4 file / 74 069 B (nhật ký, không phải nguồn chuẩn)
+├── memory/                      # 4 file / 87 921 B (nhật ký, không phải nguồn chuẩn)
 ├── scripts/                     # 5 file / 19 766 B (catalog.py + 4 script stv_*)
-└── .agents/                     # 2 file / 9 683 B (AGENTS.md + behavior-rules.md)
+└── .agents/                     # 2 file / 9 730 B (AGENTS.md + behavior-rules.md)
 ```
 
 Layout trước 05-12-2026 (để đọc `memory/episodic/` không bị hiểu sai): nguồn extension từng nằm trong

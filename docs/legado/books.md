@@ -1,20 +1,20 @@
 # Book source Legado
 
-## Trạng thái (đo 07-12-2026, sau khi đổi cách chọn kiểu sắp xếp khi tìm kiếm của `sangtacviet`)
+## Trạng thái (đo 07-12-2026, sau khi thêm khám phá cho `twkan` và đổi cách sắp xếp khi tìm kiếm của `sangtacviet`)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **22** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **375 462 B** |
-| Aggregate `sources.json` (root) | **383 959 B**, **22** phần tử |
+| Book source hợp lệ | **23** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **382 459 B** |
+| Aggregate `sources.json` (root) | **391 365 B**, **23** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn | **1018** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **734** (toàn bộ file JSON: **756**) |
+| Tab khám phá cộng dồn | **1043** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **759** (toàn bộ file JSON: **781**) |
 | Khối `@js:` | **239** |
-| Nguồn dùng `exploreUrl` mảng JSON | **20/22** |
+| Nguồn dùng `exploreUrl` mảng JSON | **21/23** |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
@@ -22,7 +22,7 @@ Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy c�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (22 file)
+legado/books/<slug>.json     source đang dùng (23 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -41,6 +41,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
 | `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, khách chỉ xem 3-5 tập đầu; bật cookie jar + `loginUrl` để đăng nhập trong app |
+| `Zi Zhi` (1, chu Han, nghia "tu che") | **twkan** — tên nguồn `Twkan` (app không giữ tên chữ Hán qua cầu nối), truyện chữ Hán, khám phá dựng mới 07-12 (25 tab) |
 | bỏ trống (2) | alicesw, **sang-tac-viet** — nguồn duy nhất chọn được kiểu sắp xếp lúc tìm kiếm (qua `#tag` trong từ khoá) |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
@@ -48,7 +49,8 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 **19** nguồn (**284 812 B**): giữ **4** nguồn trùng tên, thêm mới **15**. Ngày 06-12 thêm **metruyenaudio**
 (**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 885 B**,
 `bookSourceType: 4`) — lane có **22** nguồn (**375 462 B**). Ngày 07-12 sửa `sang-tac-viet.json` (**19 446 → 20 578 B**)
-để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá.
+để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
+đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -192,12 +194,45 @@ Kiểm chứng (07-12, cầu nối + site đối chiếu từng cặp): `truong 
 `customOrder: 11`. `catalog.py validate` → `OK: 0 errors, 0 warning(s)`. Chưa xác nhận: cú gõ `#tag` bằng bàn phím
 thật của người dùng. Chi tiết `legado/skill/experience.md` §27 (đính chính) và §28.
 
+### Khám phá cho nguồn đã cài sẵn (`twkan`, 07-12)
+
+`twkan.com` (Tai Wan Xiao Shuo Wang, truyện chữ tiếng Hán) **đã có trên máy từ trước** và chạy được Tìm kiếm / Đọc, nhưng
+`enabledExplore: false` kèm `exploreUrl` rỗng — nghĩa là màn Khám phá của nguồn này trống. Việc cần làm chỉ là dựng
+tab, không phải viết lại rule.
+
+Trở ngại lớn nhất: **sandbox không tới được site**. Năm User-Agent khác nhau gửi straight đều nhận `403` từ
+Cloudflare, nên mọi khảo sát phải chạy trên máy thật qua cầu nối debug (`experience.md` §29 mô tả kỹ thuật đo).
+
+Khuôn danh sách rút về **một** pattern: `https://twkan.com/novels/<loai>_<the loai>_<trang thai>_<trang>.html`
+
+| Tham số | Giá trị đo được |
+|---|---|
+| `loai` | `newhot` (mới nóng), `weekvisit` (lượt đọc tuần), `allvote` (đề cử), `ticket` (vé tháng) |
+| `the loai` | `0` = mọi thể loại, `1`..`10` theo menu của site (huyền huyễn, võ hiệp, đô thị, lịch sử, khoa huyễn, game, linh dị, ngôn tình, đồng nhân, khác) |
+| `trang thai` | `0` = đang tiếp diễn, `1` = hoàn thành |
+| `trang` | từ `1`, mỗi trang **30** thẻ `<li>` (trang tìm kiếm là **48**) |
+
+`ruleExplore` vì thế là CSS thuần — `#article_list_content li` cho danh sách, `h3@text` tên, `h3 a@href` link,
+`.labelbox@label.0@text` tác giả, `.labelbox@label.1@text` trạng thái, `.zxzj a@text` chương mới, `img@data-src||img@src`
+bìa, `ol@text` giới thiệu; **0** khối `@js:`. `exploreUrl` dựng dạng mảng 25 object `{title,url,style}` với
+`layout_wrapBefore` ở tab đầu mỗi nhóm để app vỡ ra ba hàng.
+
+Đo trên máy sau khi `--save` (07-12): 5 tab xếp hạng + tab thể loại 1/5/10 (hai trạng thái) đều **30** sách; tab
+linh dị (7) **5** sách vì đúng số truyện site có; `newhot_1_0_1.html` mở đầu bằng `128095` còn `_2.html` mở đầu bằng
+`128088` nên `{{page}}` phân trang thật; chuỗi Info → Toc → Content thông suốt (truyện `9486` mục lục **1742**
+chương, lấy được đoạn văn thật); tìm kiếm từ khoá gốc của site vẫn **20** kết quả, không hồi quy.
+
+Một tác dụng phụ phải nói rõ: **cầu nối HTTP không giữ `bookSourceName` có chữ Hán**. Bản đang chạy trên máy có tên
+gốc là chữ Hán; đẩy file chứa tên đó lên thì `POST /saveBookSource` vẫn báo `200` nhưng DB trả về nhãn suy từ domain
+(`Twkan`), trong khi `bookSourceGroup` chữ Hán và 25 nhãn tab có dấu vẫn nguyên. File trong repo vì thế ghi `Twkan`
+đúng như máy; muốn hiển thị tên gốc thì đổi tay trong app (đừng đẩy lại qua cầu nối). Chi tiết `experience.md` §29.
+
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 22 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 23 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 
