@@ -733,7 +733,7 @@
         "variableComment": "KHÔNG cần nhập gì ở đây — đã có màn hình ĐĂNG NHẬP riêng của nguồn (danh sách Nguồn sách / trang chi tiết truyện / menu Thêm trong trình đọc => Đăng nhập).\nChương miễn phí đọc được ngay. Nếu muốn dùng biến thay cho màn hình đăng nhập thì điền 1 dòng: bietdang:matkhau\nNguồn chỉ ĐỌC bằng tài khoản của bạn, không gọi unlock_chapter / unlock_novel_combo nên không trừ Xu."
     },
     {
-        "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Sangtacviet. Nhan cu dung khi lam nguon: Sáng Tác Việt. Dang nhap: mo \"Dang nhap\" o nguon nay, WebView tai trang sangtacviet.com > bam \"Dang nhap\" (modal cua site) > nhap tai khoan. Cookie luu vao nguon phuc vu chuong premium/tu sach.\nChu y: chuong doc mien phi khong can tai khoan.",
+        "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Sangtacviet. Nhan cu dung khi lam nguon: Sáng Tác Việt. Dang nhap: mo \"Dang nhap\" o nguon nay, WebView tai trang sangtacviet.com > bam \"Dang nhap\" (modal cua site) > nhap tai khoan. Cookie luu vao nguon phuc vu chuong premium/tu sach.\nChu y: chuong doc mien phi khong can tai khoan.\nTim kiem co 9 tab sap xep (Lua chon sub-source trong man hinh Tim kiem cua app), ung voi tham so sort cua site: mac dinh, new, update, view (luot doc tong), viewweek, viewday, like, following, bookmarked. Do 07-12 qua cau noi may that: cung tu khoa 'tu tien' moi sort tra 48 ket qua voi sach dau khac nhau.",
         "bookSourceGroup": "",
         "bookSourceName": "Sangtacviet",
         "bookSourceType": 0,
@@ -786,7 +786,7 @@
             "chapterUrl": "@js: var p=result.split('-/-'); var cid=p[1]; var h=baseUrl.match(/[?&]h=([^&]+)/); var b=baseUrl.match(/[?&]bookid=([^&]+)/); (h&&b&&cid)?('https://sangtacviet.com/truyen/'+h[1]+'/1/'+b[1]+'/'+cid+'/'):''",
             "nextTocUrl": ""
         },
-        "searchUrl": "https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&p={{page}}",
+        "searchUrl": "Mặc định::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&p={{page}}&&Mới::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=new&p={{page}}&&Mới cập nhật::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=update&p={{page}}&&Lượt đọc tổng::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=view&p={{page}}&&Lượt đọc tuần::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=viewweek&p={{page}}&&Lượt đọc ngày::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=viewday&p={{page}}&&Lượt thích::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=like&p={{page}}&&Lượt theo dõi::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=following&p={{page}}&&Lượt đánh dấu::https://sangtacviet.com/io/searchtp/searchBooks?findinname={{key}}&sort=bookmarked&p={{page}}",
         "variableComment": "[{\"key\":\"variable\",\"value\":\"\",\"type\":\"text\",\"comment\":\"Bật/tắt ngôn ngữ nội dung: để TRỐNG hoặc nhập \\\"vi\\\" = tiếng Việt (bản dịch, mặc định). Nhập \\\"zh\\\" (hoặc \\\"hán\\\"/\\\"trung\\\") = chữ Hán gốc. Nhấn ✓ để lưu.\"}]",
         "weight": 0
     },

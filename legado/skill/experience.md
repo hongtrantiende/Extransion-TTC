@@ -898,3 +898,44 @@ E2E → tài liệu) mới kết luận được.
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `hongguoduanju` + mục "Nguồn video nước ngoài"),
   `docs/legado/books.md` (mục cùng tên), `legado/books/README.md` (nợ kỹ thuật của nguồn này),
   `memory/episodic/decisions-log.md` + `lessons-learned.md`.
+
+
+## 27. Tab sắp xếp trong màn hình Tìm kiếm (`sangtacviet`, 07-12): `searchUrl` nhiều nhãn là cơ chế có sẵn, không phải hack rule
+
+Bối cảnh: người dùng gửi ảnh màn hình trang tìm kiếm của site, chỉ ra web có mục "Lượt đọc tổng" nhưng tìm trong
+app thì kết quả luôn theo thứ tự "vừa có chương mới". Muốn gõ `tu tien` rồi sắp theo tổng lượt đọc **ngay trong
+app**. Đây không phải lỗi rule — `searchUrl` cũ chỉ ghim đúng một URL.
+
+- **Bài học 1 — site đã có sort thì đo sort, đừng dò CSS:** endpoint `/io/searchtp/searchBooks` nhận `sort`
+  **đồng thời** với `findinname`. Đo 07-12 với từ khoá `tu tien`: mọi sort trả cùng **48** card nhưng **sách đầu
+  khác nhau** và byte đáp án khác nhau (84 629 không sort, 82 786 `new`, 90 499 `update`, 91 641 `view`, 92 083
+  `viewweek`, 92 083 `viewday`, 92 522 `like`, 88 299 `following`, 93 998 `bookmarked`) → sort thật, không phải
+  tham số trang trí.
+- **Bài học 2 — Legado đã có chỗ cho việc này: `searchUrl` chấp nhận nhiều URL nối bằng `&&`, mỗi URL gắn nhãn
+  dạng `Nhan::URL`:** đúng cú pháp mục D của `creation/reference.md` (vốn hay dùng cho `exploreUrl`). Mỗi nhãn hiện
+  thành một mục chọn **ngay trong màn hình Tìm kiếm**: gõ từ khoá, bấm nhãn, kết quả theo nhãn đó. Không cần
+  `variable`, không cần `loginUi`, không đụng `ruleSearch`. Phần tử **đầu tiên** là thứ tự chạy khi người dùng không
+  chọn nhãn nào, nên giữ nó bằng hành vi cũ để không hồi quy.
+- **Bài học 3 — nhãn có dấu sống tốt, và app gỡ nhãn trước khi fetch:** cài bản 9 nhãn rồi debug trên máy.
+  `Luot doc tong::…` cho ra **đúng** sách đầu như bản không nhãn cùng `sort=view` (`Nguyên lai ta là tu tiên đại
+  lão`, `/truyen/uukanshu/1/140970/`), trong khi mặc định trả `Đô thị tu tiên, các ngươi luyện…`
+  (`/truyen/uukanshu/1/199867/`) → nhãn bị app cắt sạch, `sort` xuống tới server. Bản nhãn tiếng Việt (`Mac dinh`,
+  `Mới`, `Mới cập nhật`, `Lượt đọc tổng`, `Lượt đọc tuần`, `Lượt đọc ngày`, `Lượt thích`, `Lượt theo dõi`,
+  `Lượt đánh dấu`) chạy y hệt (48 kết quả) → dán nhãn có dấu được; quy tắc ASCII của repo chỉ trói **file**, còn
+  tên hiển thị trong DB máy thì ưu tiên dễ đọc.
+- **Bài học 4 — ScriptException trong log debug chưa chắc do mình gây ra:** sau khi save, log in
+  `com.script.ScriptException: DIAG att=1 rc=… raw={"code":"1","err":"Nguon da chet…"}` từ `ruleContent`. Mở bản
+  **backup trước khi sửa** thấy chính marker `DIAG` đã nằm trong nguồn từ trước → đó là cú throw tự vệ của rule khi
+  mirror `uukanshu` trả lỗi cho **chính văn một cuốn cụ thể**, chẳng liên quan gì tới `searchUrl` (Search, Info, Toc
+  của cùng cuốn đó vẫn chạy, 72 chương). Muốn quy kết, luôn so với backup.
+- **Số đo chốt (07-12):** `legado/books/sang-tac-viet.json` **19 446 → 20 652 B** (25 khoá, 66 tab khám phá,
+  `searchUrl` dài **924**, 9 phần tử); `sources.json` **382 827 → 384 033 B**; `catalog.py validate` vẫn
+  `OK: 0 errors, 0 warning(s)`. `{{page}}` toàn lane **756 → 764** (+8, mỗi URL một `{{page}}`) còn số đo `{{page}}`
+  **riêng trong `exploreUrl`** giữ nguyên **734**; tab khám phá **1018**, `@js:` **239** không đổi. Trên máy:
+  `POST /saveBookSource → 200`, đọc lại DB thấy `searchUrl` **1563** ký tự / **9** nhãn, 66 tab, `customOrder: 11`,
+  `enabled: true`, search `tu tien` → **48** sách. Chưa xác nhận: cú bấm nhãn thật trên màn hình Tìm kiếm — cầu nối
+  mới chứng minh app parse được nhãn và fetch đúng URL tương ứng.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `sang-tac-viet` + bảng số đo), `docs/legado/books.md`
+  (mục mới "Tab sắp xếp khi tìm kiếm"), `legado/books/README.md`, `memory/episodic/decisions-log.md` +
+  `lessons-learned.md`. Cơ chế này đáng áp cho mọi nguồn có sort (`sto9`, `feixingwen`, `lcread`, `talebed`,
+  `xtruyen`…) nhưng **phải đo sort trên máy trước**, đừng copy mù.

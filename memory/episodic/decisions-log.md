@@ -259,3 +259,23 @@ This document records the architectural decisions made during development.
   JSON. But behaviour now depends on user state, so measurements have to be taken twice (guest vs logged in), and
   the DRM ceiling is unchanged - if the site serves episodes 6+ only as DASH with `kid`, the source will report the
   block rather than play it.
+
+
+### Decision: Expose site search sorting as labelled sub-sources in `searchUrl` instead of a rule or a variable
+- **Status**: Implemented and installed on the phone (`save 200`, read-back `searchUrl` 1563 chars / 9 labels,
+  66 explore tabs intact, `customOrder: 11`, search `tu tien` -> 48 books). Repo file rebuilt and revalidated
+  (`catalog.py validate` -> OK, 0 errors 0 warnings). Not yet confirmed by an actual tap on a label in the app's
+  search screen.
+- **Context**: The user sent a screenshot of the sangtacviet search page and asked why the source only ever shows
+  recently-updated stories, and whether the site's "Luot doc tong" (total views) option could be selectable in the
+  app. Measured first: `/io/searchtp/searchBooks` accepts `sort` together with `findinname`, and all nine values
+  returned 48 cards with different leading books and different byte sizes, so the ordering is real. The candidate
+  designs were a source variable, an explore tab that looks like search, and a multi-URL `searchUrl`.
+- **Decision**: Use the fork's native multi-URL `searchUrl`: nine `Label::URL` entries joined by `&&`, keeping the
+  old unsorted URL as the first entry so the default result order does not change. Labels are Vietnamese, because
+  the label is app-side display text in the phone database, not repo prose.
+- **Consequences**: Search-time sorting needs no rule logic, no variable and no login, and works on every source
+  whose site accepts an ordering parameter - but only the first sub-source is exercised by the debug bridge, so each
+  label has to be validated by a direct comparison against the unlabelled URL. It also makes
+  `legado/books/sang-tac-viet.json` officially diverge from its `novela-md3` original, which the verbatim-copy
+  provenance note in `legado/books/README.md` now records.

@@ -334,3 +334,14 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   about money and could not be lifted by choosing different episodes in the rule.
 - **Fix**: When a site serves only part of a list, record both the price field and the access field before
   labelling the behaviour a paywall; if price says free, suspect the session and test with a login.
+
+
+### `searchUrl` accepts `Label::URL&&Label::URL` - the labels become sort tabs in the search screen
+- **Discovery**: Replacing one sangtacviet search URL with nine labelled URLs joined by `&&` made the phone fork
+  parse them cleanly: debug search still returned 48 books, and the labelled `Lượt đọc tổng::...&sort=view`
+  produced exactly the same leading book as the unlabelled `...&sort=view` URL while the default entry produced a
+  different one. So the app strips the label before fetching, and the first entry is what runs when the user selects
+  no label. Diacritics in the label are fine.
+- **Fix**: When a site exposes ordering in its search endpoint, encode the options as labelled sub-sources in
+  `searchUrl` rather than inventing variables or explore tabs. Keep the historical URL first to avoid a silent
+  regression, and verify each label against an unlabelled probe on the device.
