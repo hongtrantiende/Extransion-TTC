@@ -97,6 +97,19 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    divider luôn tràn. Muốn song song: bỏ basis, đặt `layout_flexGrow: 1` để hàng dựng theo bề rộng nội dung; muốn
    trọn hàng thì `layout_flexBasisPercent: 1` + `layout_wrapBefore: true` (đứng một mình nên `flexShrink: 1` co lại
    vừa khít). Số đo + suy luận: `docs/legado/books.md`, `experience.md` §31.
+10. **Cookie jar của app lưu theo HOST và rule không có cách nào xoá một cookie.** Đo 08-12 trên `sangtacviet`, khi
+    jar đã nhiễm `transmode=chinese`: (a) `java.clearCookie` không tồn tại; (b) đặt
+    `document.cookie='transmode=;path=/;max-age=0'` trong `java.evalWebView` xong đọc lại `java.getCookie(mien)` thì
+    **vẫn nguyên** — `java.getCookie` đọc cookie jar của app, còn `document.cookie` là kho của WebView: hai chỗ khác
+    nhau (bằng chứng ngược: WebView có `PHPSESSID`/`_ac` nhưng **không** có `transmode` mà jar thì có); (c) tự gửi
+    header `Cookie: … transmode=;` thì **thua**, vì app nối cookie của jar vào **sau** header nên server thấy giá trị
+    của jar cuối cùng (đo: tỉ lệ chữ Hán 79% giữ nguyên). Thứ duy nhất rule vặn được là **đổi host**: mirror khác có
+    jar riêng, trống (cùng chương: mirror `cjk=0`, trục nhiễm `cjk=79-82`).
+11. **Muốn một site thành hai nguồn độc lập thì chỉ cần hai `bookSourceUrl` khác nhau**, kể cả khi cái thứ hai chỉ
+    thêm một vạch đường dẫn (`http://14.225.254.182` và `…/zh`). `bookSourceUrl` là khoá của nguồn trong DB nên
+    Legado coi là hai nguồn thật: `loginInfoMap`, `variable`, cookie-tag và kệ sách tách hẳn, còn cookie jar **vẫn
+    chung** vì cùng host — tức người dùng không phải đăng nhập lại. Điều kiện: mọi URL trong rule phải là tuyệt đối
+    (hoặc tự dựng từ `loginInfoMap`), vì `bookSourceUrl` không còn là gốc để phân giải tương đối nữa.
 
 **Chức năng có thật trong `java` / `source` (đo `typeof` trên máy, 08-12):**
 `java`: `ajax, get, post, put, getCookie, log, toast, longToast, notify, readFile, startBrowser,

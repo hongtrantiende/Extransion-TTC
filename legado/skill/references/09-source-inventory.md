@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **24** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12)
+# 09 — Kho nguồn Legado: **25** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12, tách `sangtacviet` thành nguồn Việt + nguồn chữ Hán 08-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,21 +9,22 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **24** | **444 414** |
+| `legado/books/*.json` | **25** | **478 861** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **453 823** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **488 672** |
 
-Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
-`exploreUrl`), **258** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
-tính `<js>`); **20/24** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng
-khuôn chuỗi `Tên::URL`, còn **hai** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
-**50** tab) và `sang-tac-viet` (chạy thật ra **67** khi chưa đăng nhập — **66** tab cũ + **1** chip trạng thái;
-**68** khi hồ sơ đọc được và có cả chip cảnh giới).
+Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **859** chỗ `{{page}}` (toàn file; **835** nếu chỉ tính trong
+`exploreUrl`), **273** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
+tính `<js>`); **20/25** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng
+khuôn chuỗi `Tên::URL`, còn **ba** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
+**50** tab), `sang-tac-viet` và `sang-tac-viet-cn` (cùng một khối: chạy thật ra **67** khi chưa đăng nhập — **66**
+tab cũ + **1** chip trạng thái; **68** khi hồ sơ đọc được và có cả chip cảnh giới).
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
 |---|---|---|---:|---:|---|
 | `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | 20 | -10 | nhiều `@js:` nhất (**29**), nguồn chữ Hán→Việt có bộ từ điển tên |
-| `sang-tac-viet.json` | Sáng Tác Việt | **14.225.254.182** (miền gốc, chọn được trong `loginUi`) | 0 tĩnh / **67-68** động | 13 | gương của DB máy (từ 08-12); nội dung qua `java.evalWebView` (`references/04` lớp 7), sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28), Khám phá có **chip tên nhân vật + chip cảnh giới**; không đọc được trạng thái (kể cả trang rỗng) thì chỉ một chip "Chưa đăng nhập". Đăng nhập **qua trình duyệt trong app** vì web đòi captcha trước khi kiểm mật khẩu; đăng xuất gọi `ajax=logout`; `loginUi` **5** mục với **hai `select`** (`lang` = Ngôn ngữ đọc Việt/Trung, `server` = tên miền) — tuỳ chọn lưu trong `loginInfoMap` vì `java.put` không sống qua hai lượt phân tích (`references/03` luật 6-8, `experience.md` §31) |
+| `sang-tac-viet.json` | Sáng Tác Việt | **14.225.254.182** (miền gốc, chọn được trong `loginUi`) | 0 tĩnh / **67-68** động | 13 | gương của DB máy (từ 08-12); **luôn là bản dịch tiếng Việt** — ngôn ngữ cố định trong rule, không biến nguồn, không `loginInfoMap['lang']`, không ô chọn (`loginUi` **4** mục, **1** `select` `server`; **25 → 24** khoá). Nội dung qua `java.evalWebView` (`references/04` lớp 7), sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28), Khám phá có **chip tên nhân vật + chip cảnh giới**; không đọc được trạng thái (kể cả trang rỗng) thì chỉ một chip "Chưa đăng nhập". Đăng nhập **qua trình duyệt trong app** vì web đòi captcha trước khi kiểm mật khẩu; đăng xuất gọi `ajax=logout`. Cookie jar nhiễm `transmode=chinese` **không xoá được** từ rule (`java.clearCookie` thiếu; WebView ≠ jar; header `Cookie:` thua jar) → bản Việt lấy mirror **dns1** trước, trục IP sau, và **tự xoay miền** khi >20% ký tự là chữ Hán; đo 08-12: mirror `len=8003 cjk=0 ap=26` / IP nhiễm `cjk=79-82` (`references/03` luật 6-10, `experience.md` §31) |
+| `sang-tac-viet-cn.json` | Sáng Tác Việt (chữ Hán) | **14.225.254.182/zh** (chung trục với nguồn Việt) | 0 tĩnh / **67-68** động | **14** | nguồn em sinh ra vì người dùng báo "chọn tiếng Việt vẫn ra chữ Hán". Cùng rule tìm kiếm / mục lục / Khám phá với nguồn Việt nhưng **cố định chữ Hán**: giữ nhánh `transmode=chinese` (WebView + header) và **bỏ khối lấy từ điển namesys.php** vì bản gốc không áp từ điển (`ruleContent` **10 430** ký tự, ít hơn bản Việt **1 567**). Địa chỉ khác một vạch `/zh` là đủ để Legado coi là nguồn riêng (loginInfoMap riêng) mà vẫn **chung cookie** vì chung host. Đo 08-12 trên trục IP `len=2296 cjk=85`, trên mirror jar trống `len=2419 cjk=83` → chữ Hán là do rule bật, không phải ăn may cookie |
 | `sto9.json` | Sto9 | sto9.com | 20 | 0 | Cloudflare, 4 lỗi chỉ máy thật lộ (`references/08`) |
 | `talebed.json` | Talebed | www.talebed.com | 37 | 0 | tab không phân trang (`experience.md` §15), 26 khối `@js:` |
 | `topxx.json` | Topxx | topxx.vip | 28 | 0 | nhóm `Video 18+` |

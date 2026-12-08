@@ -1,20 +1,20 @@
 # Book source Legado
 
-## Trạng thái (đo 08-12-2026, sau khi Việt hoá `alicesw-com` và làm lại `sang-tac-viet` theo bản trong APK)
+## Trạng thái (đo 08-12-2026, sau khi tách `sang-tac-viet` thành hai nguồn Việt / chữ Hán)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **444 414 B** |
-| Aggregate `sources.json` (root) | **453 823 B**, **24** phần tử |
+| Book source hợp lệ | **25** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **478 861 B** |
+| Aggregate `sources.json` (root) | **488 672 B**, **25** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
-| Khối `@js:` | **258** (đếm số lần xuất hiện `@js:` trong mọi chuỗi của file, không tính `<js>`) |
-| Nguồn dùng `exploreUrl` mảng JSON | **20/24** (hai nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **835** (toàn bộ file JSON: **859**) |
+| Khối `@js:` | **273** (đếm số lần xuất hiện `@js:` trong mọi chuỗi của file, không tính `<js>`) |
+| Nguồn dùng `exploreUrl` mảng JSON | **20/25** (bốn nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
@@ -28,7 +28,7 @@ mỗi lần màn Khám phá tải là một lần chạy JS, nên số tab **kh�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (24 file)
+legado/books/<slug>.json     source đang dùng (25 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -49,7 +49,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, khách chỉ xem 3-5 tập đầu; bật cookie jar + `loginUrl` để đăng nhập trong app |
 | `Tự chế` (1) | **alicesw-com** — bản `www.alicesw.com` đa luồng đang chạy trong app, đã Việt hoá toàn bộ nhãn + màn đăng nhập (08-12) |
 | `Zi Zhi` (1, chu Han, nghia "tu che") | **twkan** — tên nguồn `Twkan` (app không giữ tên chữ Hán qua cầu nối), truyện chữ Hán, khám phá dựng mới 07-12 (25 tab) |
-| bỏ trống (2) | alicesw (bản `.tw` cũ của repo), **sang-tac-viet** — nguồn duy nhất chọn được kiểu sắp xếp lúc tìm kiếm (qua `#tag` trong từ khoá) |
+| bỏ trống (3) | alicesw (bản `.tw` cũ của repo), **sang-tac-viet** (bản dịch tiếng Việt), **sang-tac-viet-cn** (chữ Hán gốc) — hai nguồn sangtacviet chung một trục nên chung phiên đăng nhập, nhưng mỗi nguồn một `loginInfoMap` nên không đè ngôn ngữ của nhau được nữa |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
@@ -59,7 +59,9 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
 đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
-**24** nguồn (**444 414 B**).
+**24** nguồn (**444 414 B**). Cùng ngày, người dùng báo "đặt tiếng Việt vẫn có lúc ra chữ Hán" nên tách tiếp
+`sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
+(**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -309,20 +311,19 @@ nhập vào form): **`POSTCODE=200` + `POSTBODY=captcha`**. Sandbox cũng ra `ca
 đòi captcha **trước cả khi kiểm mật khẩu**, nên không có đường đăng nhập thuần HTTP từ form. Kết luận thiết kế:
 
 Chốt thiết kế (người dùng quyết sau khi thấy captcha): **bỏ hẳn ô tài khoản / mật khẩu và nút Đăng nhập**, vì
-đường đó không bao giờ đi tới `success`. Màn đăng nhập hiện tại là **5 mục**:
+đường đó không bao giờ đi tới `success`. Màn đăng nhập hiện tại là **4 mục** (từ lượt tách hai nguồn 08-12, ô
+"Ngôn ngữ đọc" đã bỏ — xem mục "Tách nguồn" bên dưới):
 
 | Mục | Kiểu | Vai trò |
 |---|---|---|
 | Mở web để đăng nhập | `button` (cả hàng) | `java.startBrowser(mien + '/')` — trang web hiện ra **trong app**, người dùng tự điền tk/mk và tick ô captcha ở đó; cookie rơi thẳng vào jar của app nên các rule đọc được luôn |
 | Kiểm tra đăng nhập | `button` (2 nút 1 hàng) | gọi `GET <mien>/user/0/`, in tên nhân vật + cảnh giới + miền ra toast |
 | Đăng xuất | `button` (2 nút 1 hàng) | `POST <mien>/index.php` thân `ajax=logout` (server trả đúng `success`) rồi `source.removeLoginInfo()` |
-| Ngôn ngữ đọc | `select` | `Tiếng Việt` / `Tiếng Trung (chữ Hán)` — giá trị lưu ở `loginInfoMap['lang']`, `ruleContent` đọc để bật bản gốc |
 | Tên miền | `select` | giá trị `server` mà `header` và `exploreUrl` đọc để dựng URL |
 
-Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) là chỗ duy nhất lưu hai `select`: nó chạy
-`login()` = `SETL(LV())` (ghi ngôn ngữ + miền đang chọn xuống DB) rồi `STV_check(true)` — đang có phiên thì báo tên +
-cảnh giới + ngôn ngữ, chưa có thì mở web luôn. Nút "Kiểm tra đăng nhập" cũng `SETL` trước khi đọc trang cá nhân, nên
-đổi dropdown rồi bấm nút đó là thấy kết quả ngay.
+Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) là chỗ duy nhất lưu `select`: nó chạy
+`login()` = `SETL(LV())` (ghi ngôn ngữ cố định + miền đang chọn xuống DB) rồi `STV_check(true)` — đang có phiên thì báo
+tên + cảnh giới + ngôn ngữ, chưa có thì mở web luôn.
 
 Hai thứ phải giữ lại từ bản form: `java.post` vẫn cần header `HashMap` cho cú `ajax=logout`, và **không** có
 `java.clearCookie` nên nếu bỏ cú logout đó thì phiên vẫn sống y nguyên trong cookie jar dù form đã sạch.
@@ -366,13 +367,77 @@ máy trong lượt này quyết định thiết kế:
 | `java.put(k, v)` / `java.get(k)` **có thật** (`java.get(url)` một tham số trả chuỗi rỗng, tức đây không phải HTTP) nhưng **không sống qua hai lượt phân tích**: viết trong rule thì lượt sau đọc `''` | hai nút ngày trước chỉ ghi được vào vùng nhớ tạm của màn hình đăng nhập — muốn chắc chắn thì ghi cả `loginInfoMap` |
 | `source.removeLoginInfo()` xoá **sạch** map (không có overload một tham số — `removeLoginInfo('psw')` là `InternalError`) | nút "Đăng xuất" phải đọc `server` + `lang` **trước** khi xoá rồi ghi lại, nếu không người dùng mất cả tên miền lẫn ngôn ngữ đã chọn |
 
-Thứ tự ưu tiên mà `ruleContent` dùng (`STV_lang`/`LV()` trong `loginUrl` giống hệt): **biến nguồn** (`source.getVariable()`,
-nhập tay `"zh"`) → **`select` `lang`** → **`java.get('stv_lang')`** (di sản) → tiếng Việt. Nhãn được khớp theo chuỗi con
-`trung` / `hán` / `zh` / `chinese` sau khi lowercase, nên `Tiếng Trung (chữ Hán)` rơi vào nhánh chữ Hán.
+Thứ tự ưu tiên mà `ruleContent` dùng ở bản v5 (`STV_lang`/`LV()` trong `loginUrl` giống hệt): **biến nguồn**
+(`source.getVariable()`, nhập tay `"zh"`) → **`select` `lang`** → **`java.get('stv_lang')`** (di sản) → tiếng Việt.
+Nhãn được khớp theo chuỗi con `trung` / `hán` / `zh` / `chinese` sau khi lowercase, nên `Tiếng Trung (chữ Hán)` rơi
+vào nhánh chữ Hán. **Chính thứ tự này là chỗ gây ra lỗi người dùng báo** — xem mục "Tách nguồn" bên dưới.
 
 Chứng minh cuối-to-end trên máy, cùng một chương (`/truyen/uukanshu/1/140970/73874`), chỉ đổi giá trị trong map:
 `lang=Tiếng Trung (chữ Hán)` → rule log `v=[Tiếng Trung (chữ Hán)]` và chữ trong chương ra nguyên chữ Hán; đổi về
 `lang=Tiếng Việt` → cùng chương đó ra bản dịch. Probe: `references/06`, file sinh `/tmp/stv_p17.py`.
+
+### Cache từ điển tên riêng: vì sao mỗi chương không đáng phải tải lại 180 KB
+
+Lượt đo tải ("test xem độ tải ổn định rồi thiết kế cho nguồn") cho thấy phần nặng nhất của một chương **không phải**
+trang chương mà là **bảng từ điển** `namesys.php?host=&book=`: **180 344 B** thô, **13 269 B** sau khi
+`JSON.stringify`, **704** mục — trong khi thân chương chỉ vài KB. Nghĩa là đọc 10 chương của cùng một truyện là 10 lần
+chở lại nguyên bộ từ điển. Thiết kế chốt (đang nằm trong `ruleContent` của `sang-tac-viet.json`):
+
+| Yếu tố | Giá trị đã đo / chốt | Lý do |
+|---|---|---|
+| Chỗ chứa | `loginInfoMap`, khoá `ns_<host>_<bookid>` | đây là map duy nhất rule vừa đọc vừa ghi được và **sống qua hai lượt phân tích** (`java.put` thì chết — xem mục trên) |
+| Định dạng | `"<timestamp>|<json>"` một chuỗi | `putLoginInfo` chỉ nhận chuỗi JSON của **cả** map, không có bản hai tham số |
+| TTL | **43 200 000 ms** (12 giờ) | từ điển tên riêng của một truyện gần như không đổi; 12 giờ là đủ một buổi đọc dài |
+| Nhận cache | `typeof` từng giá trị, **đếm xong mới nhận**, ngưỡng `_nk>32` | payload hỏng/không phải object/khoá chứa `\|` mà nhận bừa thì văn bản ra lộn xộn còn chết hơn là gọi lại |
+| Tường lửa thời gian | `OVER(9000)` chặn cú gọi từ điển, `att<3` cho vòng thử lại base | nguồn không bao giờ treo cả chục giây chỉ để lấy từ điển |
+| Ghi lại | copy mọi khoá **không** đầu `ns_` rồi mới `putLoginInfo` | cú ghi thay cả bản đồ; ghi thiếu là mất `server` của người dùng |
+| `concurrentRate` | **để trống** (khoá không tồn tại trong file) | đặt giá trị khác rỗng là fork tự nhịp ~1,5 s cho **mọi** request (đo trên máy), tức chậm cả cụm nguồn |
+
+Kết quả đo trên máy: khi cache HIT, văn bản **giống hệt** bản không cache (`OUT len` và hash FNV như nhau trên cả nhánh
+Việt lẫn nhánh Hán) và mỗi chương **bớt một request ~180 KB**. Một cái bẫy Rhino chỉ máy thật mới lộ: `return` ở cấp
+cao nhất của khối `@js:` nổ `EvaluatorException: invalid return` ngay lúc compile, còn `new Function` của Node thì im
+lặng — khối này phải để biểu thức cuối làm giá trị hoàn thành. Chi tiết lượt đo: `../legado/skill/experience.md`
+§31 Vòng 5.
+
+### Tách thành hai nguồn: vì sao `select` không đủ, và cookie jar mới là thủ phạm
+
+Người dùng báo: "lâu lâu tôi đặt tiếng Việt mà nó vẫn hiển thị tiếng Trung". Đo trên máy 08-12 qua cầu nối, cùng
+một chương (`/truyen/fanqie/1/7590221243043826712/7590221427400262168/`), bằng bản rule có log tỉ lệ chữ Hán:
+
+| Đo được | Hệ quả |
+|---|---|
+| `java.getCookie('http://14.225.254.182')` trả `transmode=chinese; mac_tt=true; …` — jar của app **đang nhiễm** bản gốc | sau một lần đọc chữ Hán, mọi request tiếng Việt trên cùng miền vẫn nhận chữ Hán |
+| Viết `document.cookie='transmode=;max-age=0'` trong `java.evalWebView` rồi đọc lại jar: **vẫn nguyên** `transmode=chinese` | WebView và cookie jar là **hai kho riêng**; luật cũ "cookie rơi từ WebView về jar" là sai, WebView không chảy ngược |
+| Gửi tay header `Cookie: … lang=vi; transmode=;` cho cú `sajax=readchapter`: tỉ lệ chữ Hán **79% → không giảm** (log `zifix none 79`) | app **nối cookie của jar vào SAU** header của rule nên jar thắng; không có cách nào ghi đè từ rule |
+| `java.clearCookie` **không tồn tại** (đã ghi ở trên), `settransmode(mode)` trong trang chỉ là JS client-side (`document.cookie=…`, hết trang là xong) | rule **không xoá được** cookie gây nhiễm |
+| Cùng chương đó trên mirror `https://dns1.stv-appdomain-00000001.org` (jar **trống**): `OUT len=8003 h=4216467092 cjk=0 ap=26` | host khác = jar khác. Đây là cái van duy nhất rule vặn được |
+
+Vì cookie jar lưu theo **host** chứ không theo nguồn, nên hai nguồn chung một miền sẽ **chung cả vết nhiễm**;
+`loginInfoMap` riêng chỉ giải quyết được phần nhãn. Thiết kế chốt:
+
+- **Hai nguồn, hai ngôn ngữ cố định.** `sang-tac-viet.json` luôn bản dịch, `sang-tac-viet-cn.json` luôn chữ Hán.
+  Bỏ hết kênh đoán ngôn ngữ: không `source.getVariable()`, không `loginInfoMap['lang']`, không `java.get('stv_lang')`,
+  không ô chọn trong `loginUi`, bỏ luôn `variableComment` (25 → **24** khoá). Nhầm ngôn ngữ bây giờ chỉ còn cách
+  chọn sai nguồn, và app hiện rõ tên nguồn trên kệ.
+- **Bản Việt ưu tiên mirror sạch** (`dns1` rồi mới tới trục IP), và **tự xoay miền**: mỗi lần đọc xong rule đếm tỉ lệ
+  chữ Hán trong văn bản thô (`CJKR`), >20% là đánh dấu miền đó vào `_bad` rồi thử miền kế tiếp; hết miền thì giữ kết
+  quả ít chữ Hán nhất (`_best`) thay vì báo lỗi, nên truyện chưa dịch vẫn đọc được.
+- **Bản Hán** giữ nguyên nhánh `transmode=chinese` (WebView + header) và **bỏ khối lấy từ điển** vì bản gốc không áp
+  từ điển — `ruleContent` ngắn hơn bản Việt **1 567** ký tự.
+
+Chạy thật trên máy (probe `/tmp/stv_p34.json` = bản Việt, `/tmp/stv_p42.json` = bản Việt ép trục IP nhiễm trước,
+`/tmp/stv_p35.json` + `/tmp/stv_p43.json` = bản Hán):
+
+| Probe | Kết quả |
+|---|---|
+| Việt, mirror đứng đầu | `len=8003 h=4216467092 cjk=0 cjkRaw=0 nk=252 ap=26 t=1881ms`, log xoay miền **rỗng** |
+| Việt, ép trục IP nhiễm đứng đầu | `len=8003 h=4216467092 cjk=0 ap=26 t=3623ms dbg=zh 79 @4.225.254.182` — **hash và độ dài y hệt** bản kia, tức xoay miền cứu được đúng bản sạch |
+| Hán, trục IP | `len=2296 cjk=85 cjkRaw=82 nk=0 ap=0` |
+| Hán, chỉ mirror (jar trống) | `len=2419 cjk=83 cjkRaw=80 nk=0 ap=0` — bản Hán tự bật chữ Hán, **không ăn may** từ cookie |
+| Hồi quy | Tìm kiếm `trường sinh` → **48** sách; Toc qua `index.php?ngmar=chapterlist` → **1147** chương, chương đầu "Thứ 1 chương Liều nó cái thiên hoang địa lão!"; chuỗi Info → Toc → Content chạy suốt; Khám phá (`Mới::…searchBooks?sort=new`) → **48** sách |
+
+Cài cả hai nguồn vào máy qua `POST /saveBookSource`, xác minh `GET /getBookSource` cho từng địa chỉ: **DB khớp file
+từng khoá** (24/24). Dọn **9** hàng probe (`/p34`…`/p43`) khỏi máy: **27 → 18** nguồn.
 
 **Captcha không nhúng vào màn form được**, chỉ hiển thị trong trình duyệt app mở ra: thứ `loginUrl` với tới là
 `java.startBrowser` (cửa sổ riêng) và `java.evalWebView` (WebView ẩn, `loadDataWithBaseURL` trang trắng, timeout
@@ -458,13 +523,18 @@ Lượt v5 còn đo thêm kênh ngôn ngữ: cùng một chương, map `lang` = 
 Chưa xác nhận bằng mắt: cửa sổ trình duyệt nội bộ hiện ra sau cú `startBrowser`, và chip "Chưa đăng nhập" trên máy
 người dùng (đo nhánh này bằng fixture `/user/0/` chưa cookie, không dám bấm Đăng xuất thật vì sẽ mất phiên của họ).
 
+Số đo chốt lượt v6 (cùng ngày, sau khi tách nguồn): `sang-tac-viet.json` **38 004 B** / **24** khoá / `ruleContent`
+**11 997** ký tự / `exploreUrl` **9 201** / `loginUi` **596** (**4** mục) / `loginUrl` **5 724**;
+`sang-tac-viet-cn.json` **34 528 B** / **24** khoá / `ruleContent` **10 430** ký tự / `loginUrl` **5 725**.
+Chữ Hán trong hai file: **0** (bốn chữ Hán ở `bookSourceComment` và năm chữ ở `variableComment` đã thay bằng mô tả không ký tự Hán), emoji **0**, ký tự ẩn **0** — `git diff -U0 | quét` cho **0/0/0**.
+
 
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 24 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 25 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

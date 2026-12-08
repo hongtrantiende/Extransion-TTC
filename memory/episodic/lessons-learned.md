@@ -536,3 +536,27 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Cost worth naming**: the debug bridge returns books, chapters and rule logs - never pixels. A layout change can
   be argued from the app's layout code and measured in dp on paper, but it is only closed when the user says the
   screen looks right, so the report has to say which of the two it is.
+
+### A language setting the app stores in a cookie jar cannot be undone by a rule - split the source instead
+- **Discovery**: The user's complaint was "I choose Vietnamese and it still shows Chinese". The obvious suspect was the
+  dropdown, and it was guilty - but only of the shallow part. `ruleContent` resolved the language in the order
+  `source.getVariable()` then `loginInfoMap['lang']` then `java.get('stv_lang')`, so one stale value anywhere beat the
+  control the user had just touched. Deleting that precedence still left a source that flipped back to Chinese, because
+  the site remembers the mode in the `transmode=chinese` cookie and Legado's cookie jar is keyed **by host**, not by
+  source. Three ways to clear it were measured on the phone and all three fail: `java.clearCookie` is not in the
+  binding list at all; `document.cookie='transmode=;max-age=0'` executed through `java.evalWebView` left
+  `java.getCookie(host)` unchanged (the WebView held `PHPSESSID` and `_ac` but never `transmode`, proof that the two
+  stores are separate); and an explicit `Cookie: ... transmode=;` header loses because the app appends jar cookies
+  **after** the header, so the jar copy wins. CJK share stayed 79% through both attempts.
+- **Fix**: Give each behaviour its own host-or-URL identity. Adding a path segment (`http://14.225.254.182/zh`) is
+  enough for the app to create a separate database row with its own `loginInfoMap`, so two sources can hard-code two
+  fixed modes and the user picks by choosing a row. Everything in the rule that tried to be clever about language -
+  `variableComment`, the `lang` key, the `select` - was deleted instead of left as dead weight, and every rule URL in
+  the second source became absolute because a relative URL would resolve against the wrong row.
+- **Secondary lesson**: the Vietnamese mirror needs a fallback, not an error. Ranking candidate bases by measured CJK
+  ratio, blacklisting hosts above 20% for the remainder of the request, and keeping the least-Chinese body means a
+  book that has never been translated still opens (in Chinese, visibly, in the `cjk=` log field) instead of failing
+  with a thrown message.
+- **Process lesson**: before fixing a UI control, measure **which channel actually wins**. The dropdown looked like the
+  bug and was a contributor; the storage key that no UI can reach was the cause. When a site persists state in a cookie
+  the app refuses to expose for deletion, the answer is a different host or a different source, not a better widget.

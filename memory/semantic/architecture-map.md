@@ -5,16 +5,16 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        83 file / 55 427 029 B
-├── sources.json                       array 24 book source — sinh bằng catalog.py build (453 823 B)
-├── legado/                            LANE 1: 57 file / 798 929 B
-│   ├── skill/                         MỘT folder skill Legado: 27 file / 296 497 B
-│   ├── books/                         24 nguồn sách + README: 25 file / 459 051 B
+Extransion-TTC/                        84 file / 55 517 129 B
+├── sources.json                       array 25 book source — sinh bằng catalog.py build (488 672 B)
+├── legado/                            LANE 1: 58 file / 840 391 B
+│   ├── skill/                         MỘT folder skill Legado: 27 file / 302 358 B
+│   ├── books/                         25 nguồn sách + README: 26 file / 494 256 B
 │   └── rss/                           2 nguồn RSS + sources.json + README: 4 file / 40 282 B
-├── docs/                              6 file / 78 405 B
+├── docs/                              6 file / 86 360 B
 ├── scripts/                           5 file / 19 766 B (catalog.py + stv_*)
-├── .agents/                           2 file / 9 693 B (AGENTS.md, behavior-rules.md)
-├── memory/                            4 file / 110 712 B — log lịch sử
+├── .agents/                           2 file / 9 753 B (AGENTS.md, behavior-rules.md)
+├── memory/                            4 file / 116 486 B — log lịch sử
 └── dict.zip + Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                                        dữ liệu NLP của app, giữ nguyên ở root
 ```
@@ -36,6 +36,9 @@ Extransion-TTC/                        83 file / 55 427 029 B
   → `legado/skill/`.
 - 05-12: dựng lại `legado/books` (19 JSON / 284 812 B) và `legado/rss` (2 JSON / 18 948 B) từ
   `hongtrantiende/novela-md3` @ `eac542e88`.
+- 08-12: `sang-tac-viet.json` trở thành gương của hàng DB trên máy (base IP, form đăng nhập, chip trạng thái, cache
+  từ điển), rồi tách ra `sang-tac-viet-cn.json` cho chữ Hán — lane sách lên **25** JSON. Mọi số ở khối 'Cấu trúc hiện
+  tại' phía trên lấy theo lần đo cuối ngày 08-12.
 - 05-12 lượt cuối: gỡ **cả** lane extension — thư mục kit + studio **393 file / 3 770 924 B**, tài liệu của nó
   **7 file / 27 974 B**, catalog root **208 B**, trang hướng dẫn đăng chợ **7 676 B**; bản trước khi xoá nằm ở tag
   `backup/pre-...-20261205` (commit `9051fcd`).

@@ -395,3 +395,30 @@ This document records the architectural decisions made during development.
   only be as good as the profile page it can fetch. UI layout is the one part the debug bridge cannot measure: it
   returns book data, so a row-packing change rests on the app's layout code plus the user's own screenshot or word,
   and is not "verified" in the same sense as the rules are.
+
+### Decision: Split `sangtacviet` into two fixed-language sources instead of fixing the language dropdown
+- **Status**: Approved & Executed (08-12-2026), installed on the phone and mirrored in `legado/books/`.
+- **Context**: The user reported that picking "Tiếng Việt" in the login screen still sometimes produced Chinese text.
+  Two layers were measured on the device. First, the label lookup in `ruleContent` tried
+  `source.getVariable()` before `loginInfoMap['lang']` and `java.get('stv_lang')`, so any stale value in any of those
+  channels outranked the dropdown the user had just set. Second and decisive: the app keeps the site's
+  `transmode=chinese` cookie in its cookie jar **keyed by host**, and a rule cannot delete it - `java.clearCookie`
+  does not exist in this fork, writing `document.cookie='transmode=;max-age=0'` inside `java.evalWebView` left
+  `java.getCookie(host)` byte-for-byte unchanged (WebView and jar are separate stores: the WebView held `PHPSESSID`
+  and `_ac` but no `transmode`), and sending an explicit `Cookie: ... transmode=;` header loses because the app
+  appends the jar cookies after the header. Chinese share stayed at 79% after both attempts.
+- **Decision**: Stop trying to win the cookie and publish two sources with fixed behaviour: `sang-tac-viet.json`
+  (Vietnamese, base `https://dns1.stv-appdomain-00000001.org` first, dictionary applied) and
+  `sang-tac-viet-cn.json` (Chinese, `bookSourceUrl` `http://14.225.254.182/zh`, no dictionary block). The extra path
+  segment is enough for Legado to treat them as separate database rows with separate `loginInfoMap`, while the cookie
+  jar stays shared per host, which no longer matters because each source wants one fixed mode. The Vietnamese source
+  additionally rotates mirrors: it measures the CJK ratio of every candidate response, keeps the least-Chinese body,
+  blacklists any host above 20% for the rest of the request, retries up to 3 times, and falls back to the best body
+  rather than throwing, so genuinely untranslated books still open. `variableComment`, the `lang` key and the language
+  `select` were deleted from both files (25 keys to 24), and every rule URL in the `/zh` source had to be absolute.
+- **Consequences**: The user can no longer pick the wrong language by mistake - the choice is now which row to open.
+  The lane gained a 25th book file and one more `@js:`-driven source, so `sources.json` grew to 488 672 B and the
+  inventory, README tables and skill laws 10-11 in `references/03-fields.md` (cookie jar is per-host and immutable
+  from a rule; two sources for one site means two `bookSourceUrl`s) had to be rewritten. Cost: one extra long
+  `ruleContent` (10 430 characters) to maintain, and a Vietnamese chapter that the mirrors serve only in Chinese now
+  renders Chinese text instead of failing loudly - visible in the `OUT ... cjk=` log line rather than as an error.

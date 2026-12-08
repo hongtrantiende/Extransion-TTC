@@ -18,7 +18,7 @@
 | Tạo/sửa nguồn Legado: quy trình, 11 tài liệu tham chiếu, 6 khuôn mẫu, nhật ký §1–§31 | `legado/skill/SKILL.md` |
 | Sửa book source Legado | `legado/books.md` |
 | Sửa RSS source Legado | `legado/rss.md` |
-| Kiểm kê 24 nguồn đang có (domain, số tab, cái bẫy) | `../legado/skill/references/09-source-inventory.md` |
+| Kiểm kê 25 nguồn đang có (domain, số tab, cái bẫy) | `../legado/skill/references/09-source-inventory.md` |
 | Hợp đồng file nguồn mà validator kiểm tra | `../legado/books/README.md`, `../legado/rss/README.md` |
 
 ## Nguyên tắc tài liệu

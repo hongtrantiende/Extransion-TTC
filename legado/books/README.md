@@ -17,24 +17,24 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 08-12-2026, sau khi Việt hoá `alicesw` và dựng lại `sang-tac-viet` theo bản trong APK)
+## Trạng thái hiện tại (đo 08-12-2026, sau khi tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **24**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **444 414 B** |
+| Nguồn hợp lệ (`catalog.py validate`) | **25**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **478 861 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
-| Chỗ `{{page}}` cộng dồn | **792** |
-| Khối `@js:` cộng dồn | **258** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/24** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com` và `sang-tac-viet` dùng `@js:`) |
-| `sources.json` root | **453 823 B**, **24** phần tử |
+| Chỗ `{{page}}` cộng dồn | **859** |
+| Khối `@js:` cộng dồn | **273** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/25** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **488 672 B**, **25** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
 `Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **1**, `Truyện Việt` **1**,
 `Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), `Tự chế` **1**
-(`alicesw-com`, lấy đúng nhãn nhóm của bản trên máy sau khi dịch), và **2** nguồn
-bỏ trống (`alicesw`, `sang-tac-viet`).
+(`alicesw-com`, lấy đúng nhãn nhóm của bản trên máy sau khi dịch), và **3** nguồn
+bỏ trống (`alicesw`, `sang-tac-viet`, `sang-tac-viet-cn`).
 
 **`sang-tac-viet` là nguồn duy nhất cho chọn kiểu sắp xếp lúc tìm kiếm** — nhưng **không** bằng nhãn `searchUrl`
 (fork chỉ chạy URL đầu tiên, không có UI chọn sub-source) và **không** bằng biến nguồn (`ReferenceError`); mà bằng
@@ -44,8 +44,8 @@ Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
 **Từ 08-12, `sang-tac-viet.json` là gương của DB máy** (07-12 trở về trước repo giữ bản miền `sangtacviet.com`,
 khác bản đang chạy ở **15/25** trường). Ba thứ mới, đều đã đo trên máy qua cầu nối:
 
-- **Màn đăng nhập** (`loginUi` **5** mục): nút "Mở web để đăng nhập" chiếm cả hàng, "Kiểm tra đăng nhập" +
-  "Đăng xuất" chung một hàng, rồi **hai `select`**: "Ngôn ngữ đọc" và "Tên miền". **Không còn ô tài khoản / mật khẩu**
+- **Màn đăng nhập** (`loginUi` **4** mục): nút "Mở web để đăng nhập" chiếm cả hàng, "Kiểm tra đăng nhập" +
+  "Đăng xuất" chung một hàng, rồi **một `select`** "Tên miền". **Không còn ô tài khoản / mật khẩu**
   và cũng không còn nút Đăng nhập kiểu form: web đòi captcha **trước khi** kiểm mật khẩu (`POSTCODE=200`,
   `POSTBODY=captcha`, đo **hai lần** trên chính mạng điện thoại bằng đúng credential người dùng đã nhập), nên
   đường POST từ form không bao giờ tới `success` — giữ lại chỉ thêm một nút chết. Đăng nhập thật diễn ra trong
@@ -60,14 +60,17 @@ khác bản đang chạy ở **15/25** trường). Ba thứ mới, đều đã �
   100% basis luôn tràn, mục thứ hai bị đẩy xuống hàng dưới. Bản chốt bỏ hẳn basis ở hai nút đó, chỉ giữ
   `layout_flexGrow: 1` để chúng tự chia theo bề rộng nội dung. Chi tiết ràng buộc `java.post` / binding không tồn tại:
   `references/03` §H.
-- **Chọn ngôn ngữ đọc bằng `select`** (thay cho hai nút "Đọc chữ Hán gốc" / "Đọc tiếng Việt"): `loginUi` có mục
-  `lang` với `chars: ["Tiếng Việt", "Tiếng Trung (chữ Hán)"]`, giá trị rơi vào `loginInfoMap` và `ruleContent` đọc
-  theo thứ tự **biến nguồn → `lang` → `java.get('stv_lang')`**. Lý do phải dùng map: `java.put` **không sống qua hai
-  lượt phân tích** (viết trong rule, lượt sau đọc `''`), còn `source.putLoginInfo` thì chỉ nhận **một chuỗi JSON**
-  (`putLoginInfo(k, v)` và `putLoginInfo(HashMap)` đều hỏng) và ghi xong là **thay cả bản đồ** — nên `removeLoginInfo()`
-  trong nút "Đăng xuất" phải được nối bằng cú ghi lại `{server, lang}`, nếu không sẽ mất cả tên miền lẫn ngôn ngữ.
-  Đo cuối-to-end trên máy: cùng một chương, `lang` = `Tiếng Trung (chữ Hán)` ra nguyên chữ Hán, `lang` = `Tiếng Việt`
-  ra bản dịch.
+- **Ngôn ngữ: tách thành HAI nguồn thay vì một `select`.** Người dùng báo "đặt tiếng Việt mà vẫn có lúc ra chữ Hán".
+  Đo ra hai lớp nguyên nhân. Lớp nhãn: `ruleContent` cũ thử theo thứ tự **biến nguồn → `loginInfoMap['lang']` →
+  `java.get('stv_lang')`**, nên một giá trị cũ ở bất kỳ kênh nào thắng cả ô chọn. Lớp sâu hơn và mới là thứ không
+  sửa bằng UI được: cookie jar của app giữ `transmode=chinese` **theo host**, và rule **không xoá nổi** —
+  `java.clearCookie` không tồn tại, viết `document.cookie='transmode=;max-age=0'` trong `java.evalWebView` thì jar
+  **không đổi** (WebView và jar là hai kho riêng), gửi header `Cookie: … transmode=;` thì **thua** vì app nối cookie
+  của jar vào sau header (đo 08-12: tỉ lệ chữ Hán 79% giữ nguyên sau cả hai cách). Chốt: mỗi nguồn cố định một ngôn
+  ngữ trong rule (bỏ biến nguồn, bỏ `lang`, bỏ ô chọn, bỏ `variableComment` — **25 → 24** khoá), bản Việt lấy mirror
+  `dns1.stv-appdomain-00000001.org` trước (mirror có jar sạch: cùng chương ra `len=8003`, chữ Hán `0%`, từ điển áp
+  `26` mục; trục IP đang nhiễm ra `82%`), rồi **tự xoay miền** khi thấy >20% chữ Hán. Bản Hán giữ nhánh
+  `transmode=chinese` và bỏ khối lấy từ điển. Số đo và bảng probe: `docs/legado/books.md` mục "Tách thành hai nguồn".
 - **Chip trạng thái tài khoản đầu màn Khám phá**: `id="dsname"` không xuất hiện là **đúng một** chip
   "Chưa đăng nhập", chip cảnh giới **không hiện** — kể cả khi web trả trang rỗng (jar còn `PHPSESSID=deleted`
   thì `/user/0/` trả `200` + `Content-Length: 0`; đo trên máy: `LEN=0` → **67** tab, `C0="Chưa đăng nhập"`).
@@ -97,17 +100,19 @@ Lịch sử: **10** nguồn cũ (`dualeotruyenkf`, `gongzicp`, `jjwxc`, `mangaba
 này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `hongtrantiende/novela-md3` (`.qoder/sources/`), giữ lại
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
-mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`).
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 085 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`), rồi file thứ **25**:
+`sang-tac-viet-cn.json`, bản tách chữ Hán của `sang-tac-viet`.
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 004 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 
 Ràng buộc 0 chữ Hán / 0 emoji áp dụng cho **chữ do repo này viết** (README, docs, commit message). File nguồn JSON là
-bản sao **nguyên trạng** từ `hongtrantiende/novela-md3` (ngoại lệ: `alicesw-com.json`, mirror bản đã Việt hoá đang
-chạy trên máy): sửa một ký tự là mất khả năng đối chiếu, và ở nhiều nguồn
-Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo thật số ký tự ngoài vùng cho phép:
+bản sao **nguyên trạng** từ `hongtrantiende/novela-md3` (ngoại lệ: `alicesw-com.json` mirror bản đã Việt hoá đang
+chạy trên máy, `sang-tac-viet.json` gương DB máy, `sang-tac-viet-cn.json` bản tách mới): sửa một ký tự là mất khả năng
+đối chiếu, và ở nhiều nguồn Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo thật số ký tự ngoài vùng cho
+phép:
 
 | File | Số ký tự | Nằm ở trường nào |
 |---|---:|---|
@@ -117,11 +122,11 @@ Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo th�
 | `talebed.json` | **4** | `checkKeyWord` và `ruleSearch.checkKeyWord` |
 | `manga18fx.json` | **3** | ba emoji `U+1F525`, `U+1F38C`, `U+1F4DA` trong nhãn tab của `exploreUrl` |
 | `twkan.json` | **28** | `ruleContent.replaceRegex` (26 — các chuỗi watermark tiếng Trung site chèn vào cuối chương), `bookSourceGroup` (2); `bookSourceName` là `Twkan` ASCII vì cầu nối không giữ tên chữ Hán, 25 nhãn tab và `bookSourceComment` cũng Latin nên **0** |
-| `sang-tac-viet.json` | **9 CJK, 0 emoji** | `bookSourceComment` (4 CJK), `variableComment` (5 CJK — nhãn lựa chọn của biến nguồn, không phải chữ repo viết; ba ký tự pictograph (U+1F004 + cặp cờ U+1F1FB U+1F1F3) từng nằm ở đây đã gỡ 08-12); `exploreUrl` **0** theo định nghĩa emoji `> U+1F000` nhưng có **12** ký tự `U+2606` (ngôi sao rỗng) quây quanh nhãn tab "Trang chủ" — lấy nguyên từ bản trên máy |
-| `sources.json` (root, sinh tự động) | **636** | tổng hợp từ các nguồn trên (630 CJK + 6 emoji; nhiều hơn books **16** CJK vì `lcread` + `nmkl` được dump ra ký tự thật) |
+| `sang-tac-viet.json` + `sang-tac-viet-cn.json` | **0 CJK, 0 emoji** | từ 08-12 hai file này sạch hoàn toàn: `variableComment` bị xoá khi tách nguồn, phần comment từng có 4 chữ Hán đã viết lại, và ba ký tự pictograph (`U+1F004` + cặp cờ `U+1F1FB` `U+1F1F3`) đã gỡ. Còn **12** ký tự `U+2606` (ngôi sao rỗng) quây nhãn tab "Trang chủ" trong `exploreUrl` — lấy nguyên từ bản trên máy, không thuộc vùng cấm |
+| `sources.json` (root, sinh tự động) | **624** | tổng hợp từ các nguồn trên (621 CJK + 3 emoji; nhiều hơn books **16** CJK vì `lcread` + `nmkl` được dump ra ký tự thật) |
 
 Hai nguồn khác vẫn giữ nguyên escape `\uXXXX` nên file là ASCII thuần dù giá trị sau parse có chữ Hán:
-`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **8** file JSON là nơi duy nhất báo
+`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
 CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mới.
 
 ## Việc còn nợ trên dữ liệu nguồn
@@ -134,8 +139,9 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   không hồi quy (Search 10, Khám phá 3 tab × 24, Toc 5, Content ra MP4 thật); vô danh thì mỗi phim chỉ giai được
   **3-5 tập đầu** kể cả phim `pay_type: 0` — đây là cửa tài khoản nên nguồn đã bật `enabledCookieJar` + `loginUrl`,
   **chưa đo lại sau khi người dùng đăng nhập**, và chưa có ai bấm play thật (`legado/skill/experience.md` §26).
-- Cả **19** nguồn ở đây là **bản sao file** trừ năm nguồn tự dựng/chỉnh sâu (`metruyenaudio`, `tutienhoi`,
-  `hongguoduanju`, khám phá của `twkan`, bản Việt hoá `alicesw-com`); muốn chắc phải
+- **25** nguồn ở đây thì **19** là bản sao file từ `novela-md3`, còn **6** nguồn repo này tự dựng hoặc chỉnh sâu
+  (`metruyenaudio`, `tutienhoi`, `hongguoduanju`, khám phá của `twkan`, bản Việt hoá `alicesw-com`, bản tách
+  `sang-tac-viet-cn`); muốn chắc phải
   test lại qua dịch vụ web 1122/1123 bằng
   `../skill/devtools/scripts/bridge_debug.py`.
 - `twkan.json` (order 1): khám phá mới thêm đã cài vào DB máy và đo thật qua cầu nối — cả 5 tab xếp hạng + một số tab

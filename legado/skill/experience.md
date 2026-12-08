@@ -1277,3 +1277,25 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   **== file**, `node --check` **11/11**, Search và chuỗi Info → Toc → Content chạy nguyên. Chưa có ảnh màn hình
   sau sửa — xác nhận thị giác thuộc về người dùng.
 
+- **Vòng 5 (08-12, "test độ tải rồi thiết kế giới hạn cho nguồn sangtacviet"):** đo thật cho thấy mỗi chương phải tải
+  lại **cả bộ từ điển** `namesys.php?host=&book=` — **180 344 B** thô, **13 269 B** sau `JSON.stringify`, **704** mục —
+  trong khi chương chỉ dài vài KB. Thiết kế chốt: cache từ điển ngay trong `loginInfoMap` dưới khoá
+  `ns_<host>_<bookid>`, giá trị `"<timestamp>|<json>"`, TTL **43 200 000 ms** (12 giờ), cộng tường lửa thời gian thật
+  `OVER(9000)` trong vòng thử lại. **Không** đặt `concurrentRate`: fork này tự nhịp ~1,5 s cho mọi request nếu trường
+  đó khác rỗng (đo trên máy), để trống khoá là cách nhanh nhất. Đọc cache phải kiểm tra cả `typeof` từng giá trị:
+  payload hỏng/không phải object thì bỏ, đếm số mục rồi mới nhận (`_nk>32`). Khi cache HIT thì văn bản **giống hệt**
+  bản không cache (same `OUT len` + FNV hash trên cả nhánh Việt lẫn nhánh Hán) và bớt **1 request ~180 KB** mỗi
+  chương. Cú pháp Rhino đã trả giá: `return` ở cấp cao nhất của khối `@js:` là **`EvaluatorException: invalid return`**
+  ngay lúc compile, còn `new Function` của Node thì không phát hiện được — phải để biểu thức cuối làm giá trị hoàn
+  thành.
+- **Vòng 6 (08-12, "tách nguồn sangtacviet làm hai, vì chọn tiếng Việt vẫn ra chữ Hán"):** hai lớp lỗi chồng nhau.
+  Lớp nhãn: `LV()`/đoạn dò ngôn ngữ thử theo thứ tự **biến nguồn → `loginInfoMap['lang']` → `java.get('stv_lang')`**,
+  nên một giá trị cũ ở bất kỳ kênh nào **thắng** ô chọn trong `loginUi` — người dùng chọn đúng "Tiếng Việt" vẫn ra
+  chữ Hán. Lớp sâu: cookie jar của app giữ `transmode=chinese` **theo host** (đo `java.getCookie`), mà rule **không
+  xoá được**: `java.clearCookie` thiếu; xoá bằng `document.cookie` trong `java.evalWebView` thì jar **không nhúc
+  nhích** (bằng chứng WebView ≠ jar: WebView có `PHPSESSID`/`_ac` nhưng không có `transmode`); tự gửi header
+  `Cookie: … transmode=;` thì **thua** vì app nối cookie jar vào **sau** header (chữ Hán vẫn 79%). Bài học quy
+  trình: trước khi sửa UI, phải đo **kênh nào thật sự thắng**; và khi site nhớ trạng thái trong cookie mà app không
+  cho xoá, lối duy nhất là **đổi host** hoặc **đổi nguồn** (`bookSourceUrl` là khoá DB, thêm vạch `/zh` là có nguồn
+  riêng với `loginInfoMap` riêng mà vẫn chung cookie). Tách nguồn cũng là cách tốt nhất để người dùng không thể
+  đặt nhầm ngôn ngữ: mỗi nguồn một hành vi cố định, tên nguồn hiện ngay trên kệ.
