@@ -98,10 +98,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **130 093 B**, **30** heading (`## 0`, `## 0.1`, `## 1`…`## 30`, không có §20–§21) — mục kế
-  tiếp là **§31**, ghi theo khuôn §0.
-- Tổng byte folder: **268 381 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **211 579 B** / **19** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
+- `experience.md`: **140 038 B**, **31** heading (`## 0`, `## 0.1`, `## 1`…`## 31`, không có §20–§21) — mục kế
+  tiếp là **§32**, ghi theo khuôn §0.
+- Tổng byte folder: **285 494 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **264 498 B** / **23** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
   do đổi link nội bộ khi gộp folder, phần còn lại do bỏ hẳn tài liệu đăng chợ của lane đã gỡ.
-- Lane nguồn của repo này: `legado/books` **24** JSON / **426 907 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **24** JSON / **445 745 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.

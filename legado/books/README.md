@@ -17,17 +17,17 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 08-12-2026, sau khi Việt hoá bản `alicesw` đang cài trong app)
+## Trạng thái hiện tại (đo 08-12-2026, sau khi Việt hoá `alicesw` và dựng lại `sang-tac-viet` theo bản trong APK)
 
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **24**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **426 907 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **1043** |
+| Byte JSON trong folder | **445 745 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
 | Chỗ `{{page}}` cộng dồn | **792** |
-| Khối `@js:` cộng dồn | **254** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **21/24** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com` dùng `@js:`) |
-| `sources.json` root | **436 300 B**, **24** phần tử |
+| Khối `@js:` cộng dồn | **258** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/24** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com` và `sang-tac-viet` dùng `@js:`) |
+| `sources.json` root | **455 154 B**, **24** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -40,6 +40,23 @@ bỏ trống (`alicesw`, `sang-tac-viet`).
 (fork chỉ chạy URL đầu tiên, không có UI chọn sub-source) và **không** bằng biến nguồn (`ReferenceError`); mà bằng
 đuôi từ khoá: `truong sinh#tuan`, `tu tien#moi`, `truong sinh#khong`. Không ghi gì = **lượt đọc tổng** (`sort=view`).
 Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
+
+**Từ 08-12, `sang-tac-viet.json` là gương của DB máy** (07-12 trở về trước repo giữ bản miền `sangtacviet.com`,
+khác bản đang chạy ở **15/25** trường). Hai thứ mới, đều đã đo trên máy qua cầu nối:
+
+- **Màn đăng nhập có ô tài khoản / mật khẩu** (`loginUi`: `select` tên miền + `text` + `password` + 6 nút).
+  Web đòi captcha **trước khi** kiểm mật khẩu (`POSTCODE=200`, `POSTBODY=captcha`, đo **hai lần** trên chính mạng
+  điện thoại, bằng đúng credential người dùng lưu trong form), nên nút "Đăng nhập" thử POST rồi báo thật và mở
+  **trình duyệt trong app** để người dùng tự tick ô captcha ở đó. Nhúng nguyên ô captcha vào form thì không được:
+  từ `loginUrl` chỉ với tới `java.startBrowser` (cửa sổ riêng) và `java.evalWebView` (WebView ẩn, nạp trang
+  trắng, timeout 10 s), mà widget captcha lại cần người bấm thật.
+  Nút "Kiểm tra đăng nhập" in tên nhân vật + cảnh giới ra toast; nút "Đăng xuất" gọi thật `ajax=logout`
+  (server trả `success`) rồi xoá credential, nên trạng thái Khám phá quay về "Chưa đăng nhập" chứ không kẹt
+  trong cookie. Chi tiết ràng buộc `java.post` / binding không tồn tại: `references/03` §H.
+- **Hai chip trạng thái tài khoản đầu màn Khám phá**: chưa đăng nhập thì **đúng một** chip "Chưa đăng nhập",
+  chip cảnh giới **không hiện**; đã đăng nhập mới có chip tên nhân vật + chip "Cảnh giới: …" (và cảnh giới chỉ
+  hiện khi đọc được thật). Chạy thật ra **68** tab (66 tab cũ + 2 chip), `{{page}}` vẫn sống nguyên trong URL do
+  `@js:` sinh. Giá: mỗi lần tải Khám phá thêm một request ~32-105 KB. `experience.md` §31.
 
 **`twkan` vừa có Khám phá (07-12)** — nguồn này từ trước tới nay chạy được Tìm kiếm / Đọc nhưng `enabledExplore: false`
 và `exploreUrl` rỗng. Sandbox gọi thẳng là bị Cloudflare chắn `403`, nên toàn bộ khảo sát đo qua cầu nối trên máy thật
@@ -63,8 +80,9 @@ này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `h
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
 mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`).
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**20 578 B**) đã **lệch** so với bản gốc ở `novela-md3` vì thêm
-cơ chế sắp xếp lúc tìm kiếm vào `searchUrl` (07-12); các nguồn khác vẫn nguyên trạng.
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**39 416 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
+nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 
@@ -81,10 +99,11 @@ Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo th�
 | `talebed.json` | **4** | `checkKeyWord` và `ruleSearch.checkKeyWord` |
 | `manga18fx.json` | **3** | ba emoji `U+1F525`, `U+1F38C`, `U+1F4DA` trong nhãn tab của `exploreUrl` |
 | `twkan.json` | **28** | `ruleContent.replaceRegex` (26 — các chuỗi watermark tiếng Trung site chèn vào cuối chương), `bookSourceGroup` (2); `bookSourceName` là `Twkan` ASCII vì cầu nối không giữ tên chữ Hán, 25 nhãn tab và `bookSourceComment` cũng Latin nên **0** |
-| `sources.json` (root, sinh tự động) | **624** | tổng hợp từ các nguồn trên (621 CJK + 3 emoji) |
+| `sang-tac-viet.json` | **9 CJK + 3 emoji** | `bookSourceComment` (4 CJK), `variableComment` (5 CJK + 3 emoji — nhãn lựa chọn của biến nguồn, không phải chữ repo viết); `exploreUrl` **0** theo định nghĩa emoji `> U+1F000` nhưng có **12** ký tự `U+2606` (ngôi sao rỗng) quây quanh nhãn tab "Trang chủ" — lấy nguyên từ bản trên máy |
+| `sources.json` (root, sinh tự động) | **636** | tổng hợp từ các nguồn trên (630 CJK + 6 emoji; nhiều hơn books **16** CJK vì `lcread` + `nmkl` được dump ra ký tự thật) |
 
 Hai nguồn khác vẫn giữ nguyên escape `\uXXXX` nên file là ASCII thuần dù giá trị sau parse có chữ Hán:
-`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
+`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **8** file JSON là nơi duy nhất báo
 CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mới.
 
 ## Việc còn nợ trên dữ liệu nguồn

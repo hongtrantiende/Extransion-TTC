@@ -1,6 +1,6 @@
 # Book source Legado
 
-## Trạng thái (đo 08-12-2026, sau khi Việt hoá bản `alicesw` đang cài trong app)
+## Trạng thái (đo 08-12-2026, sau khi Việt hoá `alicesw-com` và làm lại `sang-tac-viet` theo bản trong APK)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
@@ -8,19 +8,22 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **426 907 B** |
-| Aggregate `sources.json` (root) | **436 300 B**, **24** phần tử |
+| Byte JSON `legado/books/*.json` | **445 745 B** |
+| Aggregate `sources.json` (root) | **455 154 B**, **24** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn | **1043** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
-| Khối `@js:` | **254** |
-| Nguồn dùng `exploreUrl` mảng JSON | **21/24** |
+| Khối `@js:` | **258** (đếm số lần xuất hiện `@js:` trong mọi chuỗi của file, không tính `<js>`) |
+| Nguồn dùng `exploreUrl` mảng JSON | **20/24** (hai nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **1043** là tab tĩnh đếm trong file. Nguồn `alicesw-com` không có tab tĩnh: `exploreUrl` của nó là một khối
-`@js:` tự dựng **50** tab từ API (danh mục, bảng xếp hạng, nhãn tự chọn) mỗi lần màn Khám phá tải.
+Số **977** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
+chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
+đăng nhập). Với hai nguồn này,
+mỗi lần màn Khám phá tải là một lần chạy JS, nên số tab **không** đếm được bằng cách đọc file.
 
 ## Vị trí
 
@@ -56,7 +59,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
 đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
-**24** nguồn (**426 907 B**).
+**24** nguồn (**445 745 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -280,6 +283,105 @@ giờ render — lỗi có sẵn của nguồn (được `try/catch` nuốt), kh
 hạng động **20** sách; tab kho sách **20**; chuỗi Info → Toc (**13-14** chương) → Content ra đoạn văn thật;
 `node --check` **17/17** khối JS sạch. `bookSourceName` có dấu tiếng Việt **sống sót** qua cầu nối (khác §29 — chỗ đó
 chỉ chữ Hán bị thay), nên repo ghi `Alicesw - Ái Lệ Thư Ốc` đúng như DB.
+
+### Màn đăng nhập có ô tài khoản + dòng trạng thái ở Khám phá (`sang-tac-viet`, 08-12)
+
+Người dùng muốn `sangtacviet` làm được hai việc: **màn đăng nhập có ô tài khoản / mật khẩu** rồi bấm Đăng nhập,
+và **Khám phá hiện tên nhân vật + cảnh giới** khi đã có phiên (kiểu mà `alicesw` đang làm).
+
+**Bài học đầu tiên của đợt này là về base, không phải về JS.** Repo đang giữ một bản `sangtacviet` khác hẳn bản
+trong APK: `bookSourceUrl` là `https://sangtacviet.com` trong khi máy chạy `http://14.225.254.182` (miền gốc,
+và cũng là giá trị `select` trong `loginUi`). Đối chiếu từng trường: **15/25** trường khác nhau (`header`,
+`ruleExplore`, `ruleSearch`, `ruleToc`, `ruleContent`, `ruleBookInfo`, `searchUrl`, `loginUi`, `variableComment`,
+`bookSourceComment`, `customOrder`, `lastUpdateTime`…), tức bản trong repo **không** phải bản người dùng đang đọc — đúng cái bẫy §30 ("khi người dùng nói nguồn trong app, đọc DB trước"). Đợt trước `705d90f` dựng lại lane từ file
+miền `sangtacviet.com` nên build V4 (IP + `server select` + từ điển tên) bị mất khỏi repo. Vì vậy:
+**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 39 416 B), mọi sửa đổi làm trên bản đó.
+
+### Đăng nhập: form có thật, nhưng web chặn bằng captcha
+
+`POST <mien>/index.php` với thân `ajax=login&ngmar=lgin&username=<tk>&psw=<mk>` và
+`Content-Type: application/x-www-form-urlencoded` (đọc thẳng từ `loginstv()` trong trang chủ). web trả một trong
+ba dạng: `success`, `captcha`, hoặc **câu chữ tiếng Việt** giải thích lý do. Trang web chỉ mở modal
+`href='#' onclick='openloginmodal()'` — không có trang `/login` riêng (`/login` và `/dang-nhap` đều `404`).
+
+Đo trên máy thật (key Khám phá, `java.post` chạy trong app, đúng mạng của người dùng, dùng chính credential đã
+nhập vào form): **`POSTCODE=200` + `POSTBODY=captcha`**. Sandbox cũng ra `captcha` trên cả hai miền. Nghĩa là web
+đòi captcha **trước cả khi kiểm mật khẩu**, nên không có đường đăng nhập thuần HTTP từ form. Kết luận thiết kế:
+
+- Giữ form tài khoản / mật khẩu (app **có** lưu hai khoá vào `getLoginInfoMap()` — đo: `keys=server,user,psw`).
+- Nút "Đăng nhập" vẫn thử POST thẳng: nếu web nới captcha thì đăng nhập một chạm, còn hiện tại thì báo rõ và
+  **tự mở trình duyệt trong app** để người dùng điền lại (đường này đã chứng minh được: cookie WebView rơi vào
+  jar của app, nên `java.ajax` đọc được hồ sơ đã đăng nhập).
+- Nút "Kiểm tra đăng nhập" in đúng tên nhân vật + cảnh giới ra toast, để biết phiên đã vào app chưa.
+- Nút "Đăng xuất" gọi thật `POST <mien>/index.php` thân `ajax=logout` — đo từ sandbox: server trả đúng chữ
+  `success` cho cả GET lẫn POST, kể cả khi không có phiên. Đây là cách **duy nhất** xoá được trạng thái đăng nhập,
+  vì fork này **không có** `java.clearCookie`; sau cú gọi đó `GET /user/0/` mất `id="dsname"` nên chip tự quay về "Chưa đăng nhập".
+
+`loginUi` mới (**9** mục): `select` miền + `text` tài khoản + `password` mật khẩu + 6 nút (Đăng nhập, Kiểm tra đăng nhập, Đăng xuất, Mở web để đăng nhập + captcha, hai nút đổi ngôn ngữ đọc). **Type `select` là hợp lệ** và đang chạy thật trên máy — tài liệu `references/03` trước đó chỉ ghi `text`/`password`/`button` là thiếu. Nhãn hiển thị đặt trong `viewName` dạng chuỗi JS có dấu nháy (`"'Tài khoản (phân biệt hoa thường)'"`), `name` mới là khoá để JS đọc (`result.get('user')`). Hai nút ngôn ngữ bỏ ký tự pictograph (ma chược + cờ) theo chính sách "0 icon" của lane.
+
+Ràng buộc của fork đo được trong lượt này (`typeof` ngay trên máy):
+
+| Ràng buộc | Hệ quả |
+|---|---|
+| `java.post(url, body, header)` **không nhận object JS**: `ClassCastException: org.mozilla.javascript.ConsString` | phải dựng `new Packages.java.util.HashMap()` và bọc `String()` mọi giá trị nối chuỗi |
+| `bookList` dạng `@js:` phải trả **ArrayList thật** | chuỗi JSON hay mảng JS đều chết (`String cannot be cast to java.util.List`) — y như §29 đã ghi cho `chapterList` |
+| `java.clearCookie`, `java.refreshExplore`, `refreshContent`, `refreshBookInfo`, `copyToClip` **không tồn tại** | mọi lời gọi kiểu này phải bọc `try/catch` và toast phải nói thật — `alicesw` cũng đang gọi `refreshExplore` trong `try/catch` nên không ai thấy chết. Muốn "đăng xuất" thật thì gọi endpoint logout của chính site |
+| `java.startBrowser(url, title)` **có** (`typeof` = `function`, `.length` = `0` vì Java method overload) | đó là đường duy nhất để người dùng tự giải captcha trong app; khối login gọi nó mà không nổ, nhưng chưa ai nhìn màn hình để xác nhận cửa sổ hiện ra |
+| `java.getCookie`, `getVerificationCode`, `notify`, `readFile` thì có | ghi lại để đừng đi probe lần nữa |
+| `source.getLoginInfoMap / putLoginInfo / removeLoginInfo / getLoginInfo / removeLoginHeader / getVariable` đều có | đủ để form tự lưu/xoá credential mà không cần nút "Lưu" riêng |
+
+
+### Dòng trạng thái tài khoản trong Khám phá
+
+Nguồn này không có token, trạng thái chỉ nằm ở cookie jar (`enabledCookieJar: true`), nên cách duy nhất để biết
+là gọi lại chính trang cá nhân. Luật hiển thị chốt theo yêu cầu của người dùng: **chưa đăng nhập thì chỉ một chip
+"Chưa đăng nhập", chip cảnh giới biến mất; cảnh giới chỉ hiện khi hồ sơ có `id="dsname"`** — nên nhánh đã-đăng-nhập
+mà parse không ra cảnh giới thì im lặng, không còn chip "Đã đăng nhập (không đọc được cảnh giới)":
+
+```text
+GET <mien>/user/0/        (0 = "chính mình"; co cookie -> ho so, khong cookie -> loi chao)
+
+Chua dang nhap : co "chưa đăng nhập", KHONG co id="dsname"     (31 912 B)
+Da dang nhap   : span id="dsname"  = ten nhan vat (kem usid)
+                 span max-width:300px = ton / phai (co the rong)
+                 chu tran truoc <br> = CANH GIOI
+                 span class="user-culti-speed" = toc do tu luyen
+                 span class="user-status-text" = dang lam gi
+```
+
+Markup đã đăng nhập lấy được **không cần máy thật**: hồ sơ người khác là trang công khai, nên `/user/1/`
+(`NVBAlone` — `Thông Thần Tứ Trọng`), `/user/2/`, `/user/100/` làm fixture, `/user/4543/` cho nhánh "không đọc
+được gì". Ba chỗ phải xử lý cẩn thận:
+
+1. **Dòng cảnh giới là text trần.** Cắt từ `</span>` của `dsname` tới `user-culti-speed` rồi lấy dòng không rỗng
+   cuối cùng. Nếu cắt nguyên `indexOf("user-culti-speed")` thì mảnh thừa lại là `<span class="` (tag hở, chưa có
+   `>`), regex xoá tag bỏ qua, chip mang luôn markup. Chốt: `cut = tail.lastIndexOf("<", cut)` + loại dòng chứa `<`.
+2. **Biệt hiệu lẫn entity kiểu cũ**: `/user/2/` trả `Hắc Điếm L&atilde;o Bản`, nên bảng giải mã phải phủ tên
+   Latin-1 (`atilde`, `ecirc`…) **và** dạng số `&#7865;` / `&#x1EBF;`.
+3. **Chip trạng thái dùng URL rỗng** — cùng khuôn `push(nhan, "", 1)` của `alicesw`: đầy hàng
+   (`layout_flexBasisPercent: 1`) + `layout_wrapBefore` để tự xuống dòng, bấm vào không tải gì. **66** tab cũ được
+   chuyển nguyên khối vào mảng `STATIC` bên trong JS (`title`/`url`/`style` khớp tuyệt đối từng phần tử), chỉ thay
+   tiền tố `{{String(source.getLoginInfoMap()…)…}}` bằng biến `B` dựng lại từ `getLoginInfoMap().get('server')`.
+
+Cái giá: mỗi lần mở Khám phá thêm **một** request ~32-105 KB HTML (hồ sơ lớn hơn nhiều trang danh sách).
+
+### Số đo chốt (08-12, trên máy qua cầu nối)
+
+`exploreUrl` 12 734 → **9 340** ký tự, `loginUi` 793 → **1 409** (**9** mục), `loginUrl` 40 → **6 857**; chữ Hán
+**0**, emoji **0**, `##` **0**. Chạy thật trên máy (probe dựng `ruleExplore.bookList` bằng đúng khối JS của
+`exploreUrl`): **68** tab, chip `0 = "Hồng Trần Tiên Đế."`, chip `1 = "Cảnh giới: Phong Vương Tứ Trọng"`, chip `2`
+vẫn là tab "Trang chủ" với `…&p={{page}}` — tức `{{page}}` sống nguyên trong URL do `@js:` sinh ra. Đầu lượt, cùng
+hai chip đó là `@u_296323` + "Cảnh giới: Hiển Thánh Nhị Trọng": khi tài khoản chưa đặt biệt hiệu thì `dsname` chứa
+định dạng `@u_<usid>`, và người dùng đã đổi biệt hiệu + cảnh giới trên web ngay trong lượt nên số đo đổi theo —
+chứng minh chip đọc đúng trang thật chứ không phải chuỗi cứng. Probe cũng chạy thật `STV_login()` bằng credential
+đang lưu trong `getLoginInfoMap()`: header `HashMap` **không nổ** `ConsString`, server trả `captcha` (lần thứ hai,
+xác nhận lại phát hiện ở trên), toast hiện đúng lời giải thích và `java.startBrowser` được gọi mà không ném exception.
+Hồi quy sau khi cài bản chót: tab Khám phá **48** sách, Tìm kiếm **48**, chuỗi Info → Toc → Content chạy suốt cho cả
+hai luồng. Offline: harness Node 15 ca (67 tab khi chưa đăng nhập / lỗi mạng, 68 khi đã đăng nhập, **0** chip rò
+markup, `STV_out` hai nhánh `success`/khác), `node --check` **11/11** khối JS, `POST /saveBookSource → 200`.
+Chưa xác nhận bằng mắt: cửa sổ trình duyệt nội bộ hiện ra sau cú `startBrowser`, và chip "Chưa đăng nhập" trên máy
+người dùng (đo nhánh này bằng fixture `/user/0/` chưa cookie, không dám bấm Đăng xuất thật vì sẽ mất phiên của họ).
+
 
 ## Aggregate
 

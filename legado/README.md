@@ -7,12 +7,12 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§30), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **24** nguồn, **426 907 B** JSON |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§31), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **24** nguồn, **445 745 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 08-12-2026): **57 file / 748 484 B** — `skill/` **27 file /
-268 381 B**, `books/` **25 file / 436 721 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 08-12-2026): **57 file / 786 986 B** — `skill/` **27 file /
+285 494 B**, `books/` **25 file / 458 110 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
 Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**436 300 B**, **24** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
@@ -23,7 +23,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**436 
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
 4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (24 nguồn, **1043** tab khám phá tĩnh, **792** chỗ `{{page}}`).
-5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§31**.
+5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§32**.
 
 ## Kiểm tra
 

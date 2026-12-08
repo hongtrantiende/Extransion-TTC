@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **24** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` 08-12)
+# 09 — Kho nguồn Legado: **24** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,19 +9,20 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **24** | **426 907** |
+| `legado/books/*.json` | **24** | **445 745** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **436 300** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **455 154** |
 
-Đo trong nội dung JSON: **1043** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
-`exploreUrl`), **254** khối `@js:`; **21/24** nguồn đặt
-`exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`, còn
-`alicesw-com` sinh tab bằng `@js:` nên **0** tab tĩnh — chạy thật ra **50** tab (đo 08-12).
+Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
+`exploreUrl`), **258** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
+tính `<js>`); **20/24** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng
+khuôn chuỗi `Tên::URL`, còn **hai** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
+**50** tab) và `sang-tac-viet` (chạy thật ra **68**: **66** tab cũ + **2** chip tài khoản).
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
 |---|---|---|---:|---:|---|
 | `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | 20 | -10 | nhiều `@js:` nhất (**29**), nguồn chữ Hán→Việt có bộ từ điển tên |
-| `sang-tac-viet.json` | Sangtacviet | sangtacviet.com | 66 | -1 | nội dung qua `java.evalWebView` (`references/04` lớp 7), `lastUpdateTime` = 0, sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28) |
+| `sang-tac-viet.json` | Sáng Tác Việt | **14.225.254.182** (miền gốc, chọn được trong `loginUi`) | 0 tĩnh / **68** động | 13 | gương của DB máy (từ 08-12); nội dung qua `java.evalWebView` (`references/04` lớp 7), sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28), Khám phá có **chip tên nhân vật + chip cảnh giới** (chưa đăng nhập thì đúng một chip "Chưa đăng nhập", không có chip cảnh giới), đăng nhập form nhưng web **đòi captcha** nên lùi sang trình duyệt trong app, đăng xuất gọi `ajax=logout` (`experience.md` §31) |
 | `sto9.json` | Sto9 | sto9.com | 20 | 0 | Cloudflare, 4 lỗi chỉ máy thật lộ (`references/08`) |
 | `talebed.json` | Talebed | www.talebed.com | 37 | 0 | tab không phân trang (`experience.md` §15), 26 khối `@js:` |
 | `topxx.json` | Topxx | topxx.vip | 28 | 0 | nhóm `Video 18+` |
@@ -58,6 +59,32 @@ dung thì phải bắt đầu bằng `@js:`. Xem `scripts/catalog.py` `validate_
 
 **Quy ước đặt tên (đã chốt, đừng bàn lại):** `bookSourceName` = nhãn chính của domain, viết hoa chữ cái đầu, giữ phần
 còn lại; thương hiệu thật (kể cả chữ Hán) nằm trong `bookSourceComment`, không nằm ở tên.
+
+**`sang-tac-viet` là gương của DB máy (08-12).** Trước đợt này repo giữ một bản khác: tên `Sangtacviet`,
+domain `sangtacviet.com`, `exploreUrl` mảng **66** tab, `loginUi` chỉ có một nút `java.startBrowser`. Bản người dùng
+đang thật sự chạy (lấy từ `GET /getBookSource`) lại là build V4: domain `http://14.225.254.182`, `header` là
+`@js:` suy miền từ `getLoginInfoMap().get('server')`, `ruleExplore.kind`/`ruleSearch.kind` là `@js:`, `loginUi` có
+`select` tên miền. Đối chiếu: **15/25** trường khác nhau. Từ 08-12 file trong repo **là** file trong máy, và mọi
+đo đạc ghi trong tài liệu lấy từ máy. Bài học "đọc DB trước khi sửa nguồn người dùng đang chạy" lặp lại lần hai
+(`experience.md` §30 → §31).
+
+**Khám phá có dòng trạng thái tài khoản (08-12).** Nguồn không có token, trạng thái nằm trong cookie jar
+(`enabledCookieJar: true`), nên chip dựng bằng cách gọi `GET <mien>/user/0/` rồi parse markup:
+`span#dsname` = tên nhân vật, dòng **trần** trước `<br>` = cảnh giới, `span.user-culti-speed` = tốc độ tu luyện.
+Chip dùng URL rỗng + `layout_wrapBefore` (khuôn `alicesw`), nên không bấm được và cũng không tải gì. Được **68**
+tab khi đã có phiên, **67** khi chưa đăng nhập hoặc không đọc được trang. Bẫy phải xử lý: cắt tới
+`user-culti-speed` để lại tag hở `<span class="` (phần tử rò markup) — cắt thêm bằng `lastIndexOf("<", cut)`;
+biệt hiệu chứa entity kiểu cũ (`L&atilde;o`) — cần bảng giải mã cả tên lẫn số. Fixture lấy từ **hồ sơ công khai**
+của người khác (`/user/1/`, `/user/2/`, `/user/100/`), nên kiểm offline được mà không cần tài khoản ai.
+
+**Form đăng nhập nhưng cửa vẫn là captcha (08-12).** `loginUi` giờ có `text` tài khoản + `password` mật khẩu
+(app tự lưu vào `getLoginInfoMap()`), nút "Đăng nhập" gọi `POST <mien>/index.php` với
+`ajax=login&ngmar=lgin&username=…&psw=…`, nút "Kiểm tra đăng nhập" in tên + cảnh giới, nút "Xoá phiên" gọi
+`removeLoginInfo()`. Đo trên máy thật (qua probe `ruleExplore.bookList`, dùng chính credential đã lưu):
+`POSTCODE=200`, `POSTBODY=captcha` — web đòi captcha **trước khi** kiểm mật khẩu, nên form không tự đăng nhập được;
+nút bấm sẽ báo đúng như vậy rồi mở trình duyệt trong app. Ràng buộc engine học được: `java.post` cần header là
+`java.util.HashMap` value đã bọc `String()`, và `java.clearCookie` / `refreshExplore` / `copyToClip` **không tồn tại**
+trong fork này.
 
 **Sắp xếp khi tìm kiếm (07-12, đã đính chính):** ba đường đều được đo trên máy thật cho cùng một nhu cầu "chọn
 tổng lượt đọc lúc tìm". (1) `searchUrl` nhiều nhãn `Nhan::URL&&…`: app **chỉ chạy URL đầu tiên**, fork không có chỗ

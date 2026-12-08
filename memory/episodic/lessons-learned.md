@@ -414,3 +414,77 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Fix**: Before translating any string that renders in the app, ask whether the app sends that string back to the
   API. If yes, add a display-only lookup table (here `ASW_vi` in `jsLib`, 43 entries, Chinese keys to Vietnamese
   values, zero Chinese values) and leave the query text untouched.
+
+## 2026-12-08
+### A user's "the source in my app" is a database row, not a repository file
+- **Discovery**: Work on `sangtacviet` was built on `legado/books/sang-tac-viet.json` and only failed at install time:
+  `GET /getBookSource?url=https://sangtacviet.com` answered `isSuccess:false`, and the phone was actually running a
+  different build of the same site under `bookSourceUrl` `http://14.225.254.182`. Field-by-field diff showed 15 of 25
+  keys different, including every rule block, `exploreUrl` and `loginUi`. This was the second time the same trap fired
+  in this lane, and this time the whole feature plus its documentation had to be rewritten on the correct base.
+- **Fix**: Before touching a source the user is actively reading, list the database over the bridge, pick the real
+  `bookSourceUrl`, dump that row, and print the count of divergent fields into the documentation. If the count is
+  large, say so in the README instead of letting the next reader assume the file is canonical.
+
+### An old-timer PHP site blocks form login with a captcha checked before the password
+- **Discovery**: The `sangtacviet` login endpoint (`POST /index.php`, body `ajax=login&ngmar=lgin&username=..&psw=..`)
+  answers the literal string `captcha` for a wrong password and for a correct one alike, so there is no way to tell from
+  the response whether the credentials were valid. Reading `loginstv()` in the homepage confirmed it: three branches
+  (`success`, `captcha`, an error string), with the captcha branch firing first and the token then verified through
+  `ajax=verifycaptcha` after `ui.captcha.open(...)`. Measured on the phone over the user's own network with the
+  credentials they typed into the new form: `POSTCODE=200`, `POSTBODY=captcha`. The sandbox reached the same result on
+  both domains, so this is the site's rule, not a network artefact.
+- **Fix**: Design the form anyway - it is still where credentials get captured and persisted - attempt the direct POST
+  so a future site change lights up the button for free, then explain the block in a toast and hand off to
+  `java.startBrowser`. Never leave the user staring at a silent failure, and never claim a login succeeded because the
+  HTTP call returned 200.
+
+### Rhino keeps concatenated strings as `ConsString`, which kills `java.post` header maps
+- **Discovery**: Passing a plain JS object as the header argument of `java.post(url, body, header)` threw
+  `org.mozilla.javascript.ConsString cannot be cast to java.lang.String` - the value that blew up was a concatenation
+  (`B + '/'`), while a literal string in the same map was accepted. A second, unrelated trap in the same session: a
+  `bookList`/`chapterList` `@js:` that returned `JSON.stringify([...])` produced
+  `java.lang.String cannot be cast to java.util.List`, the same failure already documented for `chapterList`.
+- **Fix**: Build header maps as `new Packages.java.util.HashMap()` and wrap every value in `String()`. Any `@js:` rule
+  that must yield a list has to return a real `Packages.java.util.ArrayList`, never a JSON string.
+
+### Probe engine bindings with `typeof` on the device before trusting another source's code
+- **Discovery**: The new `loginUrl` called `java.clearCookie()` and `java.refreshExplore()` because the `alicesw` and
+  `ocua-vu` sources call them. A `typeof` sweep on the phone showed this fork exposes `ajax, get, post, put, getCookie,
+  log, toast, longToast, notify, readFile, startBrowser, getVerificationCode` on `java` and none of the others; on
+  `source` it exposes `getLoginInfoMap, getLoginInfo, putLoginInfo, removeLoginInfo, removeLoginHeader, putLoginHeader,
+  getVariable, getBookSourceUrl`. Those calls survived only because they were inside `try/catch`, so a promised
+  "cookie cleared" message was a lie.
+- **Fix**: Enumerate the bindings once per fork version and keep the inventory in `references/03`. Where a capability is
+  missing, write the toast to describe what actually happened instead of what the rule tried to do.
+
+### A status chip needs an empty URL, and profile text must be cut back to the last tag
+- **Discovery**: Explore offers no "section header" concept, so a header row has to be a real tab. A tab with
+  `url: ""` renders, occupies a full row via `layout_flexBasisPercent: 1` plus `layout_wrapBefore: true`, and loads
+  nothing when tapped. Parsing the profile page had its own trap: taking the text between the `user-culti-speed`
+  marker and the next `<`-less boundary leaked markup into the chip (`... Hien Thanh Nhi Trong <span class="`), and the
+  nickname came back mixed with legacy HTML entities (`&atilde;`, `&#7865;`) that a UTF-8-only decoder leaves broken.
+- **Fix**: For markup-adjacent text extraction, `lastIndexOf("<", cut)` after the `indexOf(marker)` and reject any
+  segment still containing `<`. Decode HTML entities through both a Latin-1 name table and numeric forms, decimal and
+  hex. Public profile pages of any signed-in user make a fine test fixture for a logged-in layout, so no account is
+  needed to build a login-state UI.
+
+### Logging a user out when the fork has no cookie-clearing binding
+- **Discovery**: `source.removeLoginInfo()` empties the login form but does not end the session - Legado keeps the
+  cookie jar per source (`enabledCookieJar`), and this fork exposes no `java.clearCookie`, so every cookie-driven
+  feature (the Explore status chips here) kept reporting "signed in" after the user pressed "Xoac phien". The site
+  itself turned out to have the missing piece: `POST /index.php` with body `ajax=logout` answers the literal
+  `success`, and the profile page then loses its `id="dsname"` marker. Found by trying the obvious param names from
+  the sandbox rather than by reading the site, since no logout string appears anywhere in the homepage or `ui.js`.
+- **Fix**: When a source needs a logout, look for the site's own logout endpoint and call it through `java.post` so
+  the app's cookie jar carries the session, and only then clear stored credentials. Also make display rules depend
+  on the parsed page state rather than on stored fields, so a chip cannot claim a session that no longer exists.
+
+### A login status row in Explore has to be silent about what it cannot read
+- **Discovery**: The first build emitted a fallback chip ("Da dang nhap (khong doc duoc canh gioi)") whenever the
+  realm line was missing, which the user read as a bug: the realm chip must simply not exist when there is no
+  session, and must stay quiet when the realm cannot be parsed. Long explanatory chip titles were also rejected -
+  the logged-out row is the first thing seen when the tab opens, so it has to read as one short phrase.
+- **Fix**: Put every secondary chip inside the signed-in branch, guard them with the parsed value being non-empty,
+  and keep the primary chip title short ("Chua dang nhap"). Detailed explanations belong in the login screen
+  toasts, not in tab titles.

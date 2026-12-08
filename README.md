@@ -2,22 +2,22 @@
 
 Xưởng làm **nguồn đọc** cho app Legado và fork Novela, tổ chức thành hai lane: nguồn sách và nguồn RSS.
 
-Hiện trạng 08-12-2026: `legado/books` có **24** book source (**426 907 B**), `legado/rss` có **2** RSS source
+Hiện trạng 08-12-2026: `legado/books` có **24** book source (**445 745 B**), `legado/rss` có **2** RSS source
 (**18 948 B**); `sources.json` ở root là aggregate **24** phần tử (**436 300 B**).
 
 ## Cấu trúc
 
 ```text
 legado/
-  skill/                     MỘT thư mục skill Legado (27 file / 268 381 B): hub, experience.md,
+  skill/                     MỘT thư mục skill Legado (27 file / 285 494 B): hub, experience.md,
                              references/01-11, templates/, creation/, devtools/
-  books/                     24 book source <slug>.json       (426 907 B) + README
+  books/                     24 book source <slug>.json       (445 745 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
-docs/                        kien thuc du an: legado/, project/  (6 file / 60 065 B)
-memory/                      log lich su agent (4 file / 93 919 B, khong phai nguon chuan)
+docs/                        kien thuc du an: legado/, project/  (6 file / 70 866 B)
+memory/                      log lich su agent (4 file / 103 678 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 9 693 B  — tổng cả repo: 83 file / 55 323 928 B
+.agents/                       2 file / 9 693 B  — tổng cả repo: 83 file / 55 401 846 B
 sources.json                 aggregate book source ở root — 24 phần tử / 436 300 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
@@ -31,7 +31,7 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Tra kho nguồn đang có (24 nguồn, 1043 tab tĩnh, 792 chỗ `{{page}}`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
 | Tra cú pháp rule (`css`/`xpath`/`json`/`@js:`/`\|\|`/`&&`) | `legado/skill/creation/SKILL.md` |
 | Test nguồn trên máy thật qua dịch vụ web | `legado/skill/devtools/SKILL.md` |
-| Bài học các lượt trước (§1–§30) | `legado/skill/experience.md` |
+| Bài học các lượt trước (§1–§31) | `legado/skill/experience.md` |
 | Hiểu/sửa book source đang có | `docs/legado/books.md` |
 | Hiểu/sửa RSS source | `docs/legado/rss.md` |
 | Web khó: 403/challenge, TLS chết, captcha, chương VIP | `legado/skill/references/11-hard-sites.md` |

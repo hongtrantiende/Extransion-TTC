@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§30)
+## 0.1. Mục lục nhanh (§1–§31)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -57,6 +57,7 @@ Quy ước cứng:
 | 28 | Trên fork này, chế độ tìm kiếm phải nhét vào **chính từ khoá**, không phải nhãn hay biến nguồn (`sangtacviet`) | `references/09`, `docs/legado/books.md` |
 | 29 | Sandbox bị Cloudflare chắn thì cầu nối máy thật + `@js:` dump `String(result)` là con mắt duy nhất (`twkan`) | `references/09`, `references/11` |
 | 30 | Nhãn ô nhập trong màn đăng nhập là **khoá chính** nối `loginUi` – `loginUrl` – `ruleBookInfo.init`; tên có dấu thì cầu nối giữ nguyên (`alicesw`) | `references/09`, `docs/legado/books.md` |
+| 31 | Sửa nguồn người dùng đang chạy thì lấy base từ DB máy (15/25 trường lệch); captcha là cửa thật nên form phải lùi về WebView; header `java.post` cần `HashMap`; binding phải `typeof` trước khi tin; "đăng xuất" phải gọi `ajax=logout` của site (`sangtacviet`) | `references/03`, `references/09`, `docs/legado/books.md` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1132,3 +1133,85 @@ JSON của truyện vào `book.putVariable("ASW")`. Việc đầu tiên vì th�
   cùng domain; (2) trước khi sửa chữ trong `loginUi`/`loginUrl`, liệt kê tập khoá và so khớp ba phía; (3) mọi đợt thay
   chữ hàng loạt phải là bảng literal có đếm số lần, không phải regex mù; (4) gỡ icon thì làm trong từng string literal,
   không làm toàn file.
+
+## 31. Form đăng nhập + chip trạng thái tài khoản (`sangtacviet`, 08-12): base phải lấy từ DB, và captcha là cửa thật
+
+Bối cảnh: người dùng gửi ảnh Khám phá của `alicesw` (có dòng "chưa đăng nhập / đã đăng nhập là ai") và muốn
+`sangtacviet` làm được hai việc: **màn đăng nhập có ô tài khoản / mật khẩu** rồi bấm Đăng nhập, và **Khám phá hiện
+tên nhân vật + cảnh giới** khi đã có phiên.
+
+- **Triệu chứng 1 — sửa xong mới biết sửa nhầm file:** toàn bộ phần Chip được dựng trên `legado/books/sang-tac-viet.json`
+  của repo (`bookSourceUrl` `https://sangtacviet.com`). Khi cài lên máy thì `GET /getBookSource?url=https://sangtacviet.com`
+  trả `isSuccess:false`; liệt kê DB mới thấy nguồn người dùng thật sự chạy là build V4 với `bookSourceUrl`
+  `http://14.225.254.182`. Đối chiếu từng trường: **15/25** khác nhau (`bookSourceName`, `bookSourceUrl`, `customOrder`,
+  `header`, `loginUi`, `ruleBookInfo`, `ruleContent`, `ruleExplore`, `ruleSearch`, `ruleToc`, `searchUrl`,
+  `variableComment`, `bookSourceComment`, `exploreUrl`, `lastUpdateTime`).
+- **Triệu chứng 2 — `java.post` chết ngay lần gọi đầu:** `ClassCastException: org.mozilla.javascript.ConsString cannot
+  be cast to java.lang.String`. Header dựng bằng object JS với giá trị nối chuỗi (`B + '/'`) — Rhino giữ kiểu
+  `ConsString`, Java ép sang `String` là nổ.
+- **Triệu chứng 3 — probe trả chuỗi JSON thì app báo** `java.lang.String cannot be cast to java.util.List`
+  ở `AnalyzeRule.getElements`. Cùng họ với bẫy `chapterList` đã ghi ở §29.
+- **Triệu chứng 4 — chip trạng thái rò markup:** chip in ra `... Hiển Thánh Nhị Trọng <span class="` vì đoạn cắt
+  kết thúc giữa một tag hở.
+- **Triệu chứng 5 — tên nhân vật ra `Hắc Điếm L&atilde;o Bản`:** site trả nickname lẫn **entity HTML4 kiểu cũ**.
+- **Triệu chứng 6 — bấm "Đăng nhập" không vào được, web trả đúng chữ `captcha`:** không phải sai mật khẩu.
+- **Triệu chứng 7 — "Xoá phiên" không làm mất phiên:** nút đầu tiên chỉ gọi `source.removeLoginInfo()`, form thì sạch
+  thật nhưng Khám phá vẫn báo đã đăng nhập, vì trạng thái nằm trong cookie jar mà fork này **không** có
+  `java.clearCookie`. Người dùng nêu đúng luật mong muốn: chưa đăng nhập thì chỉ một chip "Chưa đăng nhập" và
+  **không** có chip cảnh giới.
+
+- **Số đo:** `legado/books/sang-tac-viet.json` **20 578 → 39 416 B** (25 trường); `exploreUrl` **12 734 → 9 340**
+  ký tự; `loginUi` **793 → 1 409** (**9** mục); `loginUrl` **40 → 6 857**. Trên máy: Khám phá sinh **68** tab.
+  Đầu lượt chip là `@u_296323` + `Cảnh giới: Hiển Thánh Nhị Trọng`; cuối lượt, vẫn đúng khối JS đó, chip thành
+  `Hồng Trần Tiên Đế.` + `Cảnh giới: Phong Vương Tứ Trọng` vì người dùng đi đổi biệt hiệu và cảnh giới trên web —
+  bằng chứng chip đọc trang thật chứ không phải chuỗi cứng. Chưa đăng nhập / lỗi mạng thì **67** và **không** có chip
+  cảnh giới; đã đăng nhập mà parse hụt cảnh giới cũng chỉ hiện **một** chip tên. Tab danh sách **48** sách, Tìm kiếm
+  **48**, Info → Toc → Content chạy suốt cho cả hai luồng. Đăng nhập HTTP: `POSTCODE=200`, `POSTBODY=captcha` — đo
+  **hai lần trên máy thật với đúng credential người dùng đã nhập vào form** (lần đầu qua probe, lần hai chạy thẳng
+  khối `STV_login()` đã HashMap hoá header, không nổ `ConsString`), sandbox cũng ra `captcha` trên **cả hai** miền. Trang hồ sơ đã đăng nhập **104 520 B**, chưa đăng nhập **31 912 B**.
+  Ràng buộc engine (`typeof` đo trên máy): `java` có `ajax, get, post, put, getCookie, log, toast, longToast, notify,
+  readFile, startBrowser, getVerificationCode`; **không có** `clearCookie, refreshExplore, refreshContent,
+  refreshBookInfo, copyToClip, getResponseHeader`. `source` có `getLoginInfoMap, getLoginInfo, putLoginInfo,
+  removeLoginInfo, removeLoginHeader, putLoginHeader, getVariable, getBookSourceUrl`. Sau khi người dùng điền form,
+  `getLoginInfoMap()` có đúng `keys=server,user,psw`. Đăng xuất: `POST <mien>/index.php` thân `ajax=logout` trả đúng
+  `success` (đo sandbox, cả GET lẫn POST, kể cả khi không có phiên); sau cú đó `/user/0/` mất `id="dsname"`.
+  `java.startBrowser` đo `typeof` = `function` còn `.length` = `0` (Java method nhiều overload nên Rhino không báo
+  số tham số) — gọi trong khối login không ném exception.
+
+- **Nguyên nhân thật:** (1) Lane `legado/` từng được **dựng lại từ file repo** (`705d90f`) chứ không dựng từ DB máy,
+  nên build V4 (IP + `server select` + từ điển tên) biến mất khỏi repo trong khi máy vẫn chạy nó — §30 đã cảnh báo
+  đúng việc này, và lượt này vấp lại vì bắt đầu từ `ls legado/books/` thay vì từ `GET /getBookSources`.
+  (2) Server `sangtacviet` kiểm captcha **trước** khi kiểm mật khẩu (đọc `loginstv()` trong trang chủ: ba nhánh
+  `success` / `captcha` / chuỗi thông báo; `ui.captcha.open(purpose, provider, ...)` rồi `ajax=verifycaptcha`), nên
+  không tồn tại đường đăng nhập thuần HTTP từ form — mọi "form đăng nhập trong app" cho nguồn này kết thúc ở WebView.
+  (3) `id="dsname"` là **tên nhân vật** của tài khoản; tài khoản chưa đặt biệt hiệu nên nó hiện `@u_296323` kèm
+  `usid="296323"`, còn cảnh giới là **text trần** ngay sau span `max-width:300px` (thường rỗng) và trước `<br>`.
+
+- **Đường vòng đã mất:** dựng cả tính năng Chip + docs trên bản repo miền `sangtacviet.com` rồi mới phát hiện sai
+  base (phải viết lại toàn bộ); thử `bookList` trả `JSON.stringify([...])` trước khi đọc lại §29; gọi
+  `java.refreshExplore()` / `java.clearCookie()` vì tưởng chúng tồn tại (nhìn trong `alicesw-com.json` có — nhưng
+  nằm trong `try/catch` nên chưa ai thấy chúng chết).
+
+- **Cách sửa:** (1) Trước khi sửa nguồn người dùng đang chạy, luôn `GET /getBookSources` → chọn đúng
+  `bookSourceUrl` → `GET /getBookSource?url=` (đọc `["data"]`) rồi **đếm số trường lệch** và ghi con số đó vào tài liệu.
+  (2) Đổi `exploreUrl` mảng **66** tab sang `@js:` theo khuôn: bóc tiền tố `{{String(source.getLoginInfoMap()…)…}}`
+  khỏi từng URL (kiểm **66/66** trùng tuyệt đối), nhét mảng gốc vào biến `STATIC` trong JS, dựng lại miền từ
+  `getLoginInfoMap().get('server')`, rồi `push()` chip trạng thái trước. Chip dùng **URL rỗng** +
+  `layout_flexBasisPercent: 1` + `layout_wrapBefore` → hàng đầy, bấm không tải gì (đo `{{page}}` vẫn sống trong URL
+  do `@js:` sinh). Luật hiển thị: **mọi chip phụ (cảnh giới) nằm trong nhánh đã-đăng-nhập**, chip chính khi chưa đăng
+  nhập giữ chữ ngắn ("Chưa đăng nhập") vì nó là thứ người dùng nhìn đầu tiên mỗi lần mở Khám phá. (3) Parse hồ sơ: `cut = tail.lastIndexOf("<", cut)` sau `indexOf("user-culti-speed")` và loại mọi
+  dòng chứa `<`; giải mã entity bằng bảng tên Latin-1 **và** `&#7865;` / `&#x1EBF;`. (4) Header cho `java.post`:
+  `new Packages.java.util.HashMap()` + `String()` từng giá trị. (5) Màn đăng nhập: giữ form (app tự lưu vào
+  `getLoginInfoMap()`), nút "Đăng nhập" thử POST rồi mới tới WebView, nút "Kiểm tra đăng nhập" in tên + cảnh giới,
+  nút "Đăng xuất" gọi `ajax=logout` **trước** khi `removeLoginInfo()` để phiên mất thật. (6) Probe binding bằng `typeof` **trên máy** trước khi viết luật.
+
+- **Chắt sang đâu:** `references/03` §H (viết lại: thêm `select`, `viewName` là biểu thức JS, `result.get`, header
+  `HashMap`, danh sách binding có/không, mục captcha), `references/09` (dòng `sang-tac-viet` đổi sang domain IP +
+  "0 tĩnh / 68 động" và ba đoạn mới; thêm luật nút đăng xuất + captcha), `docs/legado/books.md` (mục `sang-tac-viet`
+  08-12), `legado/books/README.md` (bảng trạng thái + ngoại lệ ký tự + ngoại lệ đối chiếu). **Áp dụng chung:** (1) "nguồn trong app" thì đọc DB trước,
+  không đọc repo; (2) fixture của tính năng đăng nhập có thể lấy từ **trang hồ sơ công khai** của người khác, khỏi cần
+  tài khoản ai; (3) chip URL rỗng là cách hợp lệ duy nhất để có dòng tiêu đề trong Khám phá; (4) site cũ kỹ thì
+  nickname lẫn entity HTML4, phải giải mã cả hai kiểu; (5) cắt HTML theo `indexOf(ten_lop)` luôn để lại tag hở —
+  lui về `<` cuối cùng; (6) binding nào cũng phải `typeof` trước khi tin, vì fork này thiếu cả `refreshExplore` lẫn
+  `clearCookie`; (7) muốn "đăng xuất" trong app thì tìm endpoint logout của site chứ đừng tin `removeLoginInfo()`;
+  (8) captcha chỉ hiển thị được ở WebView có người bấm, không tồn tại đường nhúng nó vào màn form của nguồn.
