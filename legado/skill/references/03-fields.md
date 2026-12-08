@@ -122,8 +122,11 @@ removeLoginHeader, putLoginHeader, getVariable, getBookSourceUrl`. Gọi hàm kh
 kiểm mật khẩu (đo **hai lần** trên máy thật với đúng credential người dùng lưu trong form, thêm sandbox, cả hai miền
 của `sangtacviet`) thì đường đăng nhập thuần HTTP từ form là không dùng được. Khuôn đúng (người dùng `sangtacviet` chốt sau khi xem số đo): **đừng giữ ô tài
 khoản / mật khẩu làm ngỏ vào** — màn hình đăng nhập chỉ cần nút "Mở web để đăng nhập" gọi
-`java.startBrowser(mien + '/')`, nút "Kiểm tra đăng nhập" đọc trang cá nhân, và `login()` (nút mặc định của màn
-hình) kiểm tra phiên rồi tự mở web khi chưa có. Không có đường nhúng nguyên widget
+`java.startBrowser(mien + '/')`, nút "Kiểm tra đăng nhập" đọc trang cá nhân, còn `login()` (nút mặc định của màn
+hình) **chỉ kiểm tra phiên rồi báo, không tự mở web**: mở WebView hộ người dùng là đẩy họ thẳng vào màn captcha mà
+họ không gọi. Đo 08-12: `POST /index.php` thân `ajax=login&ngmar=lgin&username=&psw=` kèm
+`Content-Type: application/x-www-form-urlencoded` trả body đúng **7** ký tự `captcha` — server đòi token trước khi
+chạm mật khẩu. Không có đường nhúng nguyên widget
 captcha vào màn form: thứ `loginUrl` với tới chỉ là `java.startBrowser` (cửa sổ trình duyệt riêng) và `java.evalWebView`
 (WebView ẩn, `loadDataWithBaseURL` trang trắng, timeout 10 s), mà reCAPTCHA / Turnstile thì cần người thật bấm trong
 trang thật. Cũng không viết script tự giải ô xác minh — xem `references/11` §D.

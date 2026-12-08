@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **25** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **478 861 B** |
-| Aggregate `sources.json` (root) | **488 672 B**, **25** phần tử |
+| Byte JSON `legado/books/*.json` | **478 901 B** |
+| Aggregate `sources.json` (root) | **488 712 B**, **25** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **835** (toàn bộ file JSON: **859**) |
@@ -322,8 +322,9 @@ Chốt thiết kế (người dùng quyết sau khi thấy captcha): **bỏ hẳ
 | Tên miền | `select` | giá trị `server` mà `header` và `exploreUrl` đọc để dựng URL |
 
 Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) là chỗ duy nhất lưu `select`: nó chạy
-`login()` = `SETL(LV())` (ghi ngôn ngữ cố định + miền đang chọn xuống DB) rồi `STV_check(true)` — đang có phiên thì báo
-tên + cảnh giới + ngôn ngữ, chưa có thì mở web luôn.
+`login()` = `SETL(LV())` (ghi ngôn ngữ cố định + miền đang chọn xuống DB) rồi `STV_check(false)` — đang có phiên thì
+báo tên + cảnh giới + ngôn ngữ, chưa có thì **chỉ báo**, không tự mở web nữa (lượt v7, xem mục "Tắt việc tự mở
+trình duyệt" bên dưới). Muốn mở web thì bấm hẳn vào nút "Mở web để đăng nhập".
 
 Hai thứ phải giữ lại từ bản form: `java.post` vẫn cần header `HashMap` cho cú `ajax=logout`, và **không** có
 `java.clearCookie` nên nếu bỏ cú logout đó thì phiên vẫn sống y nguyên trong cookie jar dù form đã sạch.
@@ -528,6 +529,38 @@ Số đo chốt lượt v6 (cùng ngày, sau khi tách nguồn): `sang-tac-viet.
 `sang-tac-viet-cn.json` **34 528 B** / **24** khoá / `ruleContent` **10 430** ký tự / `loginUrl` **5 725**.
 Chữ Hán trong hai file: **0** (bốn chữ Hán ở `bookSourceComment` và năm chữ ở `variableComment` đã thay bằng mô tả không ký tự Hán), emoji **0**, ký tự ẩn **0** — `git diff -U0 | quét` cho **0/0/0**.
 
+### Lượt v7 (08-12): bấm "Đăng nhập" không được tự mở trình duyệt nữa
+
+Người dùng báo: mỗi lần bấm Đăng nhập là ăn ngay màn "Xác thực hệ thống / Vui lòng xác thực để tiếp tục / Đang xác thực, vui lòng chờ", không tắt được. Ba thứ đo được:
+
+1. Màn đó là **widget Turnstile của chính site**, không phải cửa sổ app tự tạo. `stv.ui.js?v=1.292` (**154 581 B**) có
+   `ui.captcha.cloudflare.load` nạp `https://challenges.cloudflare.com/turnstile/v0/api.js`; trang chủ
+   `GET http://14.225.254.182/` (**200**, **94 258 B**, UA desktop) khai `<form id="loginform">` với
+   `loginstv()` và nhánh `http.responseText == "captcha"` → `ui.captcha.open("login", "cloudflare", …)`.
+2. Đường POST thuần **không** đi được: `POST /index.php` thân `ajax=login&ngmar=lgin&username=<tài khoản
+   không tồn tại>&psw=<mật khẩu>` kèm `Content-Type: application/x-www-form-urlencoded` trả **200** với body đúng
+   **7** ký tự `captcha` (và set `PHPSESSID`); cũng cú đó mà **thiếu** header ấy trả **200** body **11 300 B** HTML;
+   thêm `cfToken=abc` vẫn **7** ký tự. Server đòi token trước khi chạm mật khẩu, nên rule không thể tự đăng nhập —
+   và cũng không viết script tự giải ô xác minh (`references/11` §D).
+3. Đọc truyện thì **không cần** tài khoản (đã đo ở lượt trước: chương trên mirror `len=8003`, không tường chặn).
+
+Vì vậy mở WebView nội bộ *tự động* mỗi lần bấm nút mặc định chỉ đẩy người dùng vào màn captcha. Sửa: `login()` gọi
+`STV_check(false)` thay `STV_check(true)`, toast nhánh chưa đăng nhập đổi thành "Chưa đăng nhập. Không cần tài khoản
+vẫn đọc bình thường, nên bỏ qua được.". Web vẫn mở được, nhưng phải bấm hẳn nút "Mở web để đăng nhập".
+
+Số đo sau sửa: mỗi file +**20** B — `sang-tac-viet.json` 38 004 → **38 024**, `sang-tac-viet-cn.json` 34 528 →
+**34 548**; `loginUrl` 5 724 → **5 734** và 5 725 → **5 735**; `exploreUrl` **9 201** và `loginUi` **596** không đổi;
+`books/` 478 861 → **478 901 B**, aggregate 488 672 → **488 712 B**. `catalog.py build` tái tạo đúng bản đang có,
+`validate` **0 errors / 0 warning(s)**, quét diff thêm mới **0 CJK / 0 emoji / 0 ký tự ẩn**. Cài lên máy:
+`POST /saveBookSource → 200 {"isSuccess":true}` cho nguồn chữ Hán, đọc lại `loginUrl` **5 735** ký tự và chuỗi
+`STV_check(true)` còn **0** lần. Nguồn Việt **không** ghi lại lên máy vì lúc kiểm tra, `GET /getBookSources` chỉ còn
+**2** hàng (người dùng đã tự dọn) — sửa nằm trong repo, chờ họ nhập lại nếu cần.
+
+Cũng đo được ở lượt này: `http://14.225.254.182/zh` hiện trả **404** (title `Sangtacviet.com 404`), `/zh/danhsach`,
+`/danhsach`, `/sach/1000000` cũng **404**, và `sangtacviet.com` phân giải ra **103.82.20.93** chứ không phải
+**14.225.254.182**. Hai nguồn vẫn chạy vì `/zh` xuất hiện đúng **1** lần trong toàn bộ JSON chữ Hán — ở
+`bookSourceUrl`: nó là mốc để Legado tách hàng DB chứ không phải URL mà rule nào gọi. Hệ quả: **đừng** lấy
+`bookSourceUrl` của hai nguồn này làm URL kiểm tra.
 
 ## Aggregate
 

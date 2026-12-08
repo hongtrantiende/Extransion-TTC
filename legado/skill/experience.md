@@ -1299,3 +1299,19 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   cho xoá, lối duy nhất là **đổi host** hoặc **đổi nguồn** (`bookSourceUrl` là khoá DB, thêm vạch `/zh` là có nguồn
   riêng với `loginInfoMap` riêng mà vẫn chung cookie). Tách nguồn cũng là cách tốt nhất để người dùng không thể
   đặt nhầm ngôn ngữ: mỗi nguồn một hành vi cố định, tên nguồn hiện ngay trên kệ.
+
+- **Vòng 7 (08-12, "mỗi lần bấm đăng nhập nó ra cái Xác thực hệ thống, phiền, không tắt được"):** thủ phạm là
+  thiết kế của chính rule, không phải app. Nút mặc định của màn đăng nhập chạy `login()` → `STV_check(true)`, mà
+  nhánh "chưa có phiên" của `STV_check(true)` gọi `java.startBrowser` — tức **mỗi cú bấm** đều mở WebView, và site
+  bật ngay widget Turnstile của nó. Xác nhận nguồn gốc màn đó: `stv.ui.js?v=1.292` (**154 581 B**) có
+  `ui.captcha.cloudflare.load` nạp `https://challenges.cloudflare.com/turnstile/v0/api.js`, còn `<form id="loginform">`
+  trong trang chủ (**200**, **94 258 B**) có nhánh `responseText == "captcha"` → `ui.captcha.open("login", "cloudflare")`.
+  Không có đường vòng: `POST /index.php` `ajax=login&ngmar=lgin&username=&psw=` với header form chuẩn trả body đúng
+  **7** ký tự `captcha` (thiếu header thì trả **11 300 B** HTML, thêm `cfToken=abc` vẫn **7** ký tự) — site đòi token
+  **trước khi** đo mật khẩu, nên dạng đăng nhập-không-trình-duyệt là bất khả thi về phía server chứ không phải do rule
+  lười. Sửa: `login()` → `STV_check(false)`, toast nói rõ "không cần tài khoản vẫn đọc bình thường", web vẫn mở được
+  qua nút riêng. Bài học: **đừng để rule tự mở cửa sổ** — cửa sổ là hành động phải do người dùng gọi; và khi một
+  tính năng tuỳ chọn (đăng nhập) chắn trước tính năng chính (đọc), mặc định phải là không chắn. Đo phụ: `/zh` trên trục
+  IP đã **404**, `sangtacviet.com` phân giải ra **103.82.20.93** (khác **14.225.254.182**), nhưng `/zh` chỉ xuất hiện
+  **1** lần trong JSON (ở `bookSourceUrl`) nên nguồn không hỏng — `bookSourceUrl` là mốc danh tính hàng DB, không phải
+  URL để kiểm tra nguồn.

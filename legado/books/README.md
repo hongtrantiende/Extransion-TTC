@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **25**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **478 861 B** |
+| Byte JSON trong folder | **478 901 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
 | Chỗ `{{page}}` cộng dồn | **859** |
 | Khối `@js:` cộng dồn | **273** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/25** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **488 672 B**, **25** phần tử |
+| `sources.json` root | **488 712 B**, **25** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -54,7 +54,9 @@ khác bản đang chạy ở **15/25** trường). Ba thứ mới, đều đã �
   riêng) và `java.evalWebView` (WebView ẩn, nạp trang trắng, timeout 10 s). Nút "Đăng xuất" gọi thật
   `ajax=logout` (server trả `success`) rồi `removeLoginInfo()`, vì fork **không có** `java.clearCookie` — nếu bỏ
   cú đó thì phiên vẫn kẹt trong cookie jar dù form đã sạch. `login()` (nút mặc định của màn hình) lưu `select`
-  xuống DB rồi kiểm tra phiên, chưa có thì mở web luôn. Muốn hai mục **chung một hàng** thì không được chia
+  xuống DB rồi kiểm tra phiên; chưa có phiên thì **chỉ báo**, không tự mở web (lượt v7 — web đòi Turnstile ngay khi
+  mở nên mỗi cú bấm Đăng nhập trước đây đều ném người dùng vào màn "Xác thực hệ thống"). Muốn mở web thì bấm nút
+  "Mở web để đăng nhập". Muốn hai mục **chung một hàng** thì không được chia
   `layout_flexBasisPercent: 0.5 + 0.5`: màn đăng nhập là `FlexboxLayout` (`row` + `wrap`) với divider 8dp giữa hai
   mục và `layout_margin` 3dp quanh mỗi nút, còn Flexbox phá hàng theo basis + margin **trước** khi grow/shrink nên
   100% basis luôn tràn, mục thứ hai bị đẩy xuống hàng dưới. Bản chốt bỏ hẳn basis ở hai nút đó, chỉ giữ
@@ -102,7 +104,7 @@ này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `h
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
 mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`), rồi file thứ **25**:
 `sang-tac-viet-cn.json`, bản tách chữ Hán của `sang-tac-viet`.
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 004 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
 

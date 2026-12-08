@@ -560,3 +560,21 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Process lesson**: before fixing a UI control, measure **which channel actually wins**. The dropdown looked like the
   bug and was a contributor; the storage key that no UI can reach was the cause. When a site persists state in a cookie
   the app refuses to expose for deletion, the answer is a different host or a different source, not a better widget.
+
+### A rule must not open a window the user did not ask for
+
+- **Symptom**: Tapping the default "Login" button on the sangtacviet source always landed the user on a
+  "Xác thực hệ thống" screen they described as impossible to turn off, even though they were not trying to log in -
+  they were trying to read.
+- **Cause**: The button runs `login()`, which called `STV_check(true)`; the "no session yet" branch of that helper
+  called `java.startBrowser`, so a status check silently became a navigation. The site then served its own
+  Cloudflare Turnstile widget on page load (`ui.captcha.open("login","cloudflare")`), and an in-app WebView makes
+  that wall harder, not easier.
+- **Fix**: Default to reporting, not navigating. `login()` now runs `STV_check(false)`; opening the site is a
+  separate, explicit button. The "not logged in" toast says the account is optional for reading.
+- **Secondary lesson**: when a browser-free login would be nicer, measure the server before writing the JS. Here the
+  form POST to `index.php` returns exactly the string `captcha` for a well-formed request, so a headless login is
+  blocked by the site's own policy, not by a missing rule; the only legitimate paths are the user solving the widget
+  or not logging in at all. Never script the verification step.
+- **Process lesson**: an optional feature must not stand in front of the primary one. Login gates paid chapters,
+  reading does not need it - so the entry point that both share has to default to the non-blocking behaviour.

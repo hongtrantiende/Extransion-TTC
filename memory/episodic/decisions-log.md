@@ -422,3 +422,31 @@ This document records the architectural decisions made during development.
   from a rule; two sources for one site means two `bookSourceUrl`s) had to be rewritten. Cost: one extra long
   `ruleContent` (10 430 characters) to maintain, and a Vietnamese chapter that the mirrors serve only in Chinese now
   renders Chinese text instead of failing loudly - visible in the `OUT ... cjk=` log line rather than as an error.
+
+### Decision: Stop the sangtacviet login button from auto-opening the in-app browser
+
+- **Context**: The user reported that every tap on the source's default "Login" button pushed them into a
+  "system verification" screen they could not dismiss ("moi lan bam dang nhap no ra cai xac thuc he thong").
+  Reading the site needs no account at all, so the screen was pure friction.
+- **Decision**: `login()` now calls `STV_check(false)` instead of `STV_check(true)`: it saves the domain `select`,
+  checks the session, reports the outcome in a toast, and stops there. The browser still opens, but only when the
+  user taps the explicit "Open the site to log in" button. The new toast wording says plainly that reading works
+  without an account, so the verification wall can be ignored.
+- **Evidence** (single measurement pass, 2026-12-08): `GET http://14.225.254.182/` -> 200, 94258 B, containing
+  `<form id="loginform">` whose `loginstv()` branches on `responseText == "captcha"` into
+  `ui.captcha.open("login", "cloudflare")`; `stv.ui.js?v=1.292` is 154581 B and loads
+  `https://challenges.cloudflare.com/turnstile/v0/api.js`, which is the wall in the screenshot. A pure HTTP login is
+  impossible from the server side: `POST /index.php` with `ajax=login&ngmar=lgin&username=<missing>&psw=<x>` plus
+  `Content-Type: application/x-www-form-urlencoded` returns 200 with a 7-character body `captcha` (and sets
+  `PHPSESSID`); the same body without that header returns 200 with 11300 B of HTML, and adding `cfToken=abc` still
+  returns `captcha`. Side findings: `http://14.225.254.182/zh` now returns 404, as do `/zh/danhsach`, `/danhsach` and
+  `/sach/1000000`, and `sangtacviet.com` resolves to 103.82.20.93 rather than 14.225.254.182 - harmless, because
+  `/zh` appears exactly once in the Chinese source JSON, in `bookSourceUrl`, which is only a database-row identity.
+- **Consequences**: Both files grew by 20 B (`sang-tac-viet.json` 38004 -> 38024, `sang-tac-viet-cn.json`
+  34528 -> 34548) and `loginUrl` by 10 characters each (5724 -> 5734, 5725 -> 5735); `exploreUrl` (9201) and
+  `loginUi` (596) were untouched, so `books/` is 478901 B and `sources.json` 488712 B, reproduced byte-for-byte by
+  `catalog.py build` with `validate` reporting 0 errors / 0 warnings. Only the Chinese source was written back to the
+  phone (`POST /saveBookSource` -> 200 `isSuccess:true`, readback `loginUrl` 5735 characters, `STV_check(true)`
+  count 0) because `GET /getBookSources` showed the user had cleaned the list down to 2 rows. Trade-off: a user who
+  genuinely needs a VIP session now has to press one more button, and the login path through the in-app WebView
+  still depends on Cloudflare accepting that WebView.
