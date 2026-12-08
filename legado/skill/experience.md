@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§31**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§32**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -57,7 +57,7 @@ Quy ước cứng:
 | 28 | Trên fork này, chế độ tìm kiếm phải nhét vào **chính từ khoá**, không phải nhãn hay biến nguồn (`sangtacviet`) | `references/09`, `docs/legado/books.md` |
 | 29 | Sandbox bị Cloudflare chắn thì cầu nối máy thật + `@js:` dump `String(result)` là con mắt duy nhất (`twkan`) | `references/09`, `references/11` |
 | 30 | Nhãn ô nhập trong màn đăng nhập là **khoá chính** nối `loginUi` – `loginUrl` – `ruleBookInfo.init`; tên có dấu thì cầu nối giữ nguyên (`alicesw`) | `references/09`, `docs/legado/books.md` |
-| 31 | Sửa nguồn người dùng đang chạy thì lấy base từ DB máy (15/25 trường lệch); captcha là cửa thật nên form phải lùi về WebView; header `java.post` cần `HashMap`; binding phải `typeof` trước khi tin; "đăng xuất" phải gọi `ajax=logout` của site (`sangtacviet`) | `references/03`, `references/09`, `docs/legado/books.md` |
+| 31 | Sửa nguồn người dùng đang chạy thì lấy base từ DB máy (15/25 trường lệch); captcha là cửa thật nên form phải lùi về WebView; header `java.post` cần `HashMap`; binding phải `typeof` trước khi tin; "đăng xuất" phải gọi `ajax=logout` của site; tuỳ chọn của người dùng phải lưu `loginInfoMap` chứ không phải `java.put` (`sangtacviet`) | `references/03`, `references/09`, `docs/legado/books.md` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1166,9 +1166,9 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   dùng đọc ảnh màn hình rồi chốt luật: **không đọc được trạng thái nghĩa là chưa đăng nhập**. Probe trên máy:
   `LEN=0 DS=N OUT=N` → 67 tab, `C0="Chưa đăng nhập"`; sandbox gọi cùng bộ cookie đó cũng ra body rỗng, gọi không
   cookie thì ra trang 32 548 B có chữ "chưa đăng nhập".
-- **Số đo (bản chót):** `legado/books/sang-tac-viet.json` **20 578 → 36 959 B** (25 trường); `exploreUrl`
-  **12 734 → 9 201** ký tự; `loginUi` **793 → 974** (**6** mục, **không** còn ô tài khoản / mật khẩu); `loginUrl`
-  **40 → 5 264**. Trung gian từng có bản form đầy đủ (**9** mục, `loginUi` 1 409, `loginUrl` 6 857) rồi bị bỏ vì
+- **Số đo (bản chót):** `legado/books/sang-tac-viet.json` **20 578 → 38 149 B** (25 trường); `exploreUrl`
+  **12 734 → 9 201** ký tự; `loginUi` **793 → 849** (**5** mục, **không** còn ô tài khoản / mật khẩu, hai nút
+  ngôn ngữ gộp thành một `select`); `loginUrl` **40 → 6 361**; `ruleContent` **12 229 → 12 327**. Trung gian từng có bản form đầy đủ (**9** mục, `loginUi` 1 409, `loginUrl` 6 857) rồi bị bỏ vì
   captcha — xem Triệu chứng 6. Cả lane sau lượt này: tab tĩnh **1043 → 977** (66 tab của `sangtacviet` chuyển vào
   `@js:`), `{{page}}` toàn file giữ **792**, khối `@js:` **254 → 258**. Trên máy: Khám phá sinh **68** tab.
   Đầu lượt chip là `@u_296323` + `Cảnh giới: Hiển Thánh Nhị Trọng`; cuối lượt, vẫn đúng khối JS đó, chip thành
@@ -1216,11 +1216,11 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   nhập giữ chữ ngắn ("Chưa đăng nhập") vì nó là thứ người dùng nhìn đầu tiên mỗi lần mở Khám phá. (3) Parse hồ sơ: `cut = tail.lastIndexOf("<", cut)` sau `indexOf("user-culti-speed")` và loại mọi
   dòng chứa `<`; giải mã entity bằng bảng tên Latin-1 **và** `&#7865;` / `&#x1EBF;`. (4) Header cho `java.post`:
   `new Packages.java.util.HashMap()` + `String()` từng giá trị, và đọc kết quả bằng `.statusCode()` /
-  `.body()` — `java.post` trả **Response object** chứ không trả chuỗi như `java.ajax`. (5) Màn đăng nhập: giữ form (app tự lưu vào
-  `getLoginInfoMap()`), rồi chốt lại còn **6** mục: "Mở web để đăng nhập" (cả hàng) là ngỏ chính, "Kiểm tra đăng
-  nhập" + "Đăng xuất" nửa hàng, hai nút đổi ngôn ngữ, `select` tên miền cuối màn; `login()` (nút mặc định của màn
-  hình) kiểm tra phiên và tự mở web khi chưa có; nút "Đăng xuất" gọi `ajax=logout` **trước** khi
-  `removeLoginInfo()` để phiên mất thật. (6) Probe binding bằng `typeof` **trên máy** trước khi viết luật.
+  `.body()` — `java.post` trả **Response object** chứ không trả chuỗi như `java.ajax`. (5) Màn đăng nhập chốt ở **5** mục: "Mở web để đăng nhập" (cả hàng) là ngỏ chính, "Kiểm tra đăng nhập" +
+  "Đăng xuất" nửa hàng, rồi **hai `select`** ("Ngôn ngữ đọc", "Tên miền"); `login()` (nút mặc định của màn hình)
+  lưu `select` xuống DB, kiểm tra phiên và tự mở web khi chưa có; "Kiểm tra đăng nhập" cũng lưu rồi báo lại đang
+  đọc thứ tiếng nào; nút "Đăng xuất" gọi `ajax=logout` **trước** khi `removeLoginInfo()` rồi **ghi lại**
+  `{server, lang}` vì cú xoá đó lấy sạch cả map. (6) Probe binding bằng `typeof` **trên máy** trước khi viết luật.
 
 - **Chắt sang đâu:** `references/03` §H (viết lại: thêm `select`, `viewName` là biểu thức JS, `result.get`, header
   `HashMap`, danh sách binding có/không, mục captcha), `references/09` (dòng `sang-tac-viet` đổi sang domain IP +
@@ -1235,4 +1235,29 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   (9) rule "đọc trang để biết trạng thái" phải coi **body rỗng** là chưa đăng nhập, vì site cũ trả `200` +
   `Content-Length: 0` cho cookie đã chết; (10) nguồn có captcha thì đừng dựng form tài khoản trước — dựng nút mở
   web rồi hẵng tính tiếp; (11) phân biệt kiểu trả về của binding trước khi so khớp chuỗi — post trả object,
-  ajax/get trả chuỗi, nên `String(r)` của post không bao giờ bằng `"success"`.
+  ajax/get trả chuỗi, nên `String(r)` của post không bao giờ bằng `"success"`; (12) tuỳ chọn người dùng chọn trong
+  màn đăng nhập thì lưu bằng `source.putLoginInfo(JSON.stringify(map))` — `java.put` chỉ sống trong một lượt
+  phân tích; (13) `putLoginInfo` **thay cả bản đồ** và `removeLoginInfo()` xoá sạch, nên mọi nút "xoá" phải ghi lại
+  những khoá muốn giữ.
+- **Vòng 3 (cùng ngày, người dùng đổi yêu cầu):** hai nút "Đọc chữ Hán gốc" / "Đọc tiếng Việt" thành **một `select`**
+  `lang` (`chars: ["Tiếng Việt", "Tiếng Trung (chữ Hán)"]`, mặc định tiếng Việt). Bốn số đo engine quyết định thiết kế:
+  (1) `source.putLoginInfo(JSON.stringify({...}))` **chạy và xuống DB thật**, nhưng `putLoginInfo(k, v)` thì
+  `InternalError: Can't find method ...putLoginInfo(string,string)` còn `putLoginInfo(HashMap)` **không báo lỗi mà để lại
+  map rỗng**; (2) cú ghi đó **thay cả bản đồ** — map `[server, user, psw]` sau một cú gọi chỉ còn `[server, lang]`
+  (tốt: mật khẩu khẩu plaintext còn sót từ bản form biến mất); (3) `getLoginInfoMap()` trả **bản copy**, sửa tại chỗ
+  không ăn; (4) `java.put(k,v)` / `java.get(k)` một tham số **không phải HTTP** (`java.get('http://…')` trả `''`) mà là
+  ô nhớ **tạm theo lượt phân tích** — viết xong chạy lại request khác đọc ra `''`. Nghĩa là hai nút cũ chỉ đáng tin
+  khi người dùng bấm đúng lúc, còn `select` + `loginInfoMap` thì còn nguyên sau khi thoát màn hình.
+- **Cách sửa vòng 3:** `login()` (nút mặc định của màn hình) và `STV_check()` đều gọi `SETL(LV())` — đọc giá trị theo
+  thứ tự `source.getVariable()` → `result['lang']` → `loginInfoMap['lang']` → `java.get('stv_lang')`, khớp nhãn theo
+  chuỗi con `trung` / `hán` / `zh` / `chinese` sau khi lowercase, rồi ghi `{server, lang}` về DB. `STV_out()` phải
+  **đọc trước, xoá sau, ghi lại** vì `removeLoginInfo()` không có bản một tham số. `ruleContent` đọc cùng thứ tự ưu
+  tiên đó (`lang` chen giữa biến nguồn và KV cũ).
+- **Số đo vòng 3:** file **36 959 → 38 149 B**, `loginUrl` **5 264 → 6 361**, `loginUi` **974 → 849** (**5** mục),
+  `ruleContent` **12 229 → 12 327**. Cuối-to-end trên máy, cùng chương `/truyen/uukanshu/1/140970/73874`: map
+  `lang=Tiếng Trung (chữ Hán)` → rule log `v=[Tiếng Trung (chữ Hán)]`, chữ trong chương **nguyên chữ Hán**;
+  `lang=Tiếng Việt` → cùng chương ra **bản dịch**. Gỡ nốt **3 emoji** (U+1F004 + cờ U+1F1FB U+1F1F3) trong
+  `variableComment` — bảng ngoại lệ ký tự của `sang-tac-viet.json` còn **9 CJK, 0 emoji**. Harness Node thêm 9 ca cho
+  `login`/`STV_check`/`STV_lang`, `node --check` **11/11**, `POST /saveBookSource → 200`, `GET /getBookSource` đối
+  chiếu: DB **== file**.
+

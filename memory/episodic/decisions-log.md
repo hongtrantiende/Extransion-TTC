@@ -352,11 +352,12 @@ This document records the architectural decisions made during development.
 ### Decision: Rebuild the sangtacviet lane from the installed database row, then drop the login form it was built with
 - **Status**: Implemented and installed on the phone (`POST /saveBookSource` 200). Device run after install: Explore
   answers 67 tabs with `C0 = Chưa đăng nhập` first, Search 48 results, Info -> Toc (1 199 chapters) -> Content intact.
-  The login screen now renders 6 items and no credential fields: "Mở web để đăng nhập" (full row), "Kiểm tra đăng
-  nhập" and "Đăng xuất" (half rows), two language buttons, and the domain select. An earlier round of the same lane
+  The login screen now renders 5 items and no credential fields: "Mở web để đăng nhập" (full row), "Kiểm tra đăng
+  nhập" and "Đăng xuất" (half rows), then two `select`s - "Ngôn ngữ đọc" (Việt / Trung) and "Tên miền". An earlier
+  round of the same lane
   did carry an account field, a password field and a login button (9 items, 39 416 B); that was removed once the
   captcha gate was measured, because a form that can never submit is worse than no form. The repo copy
-  `legado/books/sang-tac-viet.json` (36 959 B) is a mirror of the database row, not of the old `sangtacviet.com`
+  `legado/books/sang-tac-viet.json` (38 149 B) is a mirror of the database row, not of the old `sangtacviet.com`
   build. Not confirmed: a visual check of the in-app browser window by the user.
 - **Context**: The user asked for two things in a lane they use every day - the `alicesw`-style account status row at
   the top of Explore (character name plus realm when signed in, one chip when not), and a login screen where they type
@@ -364,19 +365,25 @@ This document records the architectural decisions made during development.
   attempt was built on the repository file, whose `bookSourceUrl` is `https://sangtacviet.com`; that source is not the
   one on the phone, and the installed row (`http://14.225.254.182`, V4 build) differs in 15 of 25 fields. The third
   round added two rules from the user directly: a status that cannot be read counts as signed out, and the screen
-  should be web-login only, with the session-clearing button labelled just "Đăng xuất".
+  should be web-login only, with the session-clearing button labelled just "Đăng xuất". A fourth round replaced the
+  two language buttons with a single "Ngôn ngữ đọc" dropdown, because the user reads that as a setting, not an
+  action.
 - **Decision**: Take the installed row as the only base, port the feature into it, and keep the JSON array of 66
   explore tabs inside a new `@js:` block that derives the domain from the saved `server` field and prepends status
   chips with empty URLs. Build the form first and delete it after measuring: the site answers `captcha` before it
   checks the password, so no pure-HTTP login is possible and the captcha can only be solved in the app's own browser.
   `login()` (what the app's own submit button calls) is now "check, and open the browser if the check fails";
   "Kiểm tra đăng nhập" checks without opening anything; "Đăng xuất" calls the site's own `ajax=logout` and then
-  `source.removeLoginInfo()`. Do not fake a silent success, do not embed a captcha the engine cannot render, and do
-  not call engine functions that were never verified.
+  `source.removeLoginInfo()`. The dropdown is persisted by the app into `loginInfoMap` (proven by `server`) and
+  mirrored by `putLoginInfo(JSON.stringify(...))`, because `java.put` is per-analysis scratch space; both `login()`
+  and `STV_check()` write it, and `STV_out()` re-writes `{server, lang}` after clearing the map. Do not fake a silent
+  success, do not embed a captcha the engine cannot render, and do not call engine functions that were never
+  verified.
 - **Consequences**: One more book file is a device mirror, so the character-exception table had to grow again and the
   lane can silently drift from the phone a second time; the README states that the file is a database mirror and must
   be dumped before being edited. Login for this site is browser-only, which is honest but not what the user hoped
-  for, and it also means no plaintext password is written into the app database any more. Explore tab count is now
-  dynamic, so the static-tab metric no longer covers this source (0 static / 67 dynamic). Costs: two long `@js:`
-  blocks (9 201 and 5 264 characters) that only the phone can fully exercise, and a status row that can only be as
-  good as the profile page it can fetch.
+  for, and it also means no plaintext password is written into the app database any more - the last stored copy
+  disappeared when `putLoginInfo` replaced the whole map. Explore tab count is now dynamic, so the static-tab metric
+  no longer covers this source (0 static / 67 dynamic). Costs: two long `@js:` blocks (9 201 and 6 361 characters)
+  plus a 12 327-character `ruleContent`, all of which only the phone can fully exercise, and a status row that can
+  only be as good as the profile page it can fetch.

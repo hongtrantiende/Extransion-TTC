@@ -59,7 +59,7 @@ giữ nguyên khi đẩy DB.
 `type` đã kiểm chứng trên máy: `text`, `password`, `button`, **`select`** (`select` cần `chars` là mảng chuỗi +
 `default`). `viewName` là **biểu thức JS**, nên nhãn phải viết lồng nháy: `"'Tài khoản'"`. `action` của nút là JS
 trần (`"STV_browser()"` — dạng đang nằm trong DB); nguồn khác viết `"@js:..."` cũng chạy. `loginUrl` có thể là URL
-trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi (`init` / `login` / `register` …). Năm luật:
+trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi (`init` / `login` / `register` …). Tám luật:
 
 1. **Nhãn ô nhập là khoá, không phải chữ hiển thị.** App nối ô nhập với code theo đúng chuỗi `name`, nên
    `set(loginUi[type=text|password].name) == set(r["..."] mà loginUrl đọc)` và mọi `so["..."]` mà
@@ -80,6 +80,17 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    **ArrayList thật**.
    Khác kiểu trả về: `java.post` cho **Response object** (phải `.statusCode()` / `.body()`), còn `java.ajax` /
    `java.get` cho chuỗi — `String(r)` của post ra `[object Object]`, nên so khớp `success` im lặng fail.
+6. **`source.putLoginInfo` chỉ nhận ĐÚNG một chuỗi JSON.** Đo trên máy: `putLoginInfo(k, v)` →
+   `InternalError: Can't find method BookSource.putLoginInfo(string,string)`; `putLoginInfo(HashMap)` **không ném lỗi
+   nhưng để lại bản đồ rỗng**; `putLoginInfo(JSON.stringify({server:…, lang:…}))` thì chạy và **sống qua lần mở sau**.
+   Hệ quả: cú gọi đó **thay cả bản đồ**, nên muốn giữ khoá cũ phải dựng lại đủ trong cùng một JSON.
+7. **`getLoginInfoMap()` trả bản copy.** `m.put('lang','x')` không ném lỗi nhưng đọc lại vẫn `null` — muốn ghi thì
+   phải qua luật 6. Giá trị của ô nhập và `select` thì **app tự lưu** khi người dùng bấm nút mặc định của màn hình
+   (đo: map có `server`, rồi có `lang`), nên JS chỉ cần ghi thêm khi muốn lưu tức thì.
+8. **`java.put(k, v)` / `java.get(k)` một tham số là ô nhớ tạm của lượt phân tích**, không phải HTTP
+   (`java.get('http://…' )` trả chuỗi rỗng) và **không sống qua hai lượt**: viết trong rule rồi chạy lại lượt sau đọc
+   ra `''`. Muốn tuỳ chọn của người dùng còn nguyên thì dùng `loginInfoMap` (luật 6). Cũng nhớ `removeLoginInfo()`
+   **không có overload một tham số** — nó xoá sạch map, nên sau khi "Đăng xuất" phải ghi lại `{server, lang}`.
 
 **Chức năng có thật trong `java` / `source` (đo `typeof` trên máy, 08-12):**
 `java`: `ajax, get, post, put, getCookie, log, toast, longToast, notify, readFile, startBrowser,

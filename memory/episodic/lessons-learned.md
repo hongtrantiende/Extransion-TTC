@@ -501,3 +501,18 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Fix**: One `POST()` helper per source that returns `{code, txt}` built from `.statusCode()` and `.body()`, each in
   its own `try/catch` (`code 0` meaning the call threw), and compare `txt` after trimming. Probe the return type with
   `typeof` / `String()` on the device before writing the branch that depends on it.
+
+### A login-screen setting belongs in loginInfoMap - java.put dies with the analysis
+- **Discovery**: `sangtacviet` had two buttons that wrote the reading language through `java.put('stv_lang', …)`,
+  and it looked fine because the same script run could read the value back. A device probe broke the illusion:
+  `java.get('http://14.225.254.182/user/0/')` returns `''`, so the one-argument `java.get` is **not** HTTP, it is a
+  key-value slot - and a slot written inside a rule came back **empty on the next request**. Meanwhile
+  `source.putLoginInfo` turned out to be fussy about its shape: two string arguments throw
+  `InternalError: Can't find method …putLoginInfo(string,string)`, passing a `java.util.HashMap` "succeeds" and
+  leaves the map **empty**, while `putLoginInfo(JSON.stringify(…))` works and survives reopening the app - at the
+  price of **replacing the entire map** (`[server, user, psw]` became `[server, lang]`), and `getLoginInfoMap()`
+  returns a copy so mutating it in place does nothing.
+- **Fix**: Store user-chosen options in the login info map as one JSON object containing every key worth keeping,
+  and treat `java.put`/`java.get` as per-analysis scratch only. When a screen needs both a setting and a teardown
+  button, the teardown must capture `{server, lang}` before `removeLoginInfo()` and write them back after, or the
+  logout silently resets the user's domain and language too.

@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **443 288 B** |
-| Aggregate `sources.json` (root) | **452 697 B**, **24** phần tử |
+| Byte JSON `legado/books/*.json` | **444 478 B** |
+| Aggregate `sources.json` (root) | **453 887 B**, **24** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
@@ -59,7 +59,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
 đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
-**24** nguồn (**443 288 B**).
+**24** nguồn (**444 478 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -295,7 +295,7 @@ và cũng là giá trị `select` trong `loginUi`). Đối chiếu từng trư�
 `ruleExplore`, `ruleSearch`, `ruleToc`, `ruleContent`, `ruleBookInfo`, `searchUrl`, `loginUi`, `variableComment`,
 `bookSourceComment`, `customOrder`, `lastUpdateTime`…), tức bản trong repo **không** phải bản người dùng đang đọc — đúng cái bẫy §30 ("khi người dùng nói nguồn trong app, đọc DB trước"). Đợt trước `705d90f` dựng lại lane từ file
 miền `sangtacviet.com` nên build V4 (IP + `server select` + từ điển tên) bị mất khỏi repo. Vì vậy:
-**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 36 959 B), mọi sửa đổi làm trên bản đó.
+**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 38 149 B), mọi sửa đổi làm trên bản đó.
 
 ### Đăng nhập: form dựng xong, rồi bỏ vì web chặn bằng captcha
 
@@ -309,21 +309,44 @@ nhập vào form): **`POSTCODE=200` + `POSTBODY=captcha`**. Sandbox cũng ra `ca
 đòi captcha **trước cả khi kiểm mật khẩu**, nên không có đường đăng nhập thuần HTTP từ form. Kết luận thiết kế:
 
 Chốt thiết kế (người dùng quyết sau khi thấy captcha): **bỏ hẳn ô tài khoản / mật khẩu và nút Đăng nhập**, vì
-đường đó không bao giờ đi tới `success`. Màn đăng nhập hiện tại là **6 mục**:
+đường đó không bao giờ đi tới `success`. Màn đăng nhập hiện tại là **5 mục**:
 
 | Mục | Kiểu | Vai trò |
 |---|---|---|
 | Mở web để đăng nhập | `button` (cả hàng) | `java.startBrowser(mien + '/')` — trang web hiện ra **trong app**, người dùng tự điền tk/mk và tick ô captcha ở đó; cookie rơi thẳng vào jar của app nên các rule đọc được luôn |
 | Kiểm tra đăng nhập | `button` (nửa hàng) | gọi `GET <mien>/user/0/`, in tên nhân vật + cảnh giới + miền ra toast |
 | Đăng xuất | `button` (nửa hàng) | `POST <mien>/index.php` thân `ajax=logout` (server trả đúng `success`) rồi `source.removeLoginInfo()` |
-| Đọc chữ Hán gốc / Đọc tiếng Việt | 2 `button` | đặt `java.put('stv_lang', …)` cho `ruleContent` |
+| Ngôn ngữ đọc | `select` | `Tiếng Việt` / `Tiếng Trung (chữ Hán)` — giá trị lưu ở `loginInfoMap['lang']`, `ruleContent` đọc để bật bản gốc |
 | Tên miền | `select` | giá trị `server` mà `header` và `exploreUrl` đọc để dựng URL |
 
-Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) cũng có ích: `login()` giờ chạy
-`STV_check(true)` — đang có phiên thì báo tên + cảnh giới, chưa có thì mở web luôn, thành ra một chạm là xong.
+Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) là chỗ duy nhất lưu hai `select`: nó chạy
+`login()` = `SETL(LV())` (ghi ngôn ngữ + miền đang chọn xuống DB) rồi `STV_check(true)` — đang có phiên thì báo tên +
+cảnh giới + ngôn ngữ, chưa có thì mở web luôn. Nút "Kiểm tra đăng nhập" cũng `SETL` trước khi đọc trang cá nhân, nên
+đổi dropdown rồi bấm nút đó là thấy kết quả ngay.
 
 Hai thứ phải giữ lại từ bản form: `java.post` vẫn cần header `HashMap` cho cú `ajax=logout`, và **không** có
 `java.clearCookie` nên nếu bỏ cú logout đó thì phiên vẫn sống y nguyên trong cookie jar dù form đã sạch.
+
+### Chọn ngôn ngữ đọc: một `select`, và kênh lưu thật là `loginInfoMap`
+
+Bản cũ có hai nút ("Đọc chữ Hán gốc" / "Đọc tiếng Việt"). Theo yêu cầu của người dùng, hai nút đó thành **một
+`select`** tên `lang` (`chars: ["Tiếng Việt", "Tiếng Trung (chữ Hán)"]`, mặc định tiếng Việt). Ba ràng buộc đo trên
+máy trong lượt này quyết định thiết kế:
+
+| Đo được | Hệ quả |
+|---|---|
+| `source.putLoginInfo(JSON.stringify({...}))` **chạy được và ghi xuống DB thật** (lần sau mở vẫn thấy), còn `putLoginInfo(k, v)` hai tham số thì `InternalError: Can't find method ...putLoginInfo(string,string)` và `putLoginInfo(HashMap)` **thành công nhưng ra map rỗng** | muốn ghi phải dùng đúng dạng chuỗi JSON, và nó **thay cả bản đồ** — phải ghi đủ `{server, lang}` một lần |
+| `getLoginInfoMap()` trả **bản copy**: `m.put('lang','x')` không ném lỗi nhưng lần đọc lại vẫn `null` | sửa tại chỗ vô nghĩa, phải ghi qua `putLoginInfo` |
+| `java.put(k, v)` / `java.get(k)` **có thật** (`java.get(url)` một tham số trả chuỗi rỗng, tức đây không phải HTTP) nhưng **không sống qua hai lượt phân tích**: viết trong rule thì lượt sau đọc `''` | hai nút ngày trước chỉ ghi được vào vùng nhớ tạm của màn hình đăng nhập — muốn chắc chắn thì ghi cả `loginInfoMap` |
+| `source.removeLoginInfo()` xoá **sạch** map (không có overload một tham số — `removeLoginInfo('psw')` là `InternalError`) | nút "Đăng xuất" phải đọc `server` + `lang` **trước** khi xoá rồi ghi lại, nếu không người dùng mất cả tên miền lẫn ngôn ngữ đã chọn |
+
+Thứ tự ưu tiên mà `ruleContent` dùng (`STV_lang`/`LV()` trong `loginUrl` giống hệt): **biến nguồn** (`source.getVariable()`,
+nhập tay `"zh"`) → **`select` `lang`** → **`java.get('stv_lang')`** (di sản) → tiếng Việt. Nhãn được khớp theo chuỗi con
+`trung` / `hán` / `zh` / `chinese` sau khi lowercase, nên `Tiếng Trung (chữ Hán)` rơi vào nhánh chữ Hán.
+
+Chứng minh cuối-to-end trên máy, cùng một chương (`/truyen/uukanshu/1/140970/73874`), chỉ đổi giá trị trong map:
+`lang=Tiếng Trung (chữ Hán)` → rule log `v=[Tiếng Trung (chữ Hán)]` và chữ trong chương ra nguyên chữ Hán; đổi về
+`lang=Tiếng Việt` → cùng chương đó ra bản dịch. Probe: `references/06`, file sinh `/tmp/stv_p17.py`.
 
 **Captcha không nhúng vào màn form được**, chỉ hiển thị trong trình duyệt app mở ra: thứ `loginUrl` với tới là
 `java.startBrowser` (cửa sổ riêng) và `java.evalWebView` (WebView ẩn, `loadDataWithBaseURL` trang trắng, timeout
@@ -340,7 +363,7 @@ Ràng buộc của fork đo được trong lượt này (`typeof` ngay trên má
 | `java.clearCookie`, `java.refreshExplore`, `refreshContent`, `refreshBookInfo`, `copyToClip` **không tồn tại** | mọi lời gọi kiểu này phải bọc `try/catch` và toast phải nói thật — `alicesw` cũng đang gọi `refreshExplore` trong `try/catch` nên không ai thấy chết. Muốn "đăng xuất" thật thì gọi endpoint logout của chính site |
 | `java.startBrowser(url, title)` **có** (`typeof` = `function`, `.length` = `0` vì Java method overload) | đó là đường duy nhất để người dùng tự giải captcha trong app; khối login gọi nó mà không nổ, nhưng chưa ai nhìn màn hình để xác nhận cửa sổ hiện ra |
 | `java.getCookie`, `getVerificationCode`, `notify`, `readFile` thì có | ghi lại để đừng đi probe lần nữa |
-| `source.getLoginInfoMap / putLoginInfo / removeLoginInfo / getLoginInfo / removeLoginHeader / getVariable` đều có | đủ để màn hình lưu `server` và xoá sạch credential bằng một cú `removeLoginInfo()` |
+| `source.getLoginInfoMap / putLoginInfo / removeLoginInfo / getLoginInfo / removeLoginHeader / getVariable` đều có | đủ để màn hình lưu `server` + `lang` và xoá sạch credential bằng một cú `removeLoginInfo()` — nhưng chỉ khi gọi đúng hình: xem mục chọn ngôn ngữ ở trên |
 
 
 ### Dòng trạng thái tài khoản trong Khám phá
@@ -388,8 +411,10 @@ Cái giá: mỗi lần mở Khám phá thêm **một** request ~32-105 KB HTML (
 
 ### Số đo chốt (08-12, trên máy qua cầu nối)
 
-`exploreUrl` 12 734 → **9 201** ký tự, `loginUi` 793 → **974** (**6** mục), `loginUrl` 40 → **5 264**; chữ Hán
-**0**, emoji **0**, `##` **0**. Chạy thật trên máy (probe dựng `ruleExplore.bookList` bằng đúng khối JS của
+`exploreUrl` 12 734 → **9 201** ký tự, `loginUi` 793 → **849** (**5** mục — hai nút ngôn ngữ đã gộp thành một
+`select`), `loginUrl` 40 → **6 361**; file **38 149 B**; chữ Hán **9** (4 ở `bookSourceComment` + 5 ở
+`variableComment`, đều là nhãn chọn của biến nguồn), emoji **0** (ba ký tự pictograph trong `variableComment` đã gỡ),
+`##` **0**. Chạy thật trên máy (probe dựng `ruleExplore.bookList` bằng đúng khối JS của
 `exploreUrl`): **68** tab, chip `0 = "Hồng Trần Tiên Đế."`, chip `1 = "Cảnh giới: Phong Vương Tứ Trọng"`, chip `2`
 vẫn là tab "Trang chủ" với `…&p={{page}}` — tức `{{page}}` sống nguyên trong URL do `@js:` sinh ra. Đầu lượt, cùng
 hai chip đó là `@u_296323` + "Cảnh giới: Hiển Thánh Nhị Trọng": khi tài khoản chưa đặt biệt hiệu thì `dsname` chứa
@@ -399,7 +424,11 @@ chứng minh chip đọc đúng trang thật chứ không phải chuỗi cứng.
 xác nhận lại phát hiện ở trên), toast hiện đúng lời giải thích và `java.startBrowser` được gọi mà không ném exception.
 Hồi quy sau khi cài bản chót: tab Khám phá **48** sách, Tìm kiếm **48**, chuỗi Info → Toc → Content chạy suốt cho cả
 hai luồng. Offline: harness Node 15 ca (67 tab khi chưa đăng nhập / lỗi mạng, 68 khi đã đăng nhập, **0** chip rò
-markup, `STV_out` hai nhánh `success`/khác), `node --check` **11/11** khối JS, `POST /saveBookSource → 200`.
+markup, `STV_out` hai nhánh `success`/khác) + 9 ca cho màn đăng nhập v5 (`login`/`STV_check`/`STV_lang` với
+`lang` = `Tiếng Việt` và `Tiếng Trung (chữ Hán)`), `node --check` **11/11** khối JS, `POST /saveBookSource → 200`.
+Lượt v5 còn đo thêm kênh ngôn ngữ: cùng một chương, map `lang` = `Tiếng Trung (chữ Hán)` thì `ruleContent` log
+`v=[Tiếng Trung (chữ Hán)]` và trả nguyên chữ Hán, đổi map sang `Tiếng Việt` thì trả bản dịch — chứng minh
+`select` → `loginInfoMap` → rule chạy thật chứ không phải chữ trên nhãn.
 Chưa xác nhận bằng mắt: cửa sổ trình duyệt nội bộ hiện ra sau cú `startBrowser`, và chip "Chưa đăng nhập" trên máy
 người dùng (đo nhánh này bằng fixture `/user/0/` chưa cookie, không dám bấm Đăng xuất thật vì sẽ mất phiên của họ).
 
