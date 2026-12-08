@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **24**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **444 478 B** |
+| Byte JSON trong folder | **444 414 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
 | Chỗ `{{page}}` cộng dồn | **792** |
 | Khối `@js:` cộng dồn | **258** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/24** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com` và `sang-tac-viet` dùng `@js:`) |
-| `sources.json` root | **453 887 B**, **24** phần tử |
+| `sources.json` root | **453 823 B**, **24** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -45,7 +45,7 @@ Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
 khác bản đang chạy ở **15/25** trường). Ba thứ mới, đều đã đo trên máy qua cầu nối:
 
 - **Màn đăng nhập** (`loginUi` **5** mục): nút "Mở web để đăng nhập" chiếm cả hàng, "Kiểm tra đăng nhập" +
-  "Đăng xuất" mỗi nút nửa hàng, rồi **hai `select`**: "Ngôn ngữ đọc" và "Tên miền". **Không còn ô tài khoản / mật khẩu**
+  "Đăng xuất" chung một hàng, rồi **hai `select`**: "Ngôn ngữ đọc" và "Tên miền". **Không còn ô tài khoản / mật khẩu**
   và cũng không còn nút Đăng nhập kiểu form: web đòi captcha **trước khi** kiểm mật khẩu (`POSTCODE=200`,
   `POSTBODY=captcha`, đo **hai lần** trên chính mạng điện thoại bằng đúng credential người dùng đã nhập), nên
   đường POST từ form không bao giờ tới `success` — giữ lại chỉ thêm một nút chết. Đăng nhập thật diễn ra trong
@@ -54,7 +54,11 @@ khác bản đang chạy ở **15/25** trường). Ba thứ mới, đều đã �
   riêng) và `java.evalWebView` (WebView ẩn, nạp trang trắng, timeout 10 s). Nút "Đăng xuất" gọi thật
   `ajax=logout` (server trả `success`) rồi `removeLoginInfo()`, vì fork **không có** `java.clearCookie` — nếu bỏ
   cú đó thì phiên vẫn kẹt trong cookie jar dù form đã sạch. `login()` (nút mặc định của màn hình) lưu `select`
-  xuống DB rồi kiểm tra phiên, chưa có thì mở web luôn. Chi tiết ràng buộc `java.post` / binding không tồn tại:
+  xuống DB rồi kiểm tra phiên, chưa có thì mở web luôn. Muốn hai mục **chung một hàng** thì không được chia
+  `layout_flexBasisPercent: 0.5 + 0.5`: màn đăng nhập là `FlexboxLayout` (`row` + `wrap`) với divider 8dp giữa hai
+  mục và `layout_margin` 3dp quanh mỗi nút, còn Flexbox phá hàng theo basis + margin **trước** khi grow/shrink nên
+  100% basis luôn tràn, mục thứ hai bị đẩy xuống hàng dưới. Bản chốt bỏ hẳn basis ở hai nút đó, chỉ giữ
+  `layout_flexGrow: 1` để chúng tự chia theo bề rộng nội dung. Chi tiết ràng buộc `java.post` / binding không tồn tại:
   `references/03` §H.
 - **Chọn ngôn ngữ đọc bằng `select`** (thay cho hai nút "Đọc chữ Hán gốc" / "Đọc tiếng Việt"): `loginUi` có mục
   `lang` với `chars: ["Tiếng Việt", "Tiếng Trung (chữ Hán)"]`, giá trị rơi vào `loginInfoMap` và `ruleContent` đọc
@@ -94,7 +98,7 @@ này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `h
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
 mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`).
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 149 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 085 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
 

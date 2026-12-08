@@ -9,9 +9,9 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **24** | **444 478** |
+| `legado/books/*.json` | **24** | **444 414** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **453 887** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **453 823** |
 
 Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
 `exploreUrl`), **258** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không

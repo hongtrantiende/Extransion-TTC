@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **444 478 B** |
-| Aggregate `sources.json` (root) | **453 887 B**, **24** phần tử |
+| Byte JSON `legado/books/*.json` | **444 414 B** |
+| Aggregate `sources.json` (root) | **453 823 B**, **24** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
@@ -59,7 +59,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
 đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
-**24** nguồn (**444 478 B**).
+**24** nguồn (**444 414 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -295,7 +295,7 @@ và cũng là giá trị `select` trong `loginUi`). Đối chiếu từng trư�
 `ruleExplore`, `ruleSearch`, `ruleToc`, `ruleContent`, `ruleBookInfo`, `searchUrl`, `loginUi`, `variableComment`,
 `bookSourceComment`, `customOrder`, `lastUpdateTime`…), tức bản trong repo **không** phải bản người dùng đang đọc — đúng cái bẫy §30 ("khi người dùng nói nguồn trong app, đọc DB trước"). Đợt trước `705d90f` dựng lại lane từ file
 miền `sangtacviet.com` nên build V4 (IP + `server select` + từ điển tên) bị mất khỏi repo. Vì vậy:
-**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 38 149 B), mọi sửa đổi làm trên bản đó.
+**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 38 085 B), mọi sửa đổi làm trên bản đó.
 
 ### Đăng nhập: form dựng xong, rồi bỏ vì web chặn bằng captcha
 
@@ -314,8 +314,8 @@ Chốt thiết kế (người dùng quyết sau khi thấy captcha): **bỏ hẳ
 | Mục | Kiểu | Vai trò |
 |---|---|---|
 | Mở web để đăng nhập | `button` (cả hàng) | `java.startBrowser(mien + '/')` — trang web hiện ra **trong app**, người dùng tự điền tk/mk và tick ô captcha ở đó; cookie rơi thẳng vào jar của app nên các rule đọc được luôn |
-| Kiểm tra đăng nhập | `button` (nửa hàng) | gọi `GET <mien>/user/0/`, in tên nhân vật + cảnh giới + miền ra toast |
-| Đăng xuất | `button` (nửa hàng) | `POST <mien>/index.php` thân `ajax=logout` (server trả đúng `success`) rồi `source.removeLoginInfo()` |
+| Kiểm tra đăng nhập | `button` (2 nút 1 hàng) | gọi `GET <mien>/user/0/`, in tên nhân vật + cảnh giới + miền ra toast |
+| Đăng xuất | `button` (2 nút 1 hàng) | `POST <mien>/index.php` thân `ajax=logout` (server trả đúng `success`) rồi `source.removeLoginInfo()` |
 | Ngôn ngữ đọc | `select` | `Tiếng Việt` / `Tiếng Trung (chữ Hán)` — giá trị lưu ở `loginInfoMap['lang']`, `ruleContent` đọc để bật bản gốc |
 | Tên miền | `select` | giá trị `server` mà `header` và `exploreUrl` đọc để dựng URL |
 
@@ -326,6 +326,32 @@ cảnh giới + ngôn ngữ, chưa có thì mở web luôn. Nút "Kiểm tra đ�
 
 Hai thứ phải giữ lại từ bản form: `java.post` vẫn cần header `HashMap` cho cú `ajax=logout`, và **không** có
 `java.clearCookie` nên nếu bỏ cú logout đó thì phiên vẫn sống y nguyên trong cookie jar dù form đã sạch.
+
+### Xếp hàng trong màn đăng nhập: hai mục 50% không bao giờ chung một hàng
+
+Người dùng yêu cầu "Kiểm tra đăng nhập" và "Đăng xuất" nằm song song. Bản trước đặt
+`style.layout_flexBasisPercent: 0.5` cho cả hai — trên máy chúng vẫn thành hai hàng. Lý do nằm ở mã màn
+đăng nhập (bản Legado công khai cùng khuôn với fork đang cài: `SourceLoginDialog.kt`, `dialog_login.xml`,
+`item_fillet_text.xml`, `FlexChildStyle.kt`):
+
+- Container là `FlexboxLayout` với `flexDirection=row`, `flexWrap=wrap`, `padding=3dp`,
+  `showDivider=middle` và divider **8dp**; mỗi mục nút mang `layout_margin=3dp`.
+- `style` của `loginUi` được áp **thật**: `FlexChildStyle.apply(view)` ghi `flexGrow`, `flexShrink`,
+  `alignSelf`, `flexBasisPercent`, `isWrapBefore` vào `FlexboxLayout.LayoutParams`.
+- Nhưng Flexbox cắt hàng theo **kích thước giả định** (basis + margin) **trước** khi grow/shrink:
+  `0.5 + 0.5` đã chiếm hết chiều ngang, cộng thêm margin của hai nút và một divider 8dp ⇒ luôn tràn
+  ⇒ mục thứ hai bị đẩy xuống hàng mới. Hai mục chung hàng thì tổng basis phải **dưới** 100% trừ chỗ
+  cho margin + divider.
+
+Bản chốt bỏ `layout_flexBasisPercent` ở hai nút, chỉ giữ `layout_flexGrow: 1` (nút đầu thêm
+`layout_wrapBefore` để tự xuống hàng sau nút "Mở web để đăng nhập"). Hàng dựng theo **bề rộng nội dung**:
+"Kiểm tra đăng nhập" ~156dp và "Đăng xuất" ~93dp, tổng ~269dp + 20dp margin/divider vẫn nhỏ hơn ~322dp khả
+dụng trên màn 360dp, nên hai chip cạnh nhau và `flexGrow` chia nốt phần dư; tăng cỡ chữ cũng không bị cắt
+như khi nhét percent cố định. Mục cần **trọn hàng** (nút mở web, hai `select`) giữ `layout_flexBasisPercent: 1`
++ `layout_wrapBefore`: đứng một mình nên `flexShrink: 1` co lại vừa khít, không tràn.
+
+Độ tin cậy: phần trên suy từ mã bố cục + số dp và từ quan sát của chính người dùng (hai nút vẫn chồng nhau
+dù đã đặt 0.5/0.5), chưa có ảnh màn hình sau khi sửa — bước chốt là người dùng nhìn lại trên máy.
 
 ### Chọn ngôn ngữ đọc: một `select`, và kênh lưu thật là `loginInfoMap`
 
@@ -411,8 +437,8 @@ Cái giá: mỗi lần mở Khám phá thêm **một** request ~32-105 KB HTML (
 
 ### Số đo chốt (08-12, trên máy qua cầu nối)
 
-`exploreUrl` 12 734 → **9 201** ký tự, `loginUi` 793 → **849** (**5** mục — hai nút ngôn ngữ đã gộp thành một
-`select`), `loginUrl` 40 → **6 361**; file **38 149 B**; chữ Hán **9** (4 ở `bookSourceComment` + 5 ở
+`exploreUrl` 12 734 → **9 201** ký tự, `loginUi` 793 → 849 → **789** (**5** mục — hai nút ngôn ngữ đã gộp thành một
+`select`), `loginUrl` 40 → **6 361**; file **38 085 B**; chữ Hán **9** (4 ở `bookSourceComment` + 5 ở
 `variableComment`, đều là nhãn chọn của biến nguồn), emoji **0** (ba ký tự pictograph trong `variableComment` đã gỡ),
 `##` **0**. Chạy thật trên máy (probe dựng `ruleExplore.bookList` bằng đúng khối JS của
 `exploreUrl`): **68** tab, chip `0 = "Hồng Trần Tiên Đế."`, chip `1 = "Cảnh giới: Phong Vương Tứ Trọng"`, chip `2`

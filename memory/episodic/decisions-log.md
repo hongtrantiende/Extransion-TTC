@@ -353,11 +353,12 @@ This document records the architectural decisions made during development.
 - **Status**: Implemented and installed on the phone (`POST /saveBookSource` 200). Device run after install: Explore
   answers 67 tabs with `C0 = Chưa đăng nhập` first, Search 48 results, Info -> Toc (1 199 chapters) -> Content intact.
   The login screen now renders 5 items and no credential fields: "Mở web để đăng nhập" (full row), "Kiểm tra đăng
-  nhập" and "Đăng xuất" (half rows), then two `select`s - "Ngôn ngữ đọc" (Việt / Trung) and "Tên miền". An earlier
+  nhập" and "Đăng xuất" (one shared row, sized by content), then two `select`s - "Ngôn ngữ đọc" (Việt / Trung) and
+  "Tên miền". An earlier
   round of the same lane
   did carry an account field, a password field and a login button (9 items, 39 416 B); that was removed once the
   captcha gate was measured, because a form that can never submit is worse than no form. The repo copy
-  `legado/books/sang-tac-viet.json` (38 149 B) is a mirror of the database row, not of the old `sangtacviet.com`
+  `legado/books/sang-tac-viet.json` (38 085 B) is a mirror of the database row, not of the old `sangtacviet.com`
   build. Not confirmed: a visual check of the in-app browser window by the user.
 - **Context**: The user asked for two things in a lane they use every day - the `alicesw`-style account status row at
   the top of Explore (character name plus realm when signed in, one chip when not), and a login screen where they type
@@ -367,7 +368,10 @@ This document records the architectural decisions made during development.
   round added two rules from the user directly: a status that cannot be read counts as signed out, and the screen
   should be web-login only, with the session-clearing button labelled just "Đăng xuất". A fourth round replaced the
   two language buttons with a single "Ngôn ngữ đọc" dropdown, because the user reads that as a setting, not an
-  action.
+  action. A fifth round asked for "Kiểm tra đăng nhập" and "Đăng xuất" to sit side by side, which they already were
+  on paper (`layout_flexGrow: 1` + `layout_flexBasisPercent: 0.5` each) and were not on the screen: the login
+  container is a wrapping flexbox that charges an 8 dp divider between items and 3 dp margin around each one, so
+  0.5 + 0.5 is always over budget and the second item is pushed to a new line before grow or shrink can act.
 - **Decision**: Take the installed row as the only base, port the feature into it, and keep the JSON array of 66
   explore tabs inside a new `@js:` block that derives the domain from the saved `server` field and prepends status
   chips with empty URLs. Build the form first and delete it after measuring: the site answers `captcha` before it
@@ -378,7 +382,9 @@ This document records the architectural decisions made during development.
   mirrored by `putLoginInfo(JSON.stringify(...))`, because `java.put` is per-analysis scratch space; both `login()`
   and `STV_check()` write it, and `STV_out()` re-writes `{server, lang}` after clearing the map. Do not fake a silent
   success, do not embed a captcha the engine cannot render, and do not call engine functions that were never
-  verified.
+  verified. For the row layout: drop the percent basis on those two buttons and keep `layout_flexGrow: 1`, so the
+  line is packed from intrinsic widths instead of an arithmetic 50% that ignores dividers and margins; reserve
+  `layout_flexBasisPercent: 1` + `layout_wrapBefore: true` for items that are meant to own a whole row.
 - **Consequences**: One more book file is a device mirror, so the character-exception table had to grow again and the
   lane can silently drift from the phone a second time; the README states that the file is a database mirror and must
   be dumped before being edited. Login for this site is browser-only, which is honest but not what the user hoped
@@ -386,4 +392,6 @@ This document records the architectural decisions made during development.
   disappeared when `putLoginInfo` replaced the whole map. Explore tab count is now dynamic, so the static-tab metric
   no longer covers this source (0 static / 67 dynamic). Costs: two long `@js:` blocks (9 201 and 6 361 characters)
   plus a 12 327-character `ruleContent`, all of which only the phone can fully exercise, and a status row that can
-  only be as good as the profile page it can fetch.
+  only be as good as the profile page it can fetch. UI layout is the one part the debug bridge cannot measure: it
+  returns book data, so a row-packing change rests on the app's layout code plus the user's own screenshot or word,
+  and is not "verified" in the same sense as the rules are.

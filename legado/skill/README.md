@@ -4,18 +4,18 @@ Ngày **05-12-2026** ba skill được gộp về **một** folder `legado/skill
 `.agents/skills/legado-source-kit/`, `legado-source-creation/`, `legado-source-devtools/`). Nội dung chép từ repo
 `hongtrantiende/novela-md3`, commit `eac542e88`, đường dẫn gốc `.qoder/skills/`.
 
-**27 file / 293 870 B** (đo `git ls-files` + `wc -c`, 08-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
+**27 file / 296 497 B** (đo `git ls-files` + `wc -c`, 08-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
 
 | Phần | File | Byte | Dùng khi |
 |---|---:|---:|---|
 | `SKILL.md` | 1 | 9 343 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
-| `experience.md` | 1 | 145 874 | Nhật ký bài học §1–§31 theo khuôn §0; mục kế tiếp là **§32** |
-| `references/01`–`11` | 11 | 72 371 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
+| `experience.md` | 1 | 147 764 | Nhật ký bài học §1–§31 theo khuôn §0; mục kế tiếp là **§32** |
+| `references/01`–`11` | 11 | 73 108 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
 | `templates/` | 6 | 9 418 | Khuôn: bảng expectation, `explore-tabs.json`, `harness_rule.py`, 3 khuôn `@js:` |
 | `creation/` | 3 | 31 283 | Cú pháp rule chi tiết: `css` / `xpath` / `json` / `@js:` / `\|\|` / `&&`, các mục trong "Sửa nguồn sách", `reference.md`, `examples.md` |
 | `devtools/` | 4 | 20 996 | Kết nối máy thật: dịch vụ web HTTP `1122`, WebSocket debug `1123`, POST `/saveBookSource`, script `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1` |
 
-Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 237 006 B**; bản gốc ở `novela-md3`
+Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 239 633 B**; bản gốc ở `novela-md3`
 **155 780 B / 20 file** — hai số lệch nhau vì viết lại §6 cho khớp folder gộp, vì đã bỏ tài liệu đăng chợ của lane
 bị gỡ, và vì bảy mục nhật ký mới §24 (audio), §25 (video), §26 (nguồn video Hoa), §27–§28 (sắp xếp khi tìm kiếm),
 §29 (khám phá cho `twkan`), §30 (Việt hoá `alicesw-com`) và §31 (form đăng nhập + chip trạng thái `sangtacviet`).

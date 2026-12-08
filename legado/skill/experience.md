@@ -1166,8 +1166,8 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   dùng đọc ảnh màn hình rồi chốt luật: **không đọc được trạng thái nghĩa là chưa đăng nhập**. Probe trên máy:
   `LEN=0 DS=N OUT=N` → 67 tab, `C0="Chưa đăng nhập"`; sandbox gọi cùng bộ cookie đó cũng ra body rỗng, gọi không
   cookie thì ra trang 32 548 B có chữ "chưa đăng nhập".
-- **Số đo (bản chót):** `legado/books/sang-tac-viet.json` **20 578 → 38 149 B** (25 trường); `exploreUrl`
-  **12 734 → 9 201** ký tự; `loginUi` **793 → 849** (**5** mục, **không** còn ô tài khoản / mật khẩu, hai nút
+- **Số đo (bản chót):** `legado/books/sang-tac-viet.json` **20 578 → 38 085 B** (25 trường); `exploreUrl`
+  **12 734 → 9 201** ký tự; `loginUi` **793 → 849 → 789** (**5** mục, **không** còn ô tài khoản / mật khẩu, hai nút
   ngôn ngữ gộp thành một `select`); `loginUrl` **40 → 6 361**; `ruleContent` **12 229 → 12 327**. Trung gian từng có bản form đầy đủ (**9** mục, `loginUi` 1 409, `loginUrl` 6 857) rồi bị bỏ vì
   captcha — xem Triệu chứng 6. Cả lane sau lượt này: tab tĩnh **1043 → 977** (66 tab của `sangtacviet` chuyển vào
   `@js:`), `{{page}}` toàn file giữ **792**, khối `@js:` **254 → 258**. Trên máy: Khám phá sinh **68** tab.
@@ -1260,4 +1260,20 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   `variableComment` — bảng ngoại lệ ký tự của `sang-tac-viet.json` còn **9 CJK, 0 emoji**. Harness Node thêm 9 ca cho
   `login`/`STV_check`/`STV_lang`, `node --check` **11/11**, `POST /saveBookSource → 200`, `GET /getBookSource` đối
   chiếu: DB **== file**.
+- **Vòng 4 (cùng ngày, người dùng xin hai nút "Kiểm tra đăng nhập" / "Đăng xuất" nằm song song):** vòng 2-3 đã đặt
+  `layout_flexGrow: 1` + `layout_flexBasisPercent: 0.5` cho cặp đó với ý định chia đôi hàng, nhưng trên máy chúng vẫn
+  chồng thành hai hàng. Đọc mã màn đăng nhập (bản công khai cùng khuôn: `SourceLoginDialog.kt`, `dialog_login.xml`,
+  `item_fillet_text.xml`, `FlexChildStyle.kt`) thấy: container là `FlexboxLayout` `row` + `wrap`, `padding=3dp`,
+  `showDivider=middle` với divider **8dp**, mỗi mục nút `layout_margin=3dp`; `style` **có** được áp (`apply(view)` ghi
+  `flexGrow`/`flexShrink`/`alignSelf`/`flexBasisPercent`/`isWrapBefore`) nhưng Flexbox phá hàng theo **basis +
+  margin**
+  trước khi grow/shrink ⇒ `0.5 + 0.5` + margin + divider luôn > 100%. Bài học chung cho mọi màn flexbox của app:
+  **đếm cả margin và divider vào tổng percent**, hoặc đừng đặt percent khi muốn hai mục tự co theo nội dung.
+- **Cách sửa vòng 4:** bỏ `layout_flexBasisPercent` ở hai nút, giữ `layout_flexGrow: 1` (nút đầu giữ
+  `layout_wrapBefore`); hàng dựng theo bề rộng nội dung (~156dp + ~93dp + 20dp margin/divider < ~322dp khả dụng trên
+  màn 360dp) nên hai chip cạnh nhau, tăng cỡ chữ không bị cắt. Nút mở web và hai `select` vẫn `basis: 1` +
+  `wrapBefore` vì đứng một mình thì `flexShrink: 1` co vừa khít. **Số đo vòng 4:** file **38 149 → 38 085 B**,
+  `loginUi` **849 → 789** ký tự (vẫn **5** mục), `loginUrl`/`ruleContent`/`exploreUrl` không đổi; DB đối chiếu lại
+  **== file**, `node --check` **11/11**, Search và chuỗi Info → Toc → Content chạy nguyên. Chưa có ảnh màn hình
+  sau sửa — xác nhận thị giác thuộc về người dùng.
 

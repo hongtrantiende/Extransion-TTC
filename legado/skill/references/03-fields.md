@@ -59,7 +59,7 @@ giữ nguyên khi đẩy DB.
 `type` đã kiểm chứng trên máy: `text`, `password`, `button`, **`select`** (`select` cần `chars` là mảng chuỗi +
 `default`). `viewName` là **biểu thức JS**, nên nhãn phải viết lồng nháy: `"'Tài khoản'"`. `action` của nút là JS
 trần (`"STV_browser()"` — dạng đang nằm trong DB); nguồn khác viết `"@js:..."` cũng chạy. `loginUrl` có thể là URL
-trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi (`init` / `login` / `register` …). Tám luật:
+trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi (`init` / `login` / `register` …). Chín luật:
 
 1. **Nhãn ô nhập là khoá, không phải chữ hiển thị.** App nối ô nhập với code theo đúng chuỗi `name`, nên
    `set(loginUi[type=text|password].name) == set(r["..."] mà loginUrl đọc)` và mọi `so["..."]` mà
@@ -91,6 +91,12 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    (`java.get('http://…' )` trả chuỗi rỗng) và **không sống qua hai lượt**: viết trong rule rồi chạy lại lượt sau đọc
    ra `''`. Muốn tuỳ chọn của người dùng còn nguyên thì dùng `loginInfoMap` (luật 6). Cũng nhớ `removeLoginInfo()`
    **không có overload một tham số** — nó xoá sạch map, nên sau khi "Đăng xuất" phải ghi lại `{server, lang}`.
+9. **`style` của mục `loginUi` được áp thật, nhưng hai mục `layout_flexBasisPercent: 0.5` không bao giờ chung một
+   hàng.** Màn đăng nhập là `FlexboxLayout` (`row` + `wrap`, `padding=3dp`, divider `middle` 8dp) và mỗi mục nút có
+   `layout_margin=3dp`; Flexbox cắt hàng theo basis + margin **trước** khi grow/shrink nên `0.5 + 0.5` + margin +
+   divider luôn tràn. Muốn song song: bỏ basis, đặt `layout_flexGrow: 1` để hàng dựng theo bề rộng nội dung; muốn
+   trọn hàng thì `layout_flexBasisPercent: 1` + `layout_wrapBefore: true` (đứng một mình nên `flexShrink: 1` co lại
+   vừa khít). Số đo + suy luận: `docs/legado/books.md`, `experience.md` §31.
 
 **Chức năng có thật trong `java` / `source` (đo `typeof` trên máy, 08-12):**
 `java`: `ajax, get, post, put, getCookie, log, toast, longToast, notify, readFile, startBrowser,

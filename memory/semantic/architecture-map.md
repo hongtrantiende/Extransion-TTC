@@ -5,16 +5,16 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        83 file / 55 418 698 B
-├── sources.json                       array 24 book source — sinh bằng catalog.py build (453 887 B)
-├── legado/                            LANE 1: 57 file / 795 840 B
-│   ├── skill/                         MỘT folder skill Legado: 27 file / 293 870 B
-│   ├── books/                         24 nguồn sách + README: 25 file / 458 589 B
+Extransion-TTC/                        83 file / 55 427 029 B
+├── sources.json                       array 24 book source — sinh bằng catalog.py build (453 823 B)
+├── legado/                            LANE 1: 57 file / 798 929 B
+│   ├── skill/                         MỘT folder skill Legado: 27 file / 296 497 B
+│   ├── books/                         24 nguồn sách + README: 25 file / 459 051 B
 │   └── rss/                           2 nguồn RSS + sources.json + README: 4 file / 40 282 B
-├── docs/                              6 file / 76 133 B
+├── docs/                              6 file / 78 405 B
 ├── scripts/                           5 file / 19 766 B (catalog.py + stv_*)
 ├── .agents/                           2 file / 9 693 B (AGENTS.md, behavior-rules.md)
-├── memory/                            4 file / 107 678 B — log lịch sử
+├── memory/                            4 file / 110 712 B — log lịch sử
 └── dict.zip + Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                                        dữ liệu NLP của app, giữ nguyên ở root
 ```

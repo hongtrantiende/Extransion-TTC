@@ -516,3 +516,23 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   and treat `java.put`/`java.get` as per-analysis scratch only. When a screen needs both a setting and a teardown
   button, the teardown must capture `{server, lang}` before `removeLoginInfo()` and write them back after, or the
   logout silently resets the user's domain and language too.
+
+### Two 50% flexbox children never share a row - the divider and the margins come out of the same 100%
+- **Discovery**: The login screen was written with `"style":{"layout_flexGrow":1,"layout_flexBasisPercent":0.5}` on
+  the "Kiểm tra đăng nhập" and "Đăng xuất" buttons - "half a row each", which is what the user asked for.
+  On the phone they stayed stacked, so the assumption "the style block is ignored" was worth testing - and it was
+  wrong in an instructive way. The app does apply it (`FlexChildStyle.apply(view)` writes `flexGrow`, `flexShrink`,
+  `alignSelf`, `flexBasisPercent`, `isWrapBefore` into `FlexboxLayout.LayoutParams`), but the container declares
+  `flexDirection=row`, `flexWrap=wrap`, `padding=3dp` and `showDivider=middle` with an 8 dp divider drawable, while
+  every button item carries `layout_margin=3dp`. A wrapping flexbox breaks the line on **hypothetical main size**
+  (basis plus margins) before grow or shrink ever runs, so 0.5 + 0.5 plus 12 dp of margin plus 8 dp of divider is
+  over budget by construction and the second item is always wrapped to a line of its own.
+- **Fix**: For two items that should share a line, omit the percent basis entirely and keep `layout_flexGrow: 1` -
+  the line then packs from intrinsic widths, the free space is divided, and a larger system font does not force
+  ellipsis the way a fixed 50% would. Reserve `layout_flexBasisPercent: 1` + `layout_wrapBefore: true` for items
+  that are supposed to own a row; a lone over-wide item shrinks cleanly because `flexShrink` defaults to 1. The
+  general form of the rule: when a percentage layout sits inside a container with chrome, count the chrome before
+  spending the percentage.
+- **Cost worth naming**: the debug bridge returns books, chapters and rule logs - never pixels. A layout change can
+  be argued from the app's layout code and measured in dp on paper, but it is only closed when the user says the
+  screen looks right, so the report has to say which of the two it is.
