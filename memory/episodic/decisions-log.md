@@ -450,3 +450,26 @@ This document records the architectural decisions made during development.
   count 0) because `GET /getBookSources` showed the user had cleaned the list down to 2 rows. Trade-off: a user who
   genuinely needs a VIP session now has to press one more button, and the login path through the in-app WebView
   still depends on Cloudflare accepting that WebView.
+
+### Decision: Treat the vBook encrypted video plugin as unreadable, and measure the same site for a Legado source instead
+
+- **Context**: The user asked to take `https://www.vbookext.me/api/registry/vbook-dfa74854.json`, decrypt it, and use
+  it as the video source ("tai ve giai ma ... lam nguon video bang nguon nay").
+- **Decision**: Do not attempt to break the packaging. Fetch and read it as far as it goes, record what the protection
+  actually is, and spend the effort on the equivalent Legado source for the same catalogue (`hongguoduanju.com`).
+- **Evidence** (single pass, 2026-12-08): the registry is 735 B and points at `hongguo` plugin.zip, 258074 B, holding a
+  1348 B `plugin.json` (metadata only: `type: video`, `encrypt: true`, a `regexp` for `/player/<digits>/<id>`, the
+  quality ladder 1080p/720p/540p/480p/360p) plus 30 `src/*.js` files that are ciphertext - the only readable tokens are
+  the placeholder map `x0P1Xx/+`, `x0P2Xx//`, `x0P3Xx/=`. The public mirror `duongden/vbook` ships only the same
+  `plugin.zip` with no crypto code; `faea726/vbook-extension-maker` contains no crypto keyword at all (it only packs);
+  `vbook-rule-tester-0.4.0.vsix` (`extension.js` 33446 B) is the same story. The real decrypt pipeline is published in
+  `xycvip/HongGuoAPI`: `index.json` (557 B) declares `encoding "br+aes-256-cbc"`, `cipherSha256 17a65c06...`,
+  `plainSha256 e83741ff...`, version `v1.0.31`; `output/main.br` is 216053 B with magic `HGJS`; and the workflows state
+  that the AES key is `SHA256(SCRIPT_KEY)` where `SCRIPT_KEY` is a 9-digit PIN kept in a private GitHub secret. With no
+  key there is nothing to decrypt, and brute-forcing 10^9 PINs is out of scope. Format is a second wall: a vBook plugin
+  is JavaScript (`function execute(url,page)` returning `Response.success(...)`), while Legado runs declarative rules
+  plus `@js:` Rhino snippets, so a registry file cannot be converted directly.
+- **Consequences**: The user gets a working video source for the same site instead of a decrypted blob, and the repo
+  records the protocol facts (endpoint names, quality ladder, expiry) that the plugin metadata did expose. What is now
+  known about vBook itself: plugin format, packaging tooling, and the existence of the public `HongGuoAPI` mirror that
+  carries already-decrypted output for anyone authorized to use it.

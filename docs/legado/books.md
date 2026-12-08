@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **25** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **478 901 B** |
-| Aggregate `sources.json` (root) | **488 712 B**, **25** phần tử |
+| Byte JSON `legado/books/*.json` | **480 880 B** |
+| Aggregate `sources.json` (root) | **490 691 B**, **25** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **835** (toàn bộ file JSON: **859**) |
@@ -175,6 +175,68 @@ Info + Toc **5** tập, Content trả URL `v11/v3-hgweb.qznovelvod.com/...` (`mi
 truyện tranh (server từ chối với khách) thì trả `[KHO CHAY]`. Máy thật lộ một lỗi mà offline không thấy:
 `java.post` từ chối `ConsString` của Rhino — phải flatten bằng `String(x).toString()` (`experience.md` §26).
 Chưa xác nhận: người dùng bấm play thật trong app.
+
+### Lượt 08-12: registry vBook đóng toàn bộ script — không giải mã, dựng nguồn Legado thay
+
+Người dùng đưa `https://www.vbookext.me/api/registry/vbook-dfa74854.json` và xin "tải về giải mã … làm nguồn video
+bằng nguồn này". Tải thật: registry **735 B** trỏ tới plugin.zip tên `hongguo` (**258 074 B**). Bên trong chỉ có
+**1 348 B** `plugin.json` là đọc được — metadata thuần: `type: video`, `encrypt: true`, `regexp` cho
+`/player/<digits>/<id>` và `detail?series_id=`, thang chất lượng `1080p,720p,540p,480p,360p,Cao nhất,Tiết kiệm`,
+`DANMAKU_DEFAULT`. Còn lại **30 file `src/*.js`** là ciphertext, dấu vết duy nhất là bảng token `x0P1Xx/+`,
+`x0P2Xx//`, `x0P3Xx/=`.
+
+Đi tìm key qua ba nguồn công khai (đo bằng `raw.githubusercontent.com`, 08-12): bản sao `duongden/vbook` chỉ chứa
+đúng `plugin.zip` đó, không có code giải mã; `faea726/vbook-extension-maker` **không có bất kỳ từ khoá crypto nào**
+(công cụ chỉ đóng gói); `vbook-rule-tester-0.4.0.vsix` (`extension.js` **33 446 B**) cũng vậy. Pipeline thật nằm ở
+`xycvip/HongGuoAPI`: `index.json` **557 B** khai `encoding "br+aes-256-cbc"`, `cipherSha256 17a65c06…`,
+`plainSha256 e83741ff…`, version `v1.0.31`; `output/main.br` **216 053 B**, magic `HGJS`, byte phiên bản `1`, IV =
+bytes 5..21; và workflow `decrypt.yml` / `pack.yml` ghi rõ **`key = SHA256(SCRIPT_KEY)`**, `SCRIPT_KEY` là **mã PIN
+9 chữ số nằm trong GitHub secret riêng**. Không có key thì không có gì để giải, và dò 10^9 mã PIN là việc không làm.
+
+Cửa thứ hai còn chắc hơn: định dạng không tương thích. Plugin vBook là JavaScript chạy trong engine của vBook —
+`function execute(url,page)` trả `Response.success(...)` (theo `duongden/vbook/README.md` **9 383 B**, có sẵn
+`fetch`, `Html.parse`, `Engine.newBrowser`, `load`, `sleep`), trong khi Legado chỉ chạy chuỗi rule + khối `@js:` Rhino
+và **không có API Response nào**. Một registry do đó không convert trực tiếp thành `BookSource` được — phải viết lại.
+
+Hướng đã chọn: dựng lại chính catalog đó bằng nguồn Legado sẵn có cho cùng site (`hongguoduanju`), đo thật từng
+endpoint trên máy — xem mục dưới. Kiến trúc tham chiếu còn lại của vBook (nếu sau này cần): `duongden/HongGuoTV`
+(Kotlin, 207 blob) có `ScriptUpdate.kt` chỉ kênh tải script, `JsScriptUpdater.kt`, `VendorConstants.kt`, và
+`MediaCrypto.kt` **48 862 B**.
+
+### Lượt 08-12: đường `/video/public/` chỉ là 10 giây, và thứ tự giai URL lại
+
+Quy tắc cũ **loại** mọi URL chứa `/video/public/`. Hôm nay đi ngược lại một bước rồi mới thấy vì sao: khi thử
+dựng nguồn từ registry vBook, `POST /api/video/protected/play-info` và `.../fallback-play-info` gọi từ sandbox trả
+`400` với body `{"error":"protected_playback_unavailable"}` / `{"error":"public_fallback_unavailable"}` (42 và 39 byte),
+nên tưởng là hết đường. Cùng hai cú POST đó chạy **trên máy** (qua cầu nối, `java.post` của rule, chung cookie jar với
+app) lại trả `200`. Hai endpoint gắn phiên/IP — nguồn này chỉ sống trong app.
+
+Trong lúc đó trang player lộ ra một đường không cần phiên: `/video/public/<item_id>/360p.mp4`, xuất hiện **3 lần**
+trong HTML (`contentUrl` JSON-LD, `<video src>`, `<noscript><a>`) và mọi request đều thật — 3 series × tập đầu:
+`206 video/mp4`, `bytes 0-1/1306240`, `574439`, `1011501`; `moov` ở byte **36** (faststart), `avc1` + 2 `trak`.
+Nhưng mở rộng `mvhd` thì `timescale 1000`, `duration 10000` = **đúng 10.0 giây**, trong khi `publicVideoSeo.durationSeconds`
+của cùng tập là **248.756**. Đó là bản xem thử. Đo thêm 5 tập của một phim: cả 5 đều có `360p.mp4` (206) nhưng
+`540p`/`720p` → `404`, và `publicVideoSeo.available` chỉ `true` ở **tập đầu** — vậy không được dựa vào cờ đó.
+
+Thứ tự giai URL chốt lại (đo đủ từng nhánh trên máy): `fallback-play-info` → `legacy_play_info.main_url` →
+`play_info.main_url` (trừ URL chứa `media-video-avc1` vì DASH tách luồng) → **cuối cùng** mới tới `/video/public/`
+và kèm toast báo "chỉ bản xem thử ~10 giây". Bằng chứng nhánh một là cả tập: `content-length` **18 536 692**,
+`content-type video/mp4`, `accept-ranges bytes` — phải đọc **header**, vì `java.get` của app cắt body ở
+~2 001 150 byte nên đếm độ dài chuỗi sẽ nhầm là file nhỏ.
+
+Rule dính lại chính cái bẫy `ConsString` đã ghi ở §26: bản viết mới truyền thẳng chuỗi nối vào `java.get`/`java.post`
+( kể cả giá trị trong map header), Rhino ném `java.lang.ClassCastException: org.mozilla.javascript.ConsString cannot
+be cast to java.lang.String`, `catch` ăn mất, và rule **rơi sang nhánh lỗi trong 0 ms** — nhìn như "server từ chối"
+chứ không phải lỗi code. Probe tách từng kiểu gọi mới lộ: `java.get(url, object-literal)` **206**,
+`java.get(url, HashMap)` **206**, `java.get(url)` một tham số → **`Cannot find function statusCode`** (trả chuỗi),
+`java.ajax(url)` tải **1 306 240 byte** (đừng dùng để thăm hỏi), `java.post` với cả hai kiểu header đều **200**.
+Vì vậy hàm `SS()` giờ bọc **mọi** chuỗi đi vào Java, kể cả trong `HM()`.
+
+Chạy lại cầu nối với bản chốt: Search `drama` **10** sách, Info (phim 103 tập, mở miễn phí 5 tập, nhãn phụ
+`103 tap / mo mien phi 5 tap`, mục cuối `Tap 1-5 / 103`), Toc **5** tập, và cả 5 tập đều trả URL
+`v3-/v11-/v26-hgweb.qznovelvod.com/…&mime_type=video_mp4`; tập không tồn tại trả `[KHO CHAY]`.
+File **27 885 → 29 864 B**, `ruleContent` 2 111 → **2 621** ký tự,
+`bookSourceComment` 2 177 → **3 635**, `exploreUrl` **4 559** không đổi.
 
 ### Chọn kiểu sắp xếp khi tìm kiếm (`sangtacviet`, 07-12)
 

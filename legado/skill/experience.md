@@ -900,6 +900,28 @@ E2E → tài liệu) mới kết luận được.
   không emoji, không ký tự vô hình).
   Chưa xác nhận: người dùng bấm play thật trong app (debug chỉ chứng minh rule trả đúng URL), và số tập mở ra **sau
   khi đăng nhập**.
+- **Cập nhật 08-12 — chính cái endpoint tưởng chết lại là endpoint đúng, và đường "công khai" chỉ là 10 giây:**
+  khi thử dựng nguồn từ registry vBook, `POST /api/video/protected/play-info` và `.../fallback-play-info` gọi từ
+  sandbox trả `400` với body `{"error":"protected_playback_unavailable"}` / `{"error":"public_fallback_unavailable"}`
+  (42 và 39 byte) — nhìn như site đã khoá khách. Hai cú POST **y hệt** chạy trong app (qua `java.post` của rule,
+  chung cookie jar với app) lại trả `200`. Bài học: endpoint gắn phiên/IP thì sandbox **không được quyền kết luận**
+  thay thiết bị; phải đo lại bằng cầu nối trước khi ghi "chết".
+  Cùng lượt đó phát hiện `/video/public/<item_id>/360p.mp4` xuất hiện **3 lần** trong HTML trang player
+  (`contentUrl` JSON-LD, `<video src>`, `<noscript><a>`) và tải được thật (`206 video/mp4`, `moov` ở byte **36**).
+  Nhưng box `mvhd`: `timescale 1000`, `duration 10000` = **đúng 10.0 giây**, còn `publicVideoSeo.durationSeconds` của
+  cùng tập là **248.756** → **bản xem thử**. Đo thêm: `540p`/`720p`/`1080p`/`480p`/`270p`/`source` → `404`;
+  `publicVideoSeo.available` chỉ `true` ở **tập đầu** nên không được dựa vào cờ đó. Bản cả tập (nhánh
+  `fallback-play-info`) đo `content-length` **18 536 692 B**, `content-type video/mp4`, `accept-ranges bytes` — và vì
+  `java.get` của app **cắt body ở ~2 001 150 byte**, muốn biết độ dài thật phải đọc **header**, đừng đếm độ dài chuỗi.
+  Thứ tự giai URL chốt: `fallback-play-info` → `legacy_play_info.main_url` → `play_info.main_url` (trừ URL chứa
+  `media-video-avc1`) → ladder `/video/public/` **cuối cùng** + toast "chỉ bản xem thử ~10 giây". Probe riêng cho từng
+  kiểu gọi: `java.get(url, object-literal)` **206**, `java.get(url, HashMap)` **206**, `java.get(url)` một tham số →
+  **`Cannot find function statusCode in object`** (nó trả chuỗi), `java.ajax(url)` tải **1 306 240 byte** (đừng dùng
+  để thăm URL), `java.post` cả hai kiểu header đều **200**. Bản chạy lại trên máy: Search **10**, Info 103 tập / mở
+  miễn phí 5, Toc **5**, **5/5** tập trả `v3-/v11-/v26-hgweb.qznovelvod.com/…&mime_type=video_mp4`, vid giả →
+  `[KHO CHAY]`. File **27 885 → 29 864 B**, `ruleContent` 2 111 → **2 621**, `bookSourceComment` 2 177 → **3 635**,
+  `exploreUrl` **4 559** không đổi; đã `--save` lại và đọc `GET /getBookSource?url=https://hongguoduanju.com/` xác
+  nhận DB máy khớp file từng trường.
 - **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `hongguoduanju` + mục "Nguồn video nước ngoài"),
   `docs/legado/books.md` (mục cùng tên), `legado/books/README.md` (nợ kỹ thuật của nguồn này),
   `memory/episodic/decisions-log.md` + `lessons-learned.md`.

@@ -578,3 +578,26 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   or not logging in at all. Never script the verification step.
 - **Process lesson**: an optional feature must not stand in front of the primary one. Login gates paid chapters,
   reading does not need it - so the entry point that both share has to default to the non-blocking behaviour.
+
+### A 400 from the sandbox is not a 400 from the device
+
+- **Symptom**: Calling `POST https://hongguoduanju.com/api/video/protected/play-info` and `.../fallback-play-info`
+  from the sandbox returned 400 with `{"error":"protected_playback_unavailable"}` (42 B) and
+  `{"error":"public_fallback_unavailable"}` (39 B). Read in isolation that looks like the site had closed the public
+  door, which contradicted the source working in the app.
+- **Cause**: Those endpoints bind to the session that lives in the app cookie jar. The same request issued by the rule
+  through `java.post`, on the phone, returns 200 with a full episode URL. An environment without the session is not a
+  witness for the environment that has it.
+- **Fix**: Any "endpoint is dead" claim has to be re-measured through the device bridge before it reaches the docs.
+  Here the bridge result reversed the conclusion: `fallback-play-info` is the *primary* branch and returns a real
+  MP4 of the whole episode (`content-length` 18536692, `accept-ranges bytes`), so the rule order became
+  `fallback-play-info` -> `legacy_play_info.main_url` -> `play_info.main_url` -> public ladder.
+- **Secondary lesson**: a URL that plays is not automatically the right URL. `/video/public/<item_id>/360p.mp4` is
+  reachable by anyone and answers `206 video/mp4`, but parsing the `mvhd` box gives `timescale 1000`, `duration 10000`
+  = exactly 10.0 s while `publicVideoSeo.durationSeconds` for the same episode is 248.756. It is a trailer. Verify a
+  media candidate by duration/size, not by status code, and put it last with a visible warning.
+- **Process lesson**: never measure a download by the length of a string the app hands back. `java.get` truncates the
+  body around 2001150 bytes, so a 18 MB file looks like a 2 MB one; read `content-length` from the response headers
+  instead. Related probe facts worth keeping: `java.get(url, headers)` works with both an object literal and a
+  `HashMap`, `java.get(url)` with one argument returns a plain string and has no `statusCode`, and `java.ajax(url)`
+  downloads the entire body, so it is the wrong tool for a probe.

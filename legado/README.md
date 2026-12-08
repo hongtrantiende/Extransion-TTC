@@ -8,12 +8,12 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 | Đường dẫn | Vai trò |
 |---|---|
 | `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§31), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **25** nguồn, **478 901 B** JSON |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **25** nguồn, **480 880 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 08-12-2026): **58 file / 843 233 B** — `skill/` **27 file /
-304 898 B**, `books/` **26 file / 494 558 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**488 712 B**, **25** phần tử) bằng
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 08-12-2026): **58 file / 849 443 B** — `skill/` **27 file /
+308 739 B**, `books/` **26 file / 496 927 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**490 691 B**, **25** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề

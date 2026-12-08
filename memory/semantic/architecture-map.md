@@ -5,16 +5,16 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        84 file / 55 527 852 B
-├── sources.json                       array 25 book source — sinh bằng catalog.py build (488 712 B)
-├── legado/                            LANE 1: 58 file / 843 233 B
-│   ├── skill/                         MỘT folder skill Legado: 27 file / 304 898 B
-│   ├── books/                         25 nguồn sách + README: 26 file / 494 558 B
+Extransion-TTC/                        84 file / 55 547 031 B
+├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
+├── legado/                            LANE 1: 58 file / 849 443 B
+│   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
+│   ├── books/                         25 nguồn sách + README: 26 file / 496 927 B
 │   └── rss/                           2 nguồn RSS + sources.json + README: 4 file / 40 282 B
-├── docs/                              6 file / 89 961 B
+├── docs/                              6 file / 96 034 B
 ├── scripts/                           5 file / 19 766 B (catalog.py + stv_*)
 ├── .agents/                           2 file / 9 753 B (AGENTS.md, behavior-rules.md)
-├── memory/                            4 file / 120 726 B — log lịch sử
+├── memory/                            4 file / 125 643 B — log lịch sử
 └── dict.zip + Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                                        dữ liệu NLP của app, giữ nguyên ở root
 ```
@@ -39,6 +39,10 @@ Extransion-TTC/                        84 file / 55 527 852 B
 - 08-12: `sang-tac-viet.json` trở thành gương của hàng DB trên máy (base IP, form đăng nhập, chip trạng thái, cache
   từ điển), rồi tách ra `sang-tac-viet-cn.json` cho chữ Hán — lane sách lên **25** JSON. Mọi số ở khối 'Cấu trúc hiện
   tại' phía trên lấy theo lần đo cuối ngày 08-12.
+- 08-12 lượt sau: chốt lại `hongguoduanju` (file **29 864 B**) — nhánh giai URL đổi thành `fallback-play-info` trước,
+  `/video/public/` xuống cuối vì đo ra **10.0 giây** xem thử; registry vBook (`vbook-dfa74854.json`) bị loại làm nguồn
+  vì 30 file `src/*.js` mã hoá AES-256-CBC với key = SHA256(mã PIN 9 số trong secret riêng). Không file nào mới, vẫn
+  **25** JSON / **84** file cả repo.
 - 05-12 lượt cuối: gỡ **cả** lane extension — thư mục kit + studio **393 file / 3 770 924 B**, tài liệu của nó
   **7 file / 27 974 B**, catalog root **208 B**, trang hướng dẫn đăng chợ **7 676 B**; bản trước khi xoá nằm ở tag
   `backup/pre-...-20261205` (commit `9051fcd`).

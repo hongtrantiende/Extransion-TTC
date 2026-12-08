@@ -9,9 +9,9 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **25** | **478 901** |
+| `legado/books/*.json` | **25** | **480 880** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **488 712** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **490 691** |
 
 Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **859** chỗ `{{page}}` (toàn file; **835** nếu chỉ tính trong
 `exploreUrl`), **273** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
@@ -46,7 +46,7 @@ tab cũ + **1** chip trạng thái; **68** khi hồ sơ đọc được và có 
 | `hentaivietsub.json` | Hentaivietsub | hentaivietsub.com | 74 | — | còn nợ: sửa `@css:` lặp sau `||` |
 | `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
 | `tutienhoi.json` | Tu Tiên Hội | tutienhoi.com | 39 | **101** | **`bookSourceType: 4`** (video) đầu tiên tự dựng; không có API (8 endpoint probe đều 404), đọc payload RSC trong HTML qua `data-tp-tip`; `ruleContent.content` trả khoá `native_hls_url` (TS nguyên chất), không trả `hls_url` (segment giả dạng PNG); thiếu User-Agent là `403` ở cả master lẫn segment |
-| `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung `POST /api/video/protected/play-info` → `legacy_play_info.main_url` (mp4 that), roi sang `POST /api/video/protected/fallback-play-info` → mp4 360x640 tron ven; URL het han ~50 phut; da cai vao app + do qua cau noi (Search 10, Explore 3 tab x 24, Toc 5, Content mp4 that); tran 5 tap la cua tai khoan (14/14 phim pay_type 0 van 5 tap) nen bat enabledCookieJar + loginUrl, rule java.* dung chung cookie jar voi app |
+| `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung (chat 08-12): `POST /api/video/protected/fallback-play-info` → mp4 tron ven ca tap (`content-length` 18 536 692), roi `legacy_play_info.main_url`, roi `play_info.main_url` (trừ URL `media-video-avc1` vì DASH tách luồng), cuoi cung moi den `/video/public/<item_id>/360p.mp4` — duong kong khai nay do `mvhd` ra **dung 10.0 giay** (ban xem thu) nen kem toast; ca hai endpoint protected chi tra 200 khi chay trong app, goi tu sandbox tra 400; URL het han ~50 phut; da cai vao app + do qua cau noi (Search 10, Explore 3 tab x 24, Toc 5, Content mp4 that); tran 5 tap la cua tai khoan (14/14 phim pay_type 0 van 5 tap) nen bat enabledCookieJar + loginUrl, rule java.* dung chung cookie jar voi app |
 
 Hai `RssSource` (`legado/rss/`):
 
@@ -119,6 +119,14 @@ quyết, tập khoá không lộ ở bất kỳ đâu nên mục lục không b�
 đây là **cửa tài khoản chứ không phải paywall**; nguồn bật `enabledCookieJar: true` + `loginUrl` (rule `java.*` dùng
 chung cookie jar với app) để người dùng đăng nhập ngay trong app. Bẫy `legacy_play_info` so với
 `play_info` (DASH + `kid`) — xem `experience.md` §26.
+
+**Chốt đường giai URL cho `hongguoduanju` (08-12):** thứ tự thật là `fallback-play-info` → `legacy_play_info.main_url`
+→ `play_info.main_url` (bỏ URL chứa `media-video-avc1`) → `/video/public/`. Lý do: hai endpoint protected **chỉ sống
+trong app** — gọi y nguyên từ sandbox trả `400` (`protected_playback_unavailable` 42 B,
+`public_fallback_unavailable` 39 B) vì chúng gắn phiên/IP với cookie jar của app. Ngược lại `/video/public/…/360p.mp4`
+ai cũng lấy được (`206 video/mp4`) nhưng `mvhd` `timescale 1000` / `duration 10000` = **10.0 giây** trong khi
+`publicVideoSeo.durationSeconds` của cùng tập là **248.756**: đó là bản xem thử, nên để nhánh cuối và kèm toast.
+Bản cả tập đo được `content-length` **18 536 692 B**. File nguồn **29 864 B**.
 
 **Việt hoá `alicesw-com` (08-12):** yêu cầu là dịch **bản APK đang cài** (không phải `alicesw.json` trong repo, vốn
 trỏ `.tw`). Ba bề mặt phải khớp nhau vì Legado so form đăng nhập với JS theo **tên ô nhập**: `loginUi[i].name` =

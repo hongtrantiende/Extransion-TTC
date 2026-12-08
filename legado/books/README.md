@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **25**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **478 901 B** |
+| Byte JSON trong folder | **480 880 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
 | Chỗ `{{page}}` cộng dồn | **859** |
 | Khối `@js:` cộng dồn | **273** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/25** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **488 712 B**, **25** phần tử |
+| `sources.json` root | **490 691 B**, **25** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -141,6 +141,9 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   không hồi quy (Search 10, Khám phá 3 tab × 24, Toc 5, Content ra MP4 thật); vô danh thì mỗi phim chỉ giai được
   **3-5 tập đầu** kể cả phim `pay_type: 0` — đây là cửa tài khoản nên nguồn đã bật `enabledCookieJar` + `loginUrl`,
   **chưa đo lại sau khi người dùng đăng nhập**, và chưa có ai bấm play thật (`legado/skill/experience.md` §26).
+  Lượt 08-12 đổi lại thứ tự giai URL: hai endpoint play-info **chỉ trả 200 khi chạy trong app** (gọi từ sandbox ra
+  `400`), còn đường công khai `/video/public/<item_id>/360p.mp4` đo `mvhd` ra **đúng 10.0 giây** — bản xem thử, nên để
+  cuối kèm toast. Bản full của một tập qua `fallback-play-info` đo `content-length` **18 536 692 B**.
 - **25** nguồn ở đây thì **19** là bản sao file từ `novela-md3`, còn **6** nguồn repo này tự dựng hoặc chỉnh sâu
   (`metruyenaudio`, `tutienhoi`, `hongguoduanju`, khám phá của `twkan`, bản Việt hoá `alicesw-com`, bản tách
   `sang-tac-viet-cn`); muốn chắc phải
