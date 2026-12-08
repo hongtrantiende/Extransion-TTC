@@ -34,7 +34,7 @@ khuôn chuỗi `Tên::URL`, còn **hai** nguồn sinh tab bằng `@js:` nên **0
 | `twkan.json` | Twkan | twkan.com | **25** | 1 | khám phá mới dựng 07-12; sandbox bị Cloudflare `403` nên khảo sát 100% qua cầu nối máy thật (`experience.md` §29) |
 | `docln.json` | Docln | **docln.sbs** | 61 | 3 | đổi domain vì bắt tay TLS chết (`docs/legado/books.md`), decode `xor_shuffle` |
 | `manga18fx.json` | Manga18fx | manga18fx.com | 29 | 3 | đi qua `img01` + header `Host` để vòng qua chặn SNI |
-| `damconuong.json` | Damconuong | damconuong.help | **207** | 10 | nhiều tab nhất, `exploreUrl` nối bằng `&&` |
+| `damconuong.json` | Damconuong | damconuong.cafe | **207** | 10 | nhiều tab nhất, `exploreUrl` nối bằng `&&` |
 | `alicesw.json` | Alicesw | www.alicesw.tw | 38 | 15 | API JSON `/api/v1/books?page={{page}}` |
 | `alicesw-com.json` | Alicesw - Ái Lệ Thư Ốc | www.alicesw.com | **0 tĩnh / 50 động** | **1** | mirror bản đang cài trong app, đã Việt hoá + gỡ icon 08-12; `jsLib` + `loginUi` (25 mục, 5 khoá ô nhập) + `loginUrl` 14 333 ký tự; khám phá và đăng nhập khớp nhau qua **tên ô nhập** (`experience.md` §30) |
 | `feixingwen.json` | Feixingwen | feixingwen.com | 15 | **96** | chuẩn nhất hiện nay: 3 lớp chống thu thập, 2 template, đo đủ 5/5 target |
