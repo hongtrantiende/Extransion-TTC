@@ -375,3 +375,42 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   `GET /getBookSource?url=` and measuring each rule length showed the DB simply held the previous file.
 - **Fix**: Always pass `--save` when the point of the run is to test a rule change, and when a result contradicts the
   file on disk, read the stored source back and compare lengths before forming a hypothesis.
+
+### In a Legado login screen the field label is the join key, not display text
+- **Discovery**: Translating `loginUi` names alone silently broke nothing and proved nothing. The fork matches the
+  login form by **exact label string**, so the same text lives in three places: `loginUi[i].name`, the
+  `r["<label>"]` reads inside `loginUrl`, and the `so["<label>"]` write in `ruleBookInfo.init` that prefills the
+  form. Mismatch one side and the app does not error - it just renders an empty form, or a button that reads nothing.
+- **Fix**: Before installing any login-screen edit, extract the three label sets and compare them: require
+  `set(loginUi text/password) == set(r[...])` (measured 5/5 on the shipped file) and
+  `set(so[...]) subset of set(loginUi)` (here `init` touches only the book-id label). Only `button` items are free to
+  be reworded. `experience.md` §30, `legado/books/README.md`.
+
+### The bridge name quirk is Chinese-specific - Vietnamese diacritics survive `POST /saveBookSource`
+- **Discovery**: An earlier round concluded that `saveBookSource` rewrites `bookSourceName` to the domain-derived
+  label, and recorded a Chinese name as lost. This round sent `Alicesw - Ái Lệ Thư Ốc` (accented Vietnamese) and read
+  it back unchanged, with `bookSourceGroup` `Tu che` also intact. The sanitiser triggers on Han characters, not on
+  non-ASCII in general.
+- **Fix**: When mirroring a device source, write the name exactly as the database holds it; if it is Vietnamese,
+  keep the diacritics instead of flattening to ASCII. Re-test a documented "fork rule" whenever a new alphabet comes
+  into play - a limitation measured on one script is not measured on all scripts.
+
+### Bulk text replacement inside a source JSON needs a fail-loud literal table
+- **Discovery**: A 14 KB `loginUrl` plus 31 explore strings plus 25 login items is far too much to translate with
+  blind regex; every one of those approaches leaves stragglers that still parse and still pass `node --check`. The
+  working method was a table of `(old literal, new literal, expected count)` per field, aborting on any count
+  mismatch, which caught six missed strings on the first run. Two traps inside it: fields that are dicts or lists must
+  have their search literals escaped through the same JSON serializer (quotes arrive as `\"`), and a regex written in
+  a non-raw Python string turns a `\1` backreference into chr(1), so the pattern matches nothing while the script
+  reports success.
+- **Fix**: For icon removal specifically, operate per string literal rather than per file, and left-trim only literals
+  that actually started with an icon - trimming everything glues concatenated pieces together
+  (`"Current source:" + url` becoming `Current source:www...`).
+
+### Some translated surfaces are search keywords in disguise
+- **Discovery**: Explore chip titles translate safely because their URL carries `category_id` or a block id. Story
+  card `kind` chips do not: tapping one sends the chip's own text as a search query, and Vietnamese queries return
+  zero results on this site. Same class of trap as `#tag` suffixes in §28.
+- **Fix**: Before translating any string that renders in the app, ask whether the app sends that string back to the
+  API. If yes, add a display-only lookup table (here `ASW_vi` in `jsLib`, 43 entries, Chinese keys to Vietnamese
+  values, zero Chinese values) and leave the query text untouched.

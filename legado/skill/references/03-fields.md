@@ -53,3 +53,20 @@ Khuôn an toàn: **khối CSS chung làm nhánh đầu**, `meta og:*` làm nhán
 ## G. `ruleReview`
 `reviewContent`, `reviewList`, `nextReviewUrl`, `postNewBookUrl`, `postNewReviewUrl` — chưa dùng cho nguồn nào,
 giữ nguyên khi đẩy DB.
+
+## H. Bộ ba đăng nhập (`loginUrl` + `loginUi` + `loginCheckJs`)
+`loginUi` là **chuỗi JSON** chứa mảng mục `{type, name, action, viewName}`; `type` chỉ có `text`, `password`,
+`button`. `loginUrl` có thể là URL trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi
+(`init` / `login` / `register` …). Ba luật:
+
+1. **Nhãn ô nhập là khoá, không phải chữ hiển thị.** App nối ô nhập với code theo đúng chuỗi `name`, nên
+   `set(loginUi[type=text|password].name) == set(r["..."] mà loginUrl đọc)` và mọi `so["..."]` mà
+   `ruleBookInfo.init` ghi qua `source.putLoginInfo()` phải nằm trong tập đó. Lệch một ký tự là form trống mà
+   **không có lỗi nào** được báo. Nhãn `button` thì tự do đổi chữ.
+2. **`ruleBookInfo.init` là chỗ duy nhất điền trước được dữ liệu** (muốn có ID truyện sẵn trong form thì phải
+   `source.getLoginInfoMap()` → sửa bản đồ → `putLoginInfo(JSON.stringify(...))`, bọc `try/catch`). Đừng mong app
+   tự điền.
+3. **`POST /saveBookSource` giữ tên có dấu tiếng Việt** nhưng **thay** tên chứa chữ Hán bằng nhãn suy từ domain.
+   Mirror một nguồn từ máy về repo vì thế phải lấy nguyên `bookSourceName` mà DB đang giữ.
+
+Số đo và ca hỏng thật: `experience.md` §30 (`alicesw.com`).

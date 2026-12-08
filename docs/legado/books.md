@@ -1,28 +1,31 @@
 # Book source Legado
 
-## Trạng thái (đo 07-12-2026, sau khi thêm khám phá cho `twkan` và đổi cách sắp xếp khi tìm kiếm của `sangtacviet`)
+## Trạng thái (đo 08-12-2026, sau khi Việt hoá bản `alicesw` đang cài trong app)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **23** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **382 459 B** |
-| Aggregate `sources.json` (root) | **391 365 B**, **23** phần tử |
+| Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **426 907 B** |
+| Aggregate `sources.json` (root) | **436 300 B**, **24** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn | **1043** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **759** (toàn bộ file JSON: **781**) |
-| Khối `@js:` | **239** |
-| Nguồn dùng `exploreUrl` mảng JSON | **21/23** |
+| Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
+| Khối `@js:` | **254** |
+| Nguồn dùng `exploreUrl` mảng JSON | **21/24** |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
+Số **1043** là tab tĩnh đếm trong file. Nguồn `alicesw-com` không có tab tĩnh: `exploreUrl` của nó là một khối
+`@js:` tự dựng **50** tab từ API (danh mục, bảng xếp hạng, nhãn tự chọn) mỗi lần màn Khám phá tải.
+
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (23 file)
+legado/books/<slug>.json     source đang dùng (24 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -41,8 +44,9 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
 | `Video` (1) | **hongguoduanju** — `bookSourceType: 4` (video), phim ngắn Douyin, tiếng Trung, khách chỉ xem 3-5 tập đầu; bật cookie jar + `loginUrl` để đăng nhập trong app |
+| `Tự chế` (1) | **alicesw-com** — bản `www.alicesw.com` đa luồng đang chạy trong app, đã Việt hoá toàn bộ nhãn + màn đăng nhập (08-12) |
 | `Zi Zhi` (1, chu Han, nghia "tu che") | **twkan** — tên nguồn `Twkan` (app không giữ tên chữ Hán qua cầu nối), truyện chữ Hán, khám phá dựng mới 07-12 (25 tab) |
-| bỏ trống (2) | alicesw, **sang-tac-viet** — nguồn duy nhất chọn được kiểu sắp xếp lúc tìm kiếm (qua `#tag` trong từ khoá) |
+| bỏ trống (2) | alicesw (bản `.tw` cũ của repo), **sang-tac-viet** — nguồn duy nhất chọn được kiểu sắp xếp lúc tìm kiếm (qua `#tag` trong từ khoá) |
 
 Lịch sử: **10** nguồn cũ (286 789 B: damconuong, dualeotruyenkf, gongzicp, jjwxc, manga18fx, mangaball,
 novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `622936d` cùng đợt dọn. Bản dựng lại có
@@ -50,7 +54,9 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 (**27 815 B**, `bookSourceType: 1`) rồi thêm **tutienhoi** (**33 818 B**, `bookSourceType: 4`) rồi thêm **hongguoduanju** (**27 885 B**,
 `bookSourceType: 4`) — lane có **22** nguồn (**375 462 B**). Ngày 07-12 sửa `sang-tac-viet.json` (**19 446 → 20 578 B**)
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
-đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**).
+đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
+(**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
+**24** nguồn (**426 907 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -227,12 +233,60 @@ gốc là chữ Hán; đẩy file chứa tên đó lên thì `POST /saveBookSour
 (`Twkan`), trong khi `bookSourceGroup` chữ Hán và 25 nhãn tab có dấu vẫn nguyên. File trong repo vì thế ghi `Twkan`
 đúng như máy; muốn hiển thị tên gốc thì đổi tay trong app (đừng đẩy lại qua cầu nối). Chi tiết `experience.md` §29.
 
+### Việt hoá nguồn đang cài trong app (`alicesw-com`, 08-12)
+
+Yêu cầu: dịch nguồn `www.alicesw.com` **bản mà APK đang cài** sang tiếng Việt, kể cả màn đăng nhập. Bản này **không**
+phải `alicesw.json` trong repo — file đó lấy từ `novela-md3`, trỏ domain `.tw`, 24 trường, không có `jsLib` / `loginUi`.
+Bản trên máy là giống "luồng" (đa domain + tự đổi tuyến) với `jsLib` 3 510 ký tự, `loginUrl` 13 730 ký tự,
+`loginUi` 25 mục, tổng 28 trường. Hai nguồn cùng tồn tại nên repo giữ cả hai: `alicesw.json` (`.tw`, nguyên trạng) và
+`alicesw-com.json` (`.com`, mirror của máy, đã Việt hoá).
+
+Cách làm: script thay chuỗi **có kiểm soát** — mỗi literal cũ phải tồn tại đúng số lần dự kiến, sai là dừng, nên không
+có chuyện "dịch hụt" âm thầm. Số cặp đã áp dụng: `bookSourceComment` 12, `variableComment` 1, `jsLib` 2,
+`exploreUrl` 31, `loginUi` 25 nhãn, `loginUrl` 61, `ruleBookInfo` 27, `ruleContent` 3, `ruleToc` 3, `ruleSearch` 1,
+`ruleExplore` 1. Kết quả: **0** chữ Hán ngoài `jsLib` (còn **110**, tất cả nằm ở **khoá tra** của từ điển
+`ASW_vi` — xoá là mất khả năng dịch tên thể loại lấy từ API).
+
+Ba chỗ phải **trùng chuỗi tuyệt đối** vì màn đăng nhập khớp theo tên ô nhập, không khớp theo thứ tự cũng không
+báo lỗi khi lệch:
+
+```text
+loginUi[i].name (type text/password)  ==  r["<ten>"] trong loginUrl      -> khop het 5/5
+                                 so["<ten>"] trong ruleBookInfo.init -> chi 1 khoa: ID truyen
+```
+
+Đủ **5** khoá (`Trang công bố URL…`, `Tên đăng nhập / Email`, `Mật khẩu`, `ID truyện`, `Nhãn tự chọn ở Khám phá…`) —
+năm cái này xuất hiện y hệt ở `loginUi` và `loginUrl`; riêng `init` chỉ ghi một khoá (`ID truyện`) vào bản đồ thông tin
+đăng nhập để điền trước. Sửa chữ ở một phía là phía bên kia đọc ra rỗng: form mất dữ liệu, hoặc mất luôn phần điền
+trước ID truyện.
+
+Biểu tượng bị gỡ theo bảng ký tự (emoji + ký hiệu + variation selector) áp cho `exploreUrl`, `loginUi`, `loginUrl` và
+mọi rule. Chỉ giữ ký tự có chức năng: dấu phẩy rộng `U+FF0C` trong `split` nhãn tự chọn, dấu `·` nối thể loại, hai ký
+tự cây `U+250C` / `U+2514` của khối bình luận. Dấu hiệu "tuyến đang dùng" trên nút nguồn chuyển từ `U+2714` sang `*`.
+
+Tab Khám phá dịch bằng từ điển `ASW_vi` thêm vào `jsLib`: **nhãn** đổi sang tiếng Việt còn **URL** vẫn mang
+`category_id` / block id / tag gốc, nên bấm tab không đổi hành vi. Ngược lại **có ý không dịch** chip `kind` trong
+thẻ truyện: chạm vào chip là app gửi đúng chuỗi đó đi tìm kiếm, mà từ khoá tiếng Việt thì site trả **0** kết quả
+(đã đo). Đây là lựa chọn, không phải sót.
+
+Lỗi bắt được khi đọc lại rule: `kind` kiểm `d.publish_status === "completed"` trong khi API trả `publish_status` luôn
+là `public` và trạng thái truyện nằm ở `d.status` — mọi truyện đều bị ghi "đang tiếp diễn". Đã sửa thành kiểm cả hai
+trường; đo lại trên máy: truyện `50684` ra "Đã hoàn thành", truyện `30330` vẫn "Đang tiếp diễn".
+
+Cũng đo được `/api/v1/search/hot` trả `404 page not found` trên **cả ba** tuyến, nên khối "Nhãn phổ biến" không bao
+giờ render — lỗi có sẵn của nguồn (được `try/catch` nuốt), không do đợt dịch.
+
+Đo trên máy sau khi `--save` (08-12): `POST /saveBookSource → 200`; Tìm kiếm từ khoá gốc của site **20** sách; tab xếp
+hạng động **20** sách; tab kho sách **20**; chuỗi Info → Toc (**13-14** chương) → Content ra đoạn văn thật;
+`node --check` **17/17** khối JS sạch. `bookSourceName` có dấu tiếng Việt **sống sót** qua cầu nối (khác §29 — chỗ đó
+chỉ chữ Hán bị thay), nên repo ghi `Alicesw - Ái Lệ Thư Ốc` đúng như DB.
+
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 23 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 24 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

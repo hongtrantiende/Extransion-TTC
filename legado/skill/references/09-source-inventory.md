@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **23** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12)
+# 09 — Kho nguồn Legado: **24** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` 08-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,13 +9,14 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **23** | **382 459** |
+| `legado/books/*.json` | **24** | **426 907** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **391 365** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **436 300** |
 
-Đo trong nội dung JSON: **1043** tab khám phá, **781** chỗ `{{page}}` (toàn file; **759** nếu chỉ tính trong
-`exploreUrl`), **239** khối `@js:`; **21/23** nguồn đặt
-`exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), chỉ `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`.
+Đo trong nội dung JSON: **1043** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
+`exploreUrl`), **254** khối `@js:`; **21/24** nguồn đặt
+`exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng khuôn chuỗi `Tên::URL`, còn
+`alicesw-com` sinh tab bằng `@js:` nên **0** tab tĩnh — chạy thật ra **50** tab (đo 08-12).
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
 |---|---|---|---:|---:|---|
@@ -33,6 +34,7 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 | `manga18fx.json` | Manga18fx | manga18fx.com | 29 | 3 | đi qua `img01` + header `Host` để vòng qua chặn SNI |
 | `damconuong.json` | Damconuong | damconuong.help | **207** | 10 | nhiều tab nhất, `exploreUrl` nối bằng `&&` |
 | `alicesw.json` | Alicesw | www.alicesw.tw | 38 | 15 | API JSON `/api/v1/books?page={{page}}` |
+| `alicesw-com.json` | Alicesw - Ái Lệ Thư Ốc | www.alicesw.com | **0 tĩnh / 50 động** | **1** | mirror bản đang cài trong app, đã Việt hoá + gỡ icon 08-12; `jsLib` + `loginUi` (25 mục, 5 khoá ô nhập) + `loginUrl` 14 333 ký tự; khám phá và đăng nhập khớp nhau qua **tên ô nhập** (`experience.md` §30) |
 | `feixingwen.json` | Feixingwen | feixingwen.com | 15 | **96** | chuẩn nhất hiện nay: 3 lớp chống thu thập, 2 template, đo đủ 5/5 target |
 | `macthu.json` | Macthu | macthu.fun | 40 | **97** | SSR thuần, hai bẫy cú pháp rule |
 | `lcread.json` | Lcread | lcread.com | 39 | **98** | GBK + JSONP `?dowhat=query` |
@@ -88,6 +90,20 @@ quyết, tập khoá không lộ ở bất kỳ đâu nên mục lục không b�
 đây là **cửa tài khoản chứ không phải paywall**; nguồn bật `enabledCookieJar: true` + `loginUrl` (rule `java.*` dùng
 chung cookie jar với app) để người dùng đăng nhập ngay trong app. Bẫy `legacy_play_info` so với
 `play_info` (DASH + `kid`) — xem `experience.md` §26.
+
+**Việt hoá `alicesw-com` (08-12):** yêu cầu là dịch **bản APK đang cài** (không phải `alicesw.json` trong repo, vốn
+trỏ `.tw`). Ba bề mặt phải khớp nhau vì Legado so form đăng nhập với JS theo **tên ô nhập**: `loginUi[i].name` =
+khoá `r["..."]` trong `loginUrl` — đo thật khớp **5/5** — và một phần của cặp đó (`ID truyện`) còn là khoá
+`so["..."]` mà `ruleBookInfo.init` dùng để điền trước. Dịch một phía là gãy phía kia, app không báo lỗi. Script thay chuỗi bắt buộc mỗi literal cũ xuất hiện đúng số lần dự kiến (sai là dừng) nên không có
+chuỗi bị bỏ sót im lặng; sau đó `node --check` toàn bộ `jsLib`, `loginUrl` và mọi khối `@js:`. Từ điển `ASW_vi` mới
+nằm trong `jsLib`: dịch tên thể loại / tên bảng mà API trả về, giữ nguyên URL mang `category_id` / block id. Chip
+`kind` trong thẻ truyện **cố ý không dịch** — chạm vào chip là app đem chính chuỗi đó đi tìm kiếm, mà site không nhận
+từ khoá tiếng Việt. `bookSourceName` có dấu tiếng Việt thì cầu nối **giữ nguyên** (khác §29: chỉ chữ Hán bị thay
+nhãn), nên repo ghi `Alicesw - Ái Lệ Thư Ốc` đúng như DB. Số đo sau khi cài: Tìm kiếm **20**, tab động **20**, chuỗi
+Info → Toc → Content suốt; `node --check` **17/17** khối đạt. Hai lỗi sửa luôn: `kind` kiểm `publish_status` (API trả
+`public` cho mọi sách, trạng thái thật nằm ở `status`) nên truyện nào cũng báo "đang tiếp diễn", và
+`/api/v1/search/hot` **404** trên cả ba tuyến nên khối "Nhãn phổ biến" không bao giờ render. Chi tiết
+`experience.md` §30.
 
 **Khám phá `twkan` (07-12):** nguồn TWKan (ten goc chu Han, `twkan.com`) có sẵn trên máy từ trước nhưng `enabledExplore: false` và
 `exploreUrl` rỗng, nên màn Khám phá không có gì. Sandbox gọi thẳng `twkan.com` thì **`403` vì Cloudflare ở cả năm

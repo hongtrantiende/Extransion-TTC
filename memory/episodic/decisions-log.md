@@ -321,3 +321,29 @@ This document records the architectural decisions made during development.
   must carry the tab's own meaning or the UI shows duplicate chips, and the HTTP save channel silently rewrites a
   Chinese `bookSourceName` to the domain label (`Twkan`), so the repo carries that ASCII name and the user's old
   display name is gone until edited by hand in the app.
+
+
+### Decision: Translate the alicesw source that is actually installed, and strip every decorative icon from it
+- **Status**: Implemented, installed on the phone (`POST /saveBookSource` 200) and mirrored into the repo as
+  `legado/books/alicesw-com.json` (44 448 B, 28 keys) - the 24th source. Device run after install: Search 20 results,
+  one dynamic Explore tab 20 books, Info -> Toc (13-14 chapters) -> Content intact, all labels Vietnamese with no
+  pictographs. Not yet confirmed: pressing the login button itself after the label rename, and the hot-tags block
+  (its endpoint answers 404).
+- **Context**: The user asked to translate `alicesw.com` into Vietnamese "the source that is in the APK" and to
+  translate the login screen too, then added that the icons on the category chips and the login screen are unwanted.
+  The repo copy `alicesw.json` is a different, simpler build of the same domain (the `.tw` variant), so translating
+  the file on disk would have produced something the user never sees. The installed build is the rich one: `jsLib`
+  plus a 25-item `loginUi` plus a 14 333-character `loginUrl`, with `ruleBookInfo.init` caching the book payload.
+- **Decision**: Dump the installed source back out of the app database over the bridge, translate it with a literal
+  replacement table that aborts when any expected string is missing or appears an unexpected number of times, remove
+  pictographs per string literal rather than per file, and keep Chinese lookup keys intact behind a new `ASW_vi`
+  dictionary so no functional surface (URL, API path, JSON key, regex, split separator) changes. Save the result as a
+  new file instead of overwriting `alicesw.json`, and deliberately leave `kind` chips untranslated because tapping a
+  chip sends that exact text back as a search keyword.
+- **Consequences**: The repo now mirrors a device-only source for the first time, which means one book source file is
+  no longer traceable to `hongtrantiende/novela-md3` and the character-exception table had to grow (113 characters,
+  110 of them lookup keys that never render). It also fixed two latent bugs found while reading the code (a completion
+  flag that only checks `publish_status`, and a dead `/api/v1/search/hot` endpoint swallowed by try/catch). Costs: the
+  Vietnamese label is now load-bearing in three places at once, so any future edit to `loginUi`, `loginUrl` or
+  `ruleBookInfo.init` must keep the three label sets identical; and the translated source diverges from upstream
+  permanently, so upstream fixes can no longer be copied in wholesale.

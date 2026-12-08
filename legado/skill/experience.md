@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§27**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§31**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§26)
+## 0.1. Mục lục nhanh (§1–§30)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -53,6 +53,10 @@ Quy ước cứng:
 | 24 | Nguồn audio đầu tiên: 3 lỗi chỉ máy thật mới lộ (`metruyenaudio`) | `references/09` |
 | 25 | Nguồn video đầu tiên tự dựng: payload RSC, segment giả dạng ảnh, bẫy `//` trong rule (`tutienhoi`) | `references/09` |
 | 26 | Blob SSR không đóng ở `</script>`; play-info ra DASH thì tìm cửa `fallback-play-info` MP4 (`hongguoduanju`) | `references/09` |
+| 27 | Tab sắp xếp trong màn Tìm kiếm là cơ chế có sẵn của `searchUrl` nhiều nhãn (`sangtacviet`) | `references/09`, `docs/legado/books.md` |
+| 28 | Trên fork này, chế độ tìm kiếm phải nhét vào **chính từ khoá**, không phải nhãn hay biến nguồn (`sangtacviet`) | `references/09`, `docs/legado/books.md` |
+| 29 | Sandbox bị Cloudflare chắn thì cầu nối máy thật + `@js:` dump `String(result)` là con mắt duy nhất (`twkan`) | `references/09`, `references/11` |
+| 30 | Nhãn ô nhập trong màn đăng nhập là **khoá chính** nối `loginUi` – `loginUrl` – `ruleBookInfo.init`; tên có dấu thì cầu nối giữ nguyên (`alicesw`) | `references/09`, `docs/legado/books.md` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1055,3 +1059,76 @@ không dùng được; chỉ còn cầu nối debug 1122/1123.
   thái + mục "Ngoại lệ ký tự"). **Áp dụng chung:** nguồn nào sandbox gọi không tới thì đừng bó tay — dùng `@js:` dump
   `String(result)` qua cầu nối để đọc trang; nguồn nào đã cài sẵn mà thiếu Khám phá thì chỉ cần thêm `exploreUrl` +
   `ruleExplore`, giữ nguyên phần còn lại để không mất kệ truyện.
+
+## 30. Việt hoá cả màn đăng nhập (`alicesw.com`, 08-12): nhãn ô nhập là khoá chính, và tên có dấu thì cầu nối giữ nguyên
+
+Bối cảnh: người dùng yêu cầu dịch sang tiếng Việt nguồn `alicesw.com` **bản đang cài trong app**, kèm cả trang đăng
+nhập. Repo lúc đó chỉ có `alicesw.json` — một nguồn khác cùng domain nhưng là bản `.tw` đơn giản (chỉ tìm kiếm + đọc +
+chỉ tìm kiếm + đọc + API JSON phân trang nhẹ). Bản trên máy mới là bản thật người dùng dùng: 28 trường, có `jsLib` (4 576 ký tự hàm dùng chung),
+`loginUi` (chuỗi JSON, **25** mục), `loginUrl` (**14 333** ký tự JS viết màn đăng nhập), `ruleBookInfo.init` cache
+JSON của truyện vào `book.putVariable("ASW")`. Việc đầu tiên vì thế không phải dịch mà là **lấy đúng bản từ DB**
+(`GET /getBookSources`, rồi `GET /getBookSource?url=`) rồi mới đụng tới chữ.
+
+- **Bài học 1 — nhãn ô nhập trong màn đăng nhập là khoá tra cứu, không phải chữ hiển thị:** Legado ghép ô nhập của
+  `loginUi` với code trong `loginUrl` **theo đúng chuỗi nhãn**. Nhãn sống ở ba nơi và phải giống hệt từng ký tự:
+  `loginUi[i].name` == `r["<nhan>"]` trong `loginUrl`, và khoá `so["<nhan>"]` mà `ruleBookInfo.init` ghi vào
+  `putLoginInfo` cũng phải nằm trong tập đó. Đo thật trên bản chốt: **5/5** nhãn `text`/`password` của `loginUi` khớp
+  chính xác với tập khoá `r[...]` của `loginUrl`; `init` thì chỉ dùng **một** khoá (`ID truyện`) để điền trước. Đổi
+  chữ ở một chỗ là form mất giá trị điền sẵn hoặc nút bấm không lấy được gì, mà app **không báo lỗi** — nó chỉ im
+  lặng trả form trống. Năm khoá: trang công bố URL, tên đăng nhập/email, mật khẩu, ID truyện, nhãn tự chọn.
+  Nghiệm chốt: sau khi dịch, so **tập khoá tĩnh** `set(loginUi text/password)` với `set(r[...])` và xét tập con
+  `set(so[...])` nằm trọn trong `set(loginUi)` trước khi cài; `loginUi` có 25 mục nhưng chỉ 5 mục
+  `type: text/password` là khoá, còn lại là `button` — nhóm `button` thì đổi chữ thoải mái.
+- **Bài học 2 — bác bỏ một phần §29: `POST /saveBookSource` giữ dấu tiếng Việt trong `bookSourceName`:** §29 đo tên
+  chữ Hán bị thay bằng nhãn suy từ domain và ghi "chưa phân tích tới gốc". Cú này trả lời: gửi `bookSourceName` =
+  `Alicesw - Ái Lệ Thư Ốc` (có dấu, 22 ký tự) thì đọc lại DB ra **đúng nguyên chuỗi**, `bookSourceGroup` `Tu che`
+  cũng vậy. Nghĩa là luật của fork chỉ gắt với **chữ Hán**, không phải với mọi ký tự ngoài ASCII. File repo vì thế
+  mirror được chính xác tên mà máy đang giữ.
+- **Bài học 3 — dịch một khối JS 14 KB bằng sed là tự sát; phải dùng thay thế literal có "chết to":** viết script
+  dạng `rep(field, pairs)`: với mỗi cặp literal, đếm số lần xuất hiện và **dừng ngay** nếu không thấy (`KHONG THAY`),
+  hoặc nếu cặp ghi rõ số lần mà đếm lệch. Không có bước này thì dịch xong file vẫn parse được, `node --check` vẫn
+  xanh, nhưng nửa số chuỗi tiếng Trung còn nằm lại và chỉ người dùng bấm máy mới thấy. Số cặp đã chốt: `loginUrl` 61,
+  `ruleBookInfo` 27, `exploreUrl` 31, `loginUi` 25, `bookSourceComment` 12, `jsLib` 2, `ruleContent` 3, `ruleToc` 3,
+  `ruleSearch` 1, `ruleExplore` 1, `variableComment` 1.
+- **Bài học 4 — bẫy escape khi field là object/array:** với trường dict-list (`ruleBookInfo`…), script serialize bằng
+  `json.dumps(..., ensure_ascii=False)` rồi mới thay chuỗi, nên literal phải đi qua **cùng một hàm escape**
+  (`json.dumps(a)[1:-1]`) — dấu nháy trong JS (`so["ID"]`) biến thành `\"`. Viết literal thô thì `count()` ra 0 và
+  script chết với thông báo gây nhiễu ("chuỗi không tồn tại") trong khi nó có thật trong file.
+- **Bài học 5 — gỡ icon: làm theo từng string literal, và coi chừng backreference:** không được xoá emoji toàn file vì
+  icon nằm lẫn trong chuỗi nối và trong comment. Cách đúng: regex bắt từng literal `(["'])([^"'\n]*)\1`, chỉ dọn bên
+  trong literal. Hai cú vấp: (1) viết regex trong chuỗi Python **không phải raw** thì `\1` thành ký tự chr(1) chứ
+  không phải backreference — regex không khớp literal nào, script chạy "thành công" nhưng nhãn vẫn thừa dấu cách đầu
+  chuỗi; phải viết `\\1`. (2)Left-trim mọi literal bị đụng làm **dính hai chuỗi nối nhau**
+  (`"Nguồn hiện tại:" + u` thành `Nguồn hiện tại:www…`); chỉ trim khi literal đó **bắt đầu** bằng icon.
+  Chính sách chốt: xoá hết pictograph, ngoặc vuông đầy `U+3010`/`U+3011` → `[]`, `:` fullwidth → `: `; **giữ** dấu phẩy fullwidth trong `split`,
+  `·` làm ký tự nối, và cây comment `┌ └`; `U+2714` tick đổi thành `*` vì nó là glyph duy nhất còn lại.
+- **Bài học 6 — đừng dịch chip `kind`:** tap một chip Khám phá gửi **chính text của chip** đi làm từ khoá tìm kiếm, mà
+  site không nhận từ khoá tiếng Việt (đo: 0 kết quả). Nên `ruleExplore.kind`/`ruleSearch.kind` giữ nguyên chữ gốc, chỉ
+  **tiêu đề tab** là dịch được vì URL của tab mang theo `category_id`/block id. Chữ Hán còn lại vì thế nằm toàn bộ
+  trong bảng tra `ASW_vi` (`jsLib`, **43** mục, 41 khoá Hán → giá trị Việt, 0 giá trị Hán) và 3 dấu câu fullwidth.
+  Hàm tra có vòng lặp "chứa chuỗi" nên thể loại mới trên site vẫn ra nhãn Việt một phần.
+- **Bài học 7 — dịch là một dịp đọc lại code và lộ bug có sẵn:** hai lỗi tìm được khi đọc từng dòng. (1) Cờ hoàn
+  thành chỉ đọc `d.publish_status`, mà khối `@js:` này không đọc `d.status` chút nào, nên truyện chỉ set `status` sẽ
+  luôn ra "đang viết" (**chưa đo lại triệu chứng** từng truyện cụ thể); sửa thành `d.status === "completed" || d.publish_status === "completed"` để chấp cả hai. (2) `GET /api/v1/search/hot` trả
+  `404 page not found` trên **mọi** dòng đã probe, cụm tag nóng của Khám phá luôn rỗng; nó nằm trong `try/catch` nên
+  chưa ai thấy. Cả hai là lỗi của nguồn gốc, không phải do dịch.
+- **Bài học 8 — không có browser vẫn kiểm được: `node --check` + harness replay:** chạy `node --check` cho `jsLib`,
+  `loginUrl` và **từng** khối `@js:` (bọc trong `function __x(){ … }` vì khối lẻ dòng không parse được độc lập) —
+  17/17 pass. Riêng `exploreUrl` thì dựng harness Node: stub `java.ajax/get/log`, `source.getVariable`,
+  `Packages.java.util.ArrayList`, đưa fixture API thật vào, rồi gọi hàm. Cú vấp: harness thiếu `return` thì
+  `__run()` trả `undefined`, và nếu `return JSON.stringify(out)` đặt sai chỗ (rơi vào trong hàm `push`) thì kết quả
+  cụt — phải chèn đúng trước ngoặc đóng của khối wrapper.
+- **Số đo chốt (08-12):** `legado/books/alicesw-com.json` **44 448 B**, 28 trường, icon **0**, chữ Hán **113** (110 ở
+  khoá `ASW_vi` + 3 dấu fullwidth). Lane books **23 → 24** nguồn (**382 459 → 426 907 B**), tab tĩnh giữ **1043**
+  (nguồn mới sinh tab bằng `@js:` nên **0** tĩnh, chạy thật ra **50**), `{{page}}` toàn file **781 → 792**, trong
+  `exploreUrl` **759 → 769**, `@js:` **239 → 254**, array-form **21/24**; `sources.json` **391 365 → 436 300 B**,
+  `catalog.py validate` → `OK: 0 errors, 0 warning(s)` với `books: 24 active`. Trên máy: `POST /saveBookSource → 200`,
+  Tìm kiếm **20** kết quả, một tab Khám phá động **20** sách, chuỗi Info → Toc (**13-14** chương) → Content chạy suốt,
+  nhãn tab/nút/toast đều Việt và không icon. Chưa xác nhận: bấm nút Đăng nhập thật sau khi đổi nhãn (mới chỉ so khớp
+  khoá tĩnh), và chưa đo lại cụm tag nóng.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (dòng `alicesw-com` + mục "Việt hoá"), `docs/legado/books.md`
+  (mục "Việt hoá nguồn đang cài trong app"), `legado/books/README.md` (bảng trạng thái + nhóm + "Ngoại lệ ký tự" +
+  nợ). **Áp dụng chung:** (1) khi người dùng nói "nguồn trong app", đọc DB trước — repo có thể đang giữ một bản khác
+  cùng domain; (2) trước khi sửa chữ trong `loginUi`/`loginUrl`, liệt kê tập khoá và so khớp ba phía; (3) mọi đợt thay
+  chữ hàng loạt phải là bảng literal có đếm số lần, không phải regex mù; (4) gỡ icon thì làm trong từng string literal,
+  không làm toàn file.
