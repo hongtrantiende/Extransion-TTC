@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **24**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **445 745 B** |
+| Byte JSON trong folder | **443 288 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
 | Chỗ `{{page}}` cộng dồn | **792** |
 | Khối `@js:` cộng dồn | **258** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **20/24** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com` và `sang-tac-viet` dùng `@js:`) |
-| `sources.json` root | **455 154 B**, **24** phần tử |
+| `sources.json` root | **452 697 B**, **24** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -44,19 +44,24 @@ Bảng tag + số đo đối chiếu site: `../skill/experience.md` §28.
 **Từ 08-12, `sang-tac-viet.json` là gương của DB máy** (07-12 trở về trước repo giữ bản miền `sangtacviet.com`,
 khác bản đang chạy ở **15/25** trường). Hai thứ mới, đều đã đo trên máy qua cầu nối:
 
-- **Màn đăng nhập có ô tài khoản / mật khẩu** (`loginUi`: `select` tên miền + `text` + `password` + 6 nút).
-  Web đòi captcha **trước khi** kiểm mật khẩu (`POSTCODE=200`, `POSTBODY=captcha`, đo **hai lần** trên chính mạng
-  điện thoại, bằng đúng credential người dùng lưu trong form), nên nút "Đăng nhập" thử POST rồi báo thật và mở
-  **trình duyệt trong app** để người dùng tự tick ô captcha ở đó. Nhúng nguyên ô captcha vào form thì không được:
-  từ `loginUrl` chỉ với tới `java.startBrowser` (cửa sổ riêng) và `java.evalWebView` (WebView ẩn, nạp trang
-  trắng, timeout 10 s), mà widget captcha lại cần người bấm thật.
-  Nút "Kiểm tra đăng nhập" in tên nhân vật + cảnh giới ra toast; nút "Đăng xuất" gọi thật `ajax=logout`
-  (server trả `success`) rồi xoá credential, nên trạng thái Khám phá quay về "Chưa đăng nhập" chứ không kẹt
-  trong cookie. Chi tiết ràng buộc `java.post` / binding không tồn tại: `references/03` §H.
-- **Hai chip trạng thái tài khoản đầu màn Khám phá**: chưa đăng nhập thì **đúng một** chip "Chưa đăng nhập",
-  chip cảnh giới **không hiện**; đã đăng nhập mới có chip tên nhân vật + chip "Cảnh giới: …" (và cảnh giới chỉ
-  hiện khi đọc được thật). Chạy thật ra **68** tab (66 tab cũ + 2 chip), `{{page}}` vẫn sống nguyên trong URL do
-  `@js:` sinh. Giá: mỗi lần tải Khám phá thêm một request ~32-105 KB. `experience.md` §31.
+- **Màn đăng nhập** (`loginUi` **6** mục): nút "Mở web để đăng nhập" chiếm cả hàng, "Kiểm tra đăng nhập" +
+  "Đăng xuất" mỗi nút nửa hàng, hai nút đổi ngôn ngữ, và `select` tên miền. **Không còn ô tài khoản / mật khẩu**
+  và cũng không còn nút Đăng nhập kiểu form: web đòi captcha **trước khi** kiểm mật khẩu (`POSTCODE=200`,
+  `POSTBODY=captcha`, đo **hai lần** trên chính mạng điện thoại bằng đúng credential người dùng đã nhập), nên
+  đường POST từ form không bao giờ tới `success` — giữ lại chỉ thêm một nút chết. Đăng nhập thật diễn ra trong
+  **trình duyệt app mở ra**: người dùng tick captcha ở đó, cookie vào thẳng jar của app nên mọi rule đọc được.
+  Nhúng nguyên widget captcha vào màn hình thì không được: `loginUrl` chỉ với tới `java.startBrowser` (cửa sổ
+  riêng) và `java.evalWebView` (WebView ẩn, nạp trang trắng, timeout 10 s). Nút "Đăng xuất" gọi thật
+  `ajax=logout` (server trả `success`) rồi `removeLoginInfo()`, vì fork **không có** `java.clearCookie` — nếu bỏ
+  cú đó thì phiên vẫn kẹt trong cookie jar dù form đã sạch. `login()` (nút mặc định của màn hình) kiểm tra phiên,
+  chưa có thì mở web luôn. Chi tiết ràng buộc `java.post` / binding không tồn tại: `references/03` §H.
+- **Chip trạng thái tài khoản đầu màn Khám phá**: `id="dsname"` không xuất hiện là **đúng một** chip
+  "Chưa đăng nhập", chip cảnh giới **không hiện** — kể cả khi web trả trang rỗng (jar còn `PHPSESSID=deleted`
+  thì `/user/0/` trả `200` + `Content-Length: 0`; đo trên máy: `LEN=0` → **67** tab, `C0="Chưa đăng nhập"`).
+  Đã đăng nhập mới có chip tên nhân vật + chip "Cảnh giới: …", và cảnh giới chỉ hiện khi đọc được thật.
+  Chạy thật ra **67-68** tab (66 tab cũ + 1 chip khi chưa đăng nhập, 2 chip khi đã có hồ sơ), `{{page}}` vẫn sống
+  nguyên trong URL do `@js:` sinh. Giá: mỗi
+  lần tải Khám phá thêm một request ~32-105 KB. `experience.md` §31.
 
 **`twkan` vừa có Khám phá (07-12)** — nguồn này từ trước tới nay chạy được Tìm kiếm / Đọc nhưng `enabledExplore: false`
 và `exploreUrl` rỗng. Sandbox gọi thẳng là bị Cloudflare chắn `403`, nên toàn bộ khảo sát đo qua cầu nối trên máy thật
@@ -80,7 +85,7 @@ này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `h
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
 mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`).
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**39 416 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**36 959 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
 

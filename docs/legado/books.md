@@ -8,8 +8,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **24** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **445 745 B** |
-| Aggregate `sources.json` (root) | **455 154 B**, **24** phần tử |
+| Byte JSON `legado/books/*.json` | **443 288 B** |
+| Aggregate `sources.json` (root) | **452 697 B**, **24** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **769** (toàn bộ file JSON: **792**) |
@@ -59,7 +59,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 để đổi cách sắp xếp khi tìm kiếm sang cơ chế `#tag` trong từ khoá, rồi tách `twkan.json` (**6 997 B**) từ chính nguồn
 đang chạy trên máy để thêm Khám phá — lane có **23** nguồn (**382 459 B**). Ngày 08-12 tách `alicesw-com.json`
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
-**24** nguồn (**445 745 B**).
+**24** nguồn (**443 288 B**).
 
 ## Hợp đồng dữ liệu
 
@@ -295,9 +295,9 @@ và cũng là giá trị `select` trong `loginUi`). Đối chiếu từng trư�
 `ruleExplore`, `ruleSearch`, `ruleToc`, `ruleContent`, `ruleBookInfo`, `searchUrl`, `loginUi`, `variableComment`,
 `bookSourceComment`, `customOrder`, `lastUpdateTime`…), tức bản trong repo **không** phải bản người dùng đang đọc — đúng cái bẫy §30 ("khi người dùng nói nguồn trong app, đọc DB trước"). Đợt trước `705d90f` dựng lại lane từ file
 miền `sangtacviet.com` nên build V4 (IP + `server select` + từ điển tên) bị mất khỏi repo. Vì vậy:
-**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 39 416 B), mọi sửa đổi làm trên bản đó.
+**`legado/books/sang-tac-viet.json` giờ là gương của DB máy** (20 578 B → 36 959 B), mọi sửa đổi làm trên bản đó.
 
-### Đăng nhập: form có thật, nhưng web chặn bằng captcha
+### Đăng nhập: form dựng xong, rồi bỏ vì web chặn bằng captcha
 
 `POST <mien>/index.php` với thân `ajax=login&ngmar=lgin&username=<tk>&psw=<mk>` và
 `Content-Type: application/x-www-form-urlencoded` (đọc thẳng từ `loginstv()` trong trang chủ). web trả một trong
@@ -308,16 +308,27 @@ ba dạng: `success`, `captcha`, hoặc **câu chữ tiếng Việt** giải th�
 nhập vào form): **`POSTCODE=200` + `POSTBODY=captcha`**. Sandbox cũng ra `captcha` trên cả hai miền. Nghĩa là web
 đòi captcha **trước cả khi kiểm mật khẩu**, nên không có đường đăng nhập thuần HTTP từ form. Kết luận thiết kế:
 
-- Giữ form tài khoản / mật khẩu (app **có** lưu hai khoá vào `getLoginInfoMap()` — đo: `keys=server,user,psw`).
-- Nút "Đăng nhập" vẫn thử POST thẳng: nếu web nới captcha thì đăng nhập một chạm, còn hiện tại thì báo rõ và
-  **tự mở trình duyệt trong app** để người dùng điền lại (đường này đã chứng minh được: cookie WebView rơi vào
-  jar của app, nên `java.ajax` đọc được hồ sơ đã đăng nhập).
-- Nút "Kiểm tra đăng nhập" in đúng tên nhân vật + cảnh giới ra toast, để biết phiên đã vào app chưa.
-- Nút "Đăng xuất" gọi thật `POST <mien>/index.php` thân `ajax=logout` — đo từ sandbox: server trả đúng chữ
-  `success` cho cả GET lẫn POST, kể cả khi không có phiên. Đây là cách **duy nhất** xoá được trạng thái đăng nhập,
-  vì fork này **không có** `java.clearCookie`; sau cú gọi đó `GET /user/0/` mất `id="dsname"` nên chip tự quay về "Chưa đăng nhập".
+Chốt thiết kế (người dùng quyết sau khi thấy captcha): **bỏ hẳn ô tài khoản / mật khẩu và nút Đăng nhập**, vì
+đường đó không bao giờ đi tới `success`. Màn đăng nhập hiện tại là **6 mục**:
 
-`loginUi` mới (**9** mục): `select` miền + `text` tài khoản + `password` mật khẩu + 6 nút (Đăng nhập, Kiểm tra đăng nhập, Đăng xuất, Mở web để đăng nhập + captcha, hai nút đổi ngôn ngữ đọc). **Type `select` là hợp lệ** và đang chạy thật trên máy — tài liệu `references/03` trước đó chỉ ghi `text`/`password`/`button` là thiếu. Nhãn hiển thị đặt trong `viewName` dạng chuỗi JS có dấu nháy (`"'Tài khoản (phân biệt hoa thường)'"`), `name` mới là khoá để JS đọc (`result.get('user')`). Hai nút ngôn ngữ bỏ ký tự pictograph (ma chược + cờ) theo chính sách "0 icon" của lane.
+| Mục | Kiểu | Vai trò |
+|---|---|---|
+| Mở web để đăng nhập | `button` (cả hàng) | `java.startBrowser(mien + '/')` — trang web hiện ra **trong app**, người dùng tự điền tk/mk và tick ô captcha ở đó; cookie rơi thẳng vào jar của app nên các rule đọc được luôn |
+| Kiểm tra đăng nhập | `button` (nửa hàng) | gọi `GET <mien>/user/0/`, in tên nhân vật + cảnh giới + miền ra toast |
+| Đăng xuất | `button` (nửa hàng) | `POST <mien>/index.php` thân `ajax=logout` (server trả đúng `success`) rồi `source.removeLoginInfo()` |
+| Đọc chữ Hán gốc / Đọc tiếng Việt | 2 `button` | đặt `java.put('stv_lang', …)` cho `ruleContent` |
+| Tên miền | `select` | giá trị `server` mà `header` và `exploreUrl` đọc để dựng URL |
+
+Nút "Đăng nhập" **mặc định của màn hình** (cái app sinh ra khi lưu form) cũng có ích: `login()` giờ chạy
+`STV_check(true)` — đang có phiên thì báo tên + cảnh giới, chưa có thì mở web luôn, thành ra một chạm là xong.
+
+Hai thứ phải giữ lại từ bản form: `java.post` vẫn cần header `HashMap` cho cú `ajax=logout`, và **không** có
+`java.clearCookie` nên nếu bỏ cú logout đó thì phiên vẫn sống y nguyên trong cookie jar dù form đã sạch.
+
+**Captcha không nhúng vào màn form được**, chỉ hiển thị trong trình duyệt app mở ra: thứ `loginUrl` với tới là
+`java.startBrowser` (cửa sổ riêng) và `java.evalWebView` (WebView ẩn, `loadDataWithBaseURL` trang trắng, timeout
+10 s — xem `references/01` §E), mà widget lại cần người thật bấm trong trang thật. Cũng không viết script tự giải
+ô xác minh (`references/11` §D).
 
 Ràng buộc của fork đo được trong lượt này (`typeof` ngay trên máy):
 
@@ -325,10 +336,11 @@ Ràng buộc của fork đo được trong lượt này (`typeof` ngay trên má
 |---|---|
 | `java.post(url, body, header)` **không nhận object JS**: `ClassCastException: org.mozilla.javascript.ConsString` | phải dựng `new Packages.java.util.HashMap()` và bọc `String()` mọi giá trị nối chuỗi |
 | `bookList` dạng `@js:` phải trả **ArrayList thật** | chuỗi JSON hay mảng JS đều chết (`String cannot be cast to java.util.List`) — y như §29 đã ghi cho `chapterList` |
+| `java.post` trả **Response object**, `java.ajax` / `java.get` trả **chuỗi** | helper POST phải lấy `.statusCode()` và `.body()` — `String(r)` của post là `[object Object]`, nên bản đầu so khớp `success` fail trong im lặng |
 | `java.clearCookie`, `java.refreshExplore`, `refreshContent`, `refreshBookInfo`, `copyToClip` **không tồn tại** | mọi lời gọi kiểu này phải bọc `try/catch` và toast phải nói thật — `alicesw` cũng đang gọi `refreshExplore` trong `try/catch` nên không ai thấy chết. Muốn "đăng xuất" thật thì gọi endpoint logout của chính site |
 | `java.startBrowser(url, title)` **có** (`typeof` = `function`, `.length` = `0` vì Java method overload) | đó là đường duy nhất để người dùng tự giải captcha trong app; khối login gọi nó mà không nổ, nhưng chưa ai nhìn màn hình để xác nhận cửa sổ hiện ra |
 | `java.getCookie`, `getVerificationCode`, `notify`, `readFile` thì có | ghi lại để đừng đi probe lần nữa |
-| `source.getLoginInfoMap / putLoginInfo / removeLoginInfo / getLoginInfo / removeLoginHeader / getVariable` đều có | đủ để form tự lưu/xoá credential mà không cần nút "Lưu" riêng |
+| `source.getLoginInfoMap / putLoginInfo / removeLoginInfo / getLoginInfo / removeLoginHeader / getVariable` đều có | đủ để màn hình lưu `server` và xoá sạch credential bằng một cú `removeLoginInfo()` |
 
 
 ### Dòng trạng thái tài khoản trong Khám phá
@@ -341,13 +353,22 @@ mà parse không ra cảnh giới thì im lặng, không còn chip "Đã đăng 
 ```text
 GET <mien>/user/0/        (0 = "chính mình"; co cookie -> ho so, khong cookie -> loi chao)
 
-Chua dang nhap : co "chưa đăng nhập", KHONG co id="dsname"     (31 912 B)
+Chua dang nhap : co "chưa đăng nhập", KHONG co id="dsname"     (32 548 B)
 Da dang nhap   : span id="dsname"  = ten nhan vat (kem usid)
                  span max-width:300px = ton / phai (co the rong)
                  chu tran truoc <br> = CANH GIOI
                  span class="user-culti-speed" = toc do tu luyen
                  span class="user-status-text" = dang lam gi
 ```
+
+**Và một ca chỉ máy thật mới lộ:** khi jar còn cookie chết (`PHPSESSID=deleted`, `access=deleted` — đúng cái
+web gửi về sau khi đăng xuất), `GET /user/0/` trả **HTTP 200 với `Content-Length: 0`**, tức `java.ajax` nhận chuỗi
+rỗng chứ không lỗi. Bản đầu in chip "Không đọc được trạng thái (mạng lỗi hoặc site đổi trang)" cho đúng ca này;
+người dùng chốt lại: **không đọc được trạng thái thì coi là chưa đăng nhập**, nên giờ chỉ còn một nhánh —
+`id="dsname"` không xuất hiện (dù vì lý do gì) là chip "Chưa đăng nhập" và **không** có chip cảnh giới. Đo lại
+trên máy với đúng jar của người dùng: `LEN=0 DS=N OUT=N` → **67** tab, `C0="Chưa đăng nhập"`, `C1` đã là tab
+"Trang chủ". Sandbox xác nhận nguyên nhân: gọi kèm bộ cookie `deleted` đó thì body rỗng, gọi không cookie thì
+được trang 32 548 B có chữ "chưa đăng nhập".
 
 Markup đã đăng nhập lấy được **không cần máy thật**: hồ sơ người khác là trang công khai, nên `/user/1/`
 (`NVBAlone` — `Thông Thần Tứ Trọng`), `/user/2/`, `/user/100/` làm fixture, `/user/4543/` cho nhánh "không đọc
@@ -367,7 +388,7 @@ Cái giá: mỗi lần mở Khám phá thêm **một** request ~32-105 KB HTML (
 
 ### Số đo chốt (08-12, trên máy qua cầu nối)
 
-`exploreUrl` 12 734 → **9 340** ký tự, `loginUi` 793 → **1 409** (**9** mục), `loginUrl` 40 → **6 857**; chữ Hán
+`exploreUrl` 12 734 → **9 201** ký tự, `loginUi` 793 → **974** (**6** mục), `loginUrl` 40 → **5 264**; chữ Hán
 **0**, emoji **0**, `##` **0**. Chạy thật trên máy (probe dựng `ruleExplore.bookList` bằng đúng khối JS của
 `exploreUrl`): **68** tab, chip `0 = "Hồng Trần Tiên Đế."`, chip `1 = "Cảnh giới: Phong Vương Tứ Trọng"`, chip `2`
 vẫn là tab "Trang chủ" với `…&p={{page}}` — tức `{{page}}` sống nguyên trong URL do `@js:` sinh ra. Đầu lượt, cùng

@@ -58,7 +58,7 @@ giữ nguyên khi đẩy DB.
 `loginUi` là **chuỗi JSON** chứa mảng mục `{type, name, action, viewName, chars, default, style}`;
 `type` đã kiểm chứng trên máy: `text`, `password`, `button`, **`select`** (`select` cần `chars` là mảng chuỗi +
 `default`). `viewName` là **biểu thức JS**, nên nhãn phải viết lồng nháy: `"'Tài khoản'"`. `action` của nút là JS
-trần (`"STV_login()"` — dạng đang nằm trong DB); nguồn khác viết `"@js:..."` cũng chạy. `loginUrl` có thể là URL
+trần (`"STV_browser()"` — dạng đang nằm trong DB); nguồn khác viết `"@js:..."` cũng chạy. `loginUrl` có thể là URL
 trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app gọi (`init` / `login` / `register` …). Năm luật:
 
 1. **Nhãn ô nhập là khoá, không phải chữ hiển thị.** App nối ô nhập với code theo đúng chuỗi `name`, nên
@@ -78,6 +78,8 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    `new Packages.java.util.HashMap()` và mỗi giá trị phải bọc `String()` (chuỗi nối của Rhino là `ConsString`,
    Java ép kiểu sang `String` sẽ `ClassCastException`). Cùng họ bẫy: `bookList`/`chapterList` dạng `@js:` phải trả
    **ArrayList thật**.
+   Khác kiểu trả về: `java.post` cho **Response object** (phải `.statusCode()` / `.body()`), còn `java.ajax` /
+   `java.get` cho chuỗi — `String(r)` của post ra `[object Object]`, nên so khớp `success` im lặng fail.
 
 **Chức năng có thật trong `java` / `source` (đo `typeof` trên máy, 08-12):**
 `java`: `ajax, get, post, put, getCookie, log, toast, longToast, notify, readFile, startBrowser,
@@ -86,11 +88,12 @@ getVerificationCode, …`. **Không có**: `clearCookie`, `refreshExplore`, `ref
 removeLoginHeader, putLoginHeader, getVariable, getBookSourceUrl`. Gọi hàm không tồn tại trong `try/catch` thì
 **im lặng chết** — đừng dựa vào đó để "làm mới màn hình", hãy bảo người dùng tải lại.
 
-**Captcha là cửa thật, không phải chi tiết nhỏ:** site có form đăng nhập nhưng server trả `captcha` **trước khi**
+**Captcha là cửa thật, và khi nó chắn thì bỏ luôn form tài khoản:** site có form đăng nhập nhưng server trả `captcha` **trước khi**
 kiểm mật khẩu (đo **hai lần** trên máy thật với đúng credential người dùng lưu trong form, thêm sandbox, cả hai miền
-của `sangtacviet`) thì đường đăng nhập thuần HTTP từ form là không dùng được. Khuôn đúng: form vẫn thu và lưu tài
-khoản/mật khẩu, nút "Đăng nhập" thử POST, gặp `captcha` thì báo rõ ràng và mở `java.startBrowser(...)` để người dùng
-**tự tick ô captcha trong app** — kèm nút "Kiểm tra đăng nhập" đọc trang cá nhân. Không có đường nhúng nguyên widget
+của `sangtacviet`) thì đường đăng nhập thuần HTTP từ form là không dùng được. Khuôn đúng (người dùng `sangtacviet` chốt sau khi xem số đo): **đừng giữ ô tài
+khoản / mật khẩu làm ngỏ vào** — màn hình đăng nhập chỉ cần nút "Mở web để đăng nhập" gọi
+`java.startBrowser(mien + '/')`, nút "Kiểm tra đăng nhập" đọc trang cá nhân, và `login()` (nút mặc định của màn
+hình) kiểm tra phiên rồi tự mở web khi chưa có. Không có đường nhúng nguyên widget
 captcha vào màn form: thứ `loginUrl` với tới chỉ là `java.startBrowser` (cửa sổ trình duyệt riêng) và `java.evalWebView`
 (WebView ẩn, `loadDataWithBaseURL` trang trắng, timeout 10 s), mà reCAPTCHA / Turnstile thì cần người thật bấm trong
 trang thật. Cũng không viết script tự giải ô xác minh — xem `references/11` §D.
@@ -100,6 +103,9 @@ nên `source.removeLoginInfo()` chỉ sạch phần form, còn phiên trong cook
 (như chip Khám phá của `sangtacviet`) vẫn báo "đã đăng nhập". Của `sangtacviet` là `POST <mien>/index.php` thân
 `ajax=logout` (đo từ sandbox: trả đúng `success`, cả GET lẫn POST, cả khi không có phiên); gọi xong thì trang cá nhân
 mất `id="dsname"` nên trạng thái quay về chưa đăng nhập. Cách tìm cho nguồn khác: đọc JS trang chủ lấy chuỗi body,
-hoặc thử thẳng `?ajax=logout` rồi xem response.
+hoặc thử thẳng `?ajax=logout` rồi xem response. Mẹo đọc thêm: sau đăng xuất, jar còn nguyên bộ cookie
+`PHPSESSID=deleted` / `access=deleted`, và site kiểu PHP cũ trả **`200` với `Content-Length: 0`** cho trang cá nhân
+— `java.ajax` cho chuỗi rỗng chứ không ném lỗi, nên luật hiển thị phải là "không đọc được trạng thái = chưa đăng
+nhập".
 
 Số đo và ca hỏng thật: `experience.md` §30 (`alicesw.com`), §31 (`sangtacviet` — form, captcha, logout, chip).

@@ -1160,15 +1160,25 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   `java.clearCookie`. Người dùng nêu đúng luật mong muốn: chưa đăng nhập thì chỉ một chip "Chưa đăng nhập" và
   **không** có chip cảnh giới.
 
-- **Số đo:** `legado/books/sang-tac-viet.json` **20 578 → 39 416 B** (25 trường); `exploreUrl` **12 734 → 9 340**
-  ký tự; `loginUi` **793 → 1 409** (**9** mục); `loginUrl` **40 → 6 857**. Trên máy: Khám phá sinh **68** tab.
+- **Triệu chứng 8 — web trả `200` nhưng rỗng:** sau khi người dùng đăng xuất (trên web hoặc trong app), cookie jar
+  còn lại `PHPSESSID=deleted` / `access=deleted`, và `GET /user/0/` khi đó trả **`Content-Length: 0`** — `java.ajax`
+  cho chuỗi rỗng, không ném lỗi, nên chip in ra "Không đọc được trạng thái (mạng lỗi hoặc site đổi trang)". Người
+  dùng đọc ảnh màn hình rồi chốt luật: **không đọc được trạng thái nghĩa là chưa đăng nhập**. Probe trên máy:
+  `LEN=0 DS=N OUT=N` → 67 tab, `C0="Chưa đăng nhập"`; sandbox gọi cùng bộ cookie đó cũng ra body rỗng, gọi không
+  cookie thì ra trang 32 548 B có chữ "chưa đăng nhập".
+- **Số đo (bản chót):** `legado/books/sang-tac-viet.json` **20 578 → 36 959 B** (25 trường); `exploreUrl`
+  **12 734 → 9 201** ký tự; `loginUi` **793 → 974** (**6** mục, **không** còn ô tài khoản / mật khẩu); `loginUrl`
+  **40 → 5 264**. Trung gian từng có bản form đầy đủ (**9** mục, `loginUi` 1 409, `loginUrl` 6 857) rồi bị bỏ vì
+  captcha — xem Triệu chứng 6. Cả lane sau lượt này: tab tĩnh **1043 → 977** (66 tab của `sangtacviet` chuyển vào
+  `@js:`), `{{page}}` toàn file giữ **792**, khối `@js:` **254 → 258**. Trên máy: Khám phá sinh **68** tab.
   Đầu lượt chip là `@u_296323` + `Cảnh giới: Hiển Thánh Nhị Trọng`; cuối lượt, vẫn đúng khối JS đó, chip thành
   `Hồng Trần Tiên Đế.` + `Cảnh giới: Phong Vương Tứ Trọng` vì người dùng đi đổi biệt hiệu và cảnh giới trên web —
   bằng chứng chip đọc trang thật chứ không phải chuỗi cứng. Chưa đăng nhập / lỗi mạng thì **67** và **không** có chip
   cảnh giới; đã đăng nhập mà parse hụt cảnh giới cũng chỉ hiện **một** chip tên. Tab danh sách **48** sách, Tìm kiếm
   **48**, Info → Toc → Content chạy suốt cho cả hai luồng. Đăng nhập HTTP: `POSTCODE=200`, `POSTBODY=captcha` — đo
   **hai lần trên máy thật với đúng credential người dùng đã nhập vào form** (lần đầu qua probe, lần hai chạy thẳng
-  khối `STV_login()` đã HashMap hoá header, không nổ `ConsString`), sandbox cũng ra `captcha` trên **cả hai** miền. Trang hồ sơ đã đăng nhập **104 520 B**, chưa đăng nhập **31 912 B**.
+  khối đăng nhập thuần HTTP đã HashMap hoá header, không nổ `ConsString`), sandbox cũng ra `captcha` trên
+  **cả hai** miền. Trang hồ sơ đã đăng nhập **104 520 B**, chưa đăng nhập **32 548 B**.
   Ràng buộc engine (`typeof` đo trên máy): `java` có `ajax, get, post, put, getCookie, log, toast, longToast, notify,
   readFile, startBrowser, getVerificationCode`; **không có** `clearCookie, refreshExplore, refreshContent,
   refreshBookInfo, copyToClip, getResponseHeader`. `source` có `getLoginInfoMap, getLoginInfo, putLoginInfo,
@@ -1184,13 +1194,17 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   (2) Server `sangtacviet` kiểm captcha **trước** khi kiểm mật khẩu (đọc `loginstv()` trong trang chủ: ba nhánh
   `success` / `captcha` / chuỗi thông báo; `ui.captcha.open(purpose, provider, ...)` rồi `ajax=verifycaptcha`), nên
   không tồn tại đường đăng nhập thuần HTTP từ form — mọi "form đăng nhập trong app" cho nguồn này kết thúc ở WebView.
-  (3) `id="dsname"` là **tên nhân vật** của tài khoản; tài khoản chưa đặt biệt hiệu nên nó hiện `@u_296323` kèm
+  (3) Chuỗi rỗng từ `java.ajax` **không phải** là lỗi network: site PHP cũ trả `200` + `Content-Length: 0` khi jar
+  còn cookie `deleted`, nên mọi rule dạng "đọc trang để biết trạng thái" phải coi rỗng = không có phiên.
+  (4) `id="dsname"` là **tên nhân vật** của tài khoản; tài khoản chưa đặt biệt hiệu nên nó hiện `@u_296323` kèm
   `usid="296323"`, còn cảnh giới là **text trần** ngay sau span `max-width:300px` (thường rỗng) và trước `<br>`.
 
 - **Đường vòng đã mất:** dựng cả tính năng Chip + docs trên bản repo miền `sangtacviet.com` rồi mới phát hiện sai
   base (phải viết lại toàn bộ); thử `bookList` trả `JSON.stringify([...])` trước khi đọc lại §29; gọi
   `java.refreshExplore()` / `java.clearCookie()` vì tưởng chúng tồn tại (nhìn trong `alicesw-com.json` có — nhưng
-  nằm trong `try/catch` nên chưa ai thấy chúng chết).
+  nằm trong `try/catch` nên chưa ai thấy chúng chết); dựng nguyên ô tài khoản + mật khẩu + nút Đăng nhập POST thẳng
+  rồi phải gỡ lại từ đầu khi người dùng bảo "thôi bỏ đi, mở web là đủ" — nên với nguồn có captcha, **hỏi trước rồi
+  mới dựng form**, hoặc dựng nút mở web làm ngỏ chính ngay từ đầu.
 
 - **Cách sửa:** (1) Trước khi sửa nguồn người dùng đang chạy, luôn `GET /getBookSources` → chọn đúng
   `bookSourceUrl` → `GET /getBookSource?url=` (đọc `["data"]`) rồi **đếm số trường lệch** và ghi con số đó vào tài liệu.
@@ -1201,17 +1215,24 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   do `@js:` sinh). Luật hiển thị: **mọi chip phụ (cảnh giới) nằm trong nhánh đã-đăng-nhập**, chip chính khi chưa đăng
   nhập giữ chữ ngắn ("Chưa đăng nhập") vì nó là thứ người dùng nhìn đầu tiên mỗi lần mở Khám phá. (3) Parse hồ sơ: `cut = tail.lastIndexOf("<", cut)` sau `indexOf("user-culti-speed")` và loại mọi
   dòng chứa `<`; giải mã entity bằng bảng tên Latin-1 **và** `&#7865;` / `&#x1EBF;`. (4) Header cho `java.post`:
-  `new Packages.java.util.HashMap()` + `String()` từng giá trị. (5) Màn đăng nhập: giữ form (app tự lưu vào
-  `getLoginInfoMap()`), nút "Đăng nhập" thử POST rồi mới tới WebView, nút "Kiểm tra đăng nhập" in tên + cảnh giới,
-  nút "Đăng xuất" gọi `ajax=logout` **trước** khi `removeLoginInfo()` để phiên mất thật. (6) Probe binding bằng `typeof` **trên máy** trước khi viết luật.
+  `new Packages.java.util.HashMap()` + `String()` từng giá trị, và đọc kết quả bằng `.statusCode()` /
+  `.body()` — `java.post` trả **Response object** chứ không trả chuỗi như `java.ajax`. (5) Màn đăng nhập: giữ form (app tự lưu vào
+  `getLoginInfoMap()`), rồi chốt lại còn **6** mục: "Mở web để đăng nhập" (cả hàng) là ngỏ chính, "Kiểm tra đăng
+  nhập" + "Đăng xuất" nửa hàng, hai nút đổi ngôn ngữ, `select` tên miền cuối màn; `login()` (nút mặc định của màn
+  hình) kiểm tra phiên và tự mở web khi chưa có; nút "Đăng xuất" gọi `ajax=logout` **trước** khi
+  `removeLoginInfo()` để phiên mất thật. (6) Probe binding bằng `typeof` **trên máy** trước khi viết luật.
 
 - **Chắt sang đâu:** `references/03` §H (viết lại: thêm `select`, `viewName` là biểu thức JS, `result.get`, header
   `HashMap`, danh sách binding có/không, mục captcha), `references/09` (dòng `sang-tac-viet` đổi sang domain IP +
-  "0 tĩnh / 68 động" và ba đoạn mới; thêm luật nút đăng xuất + captcha), `docs/legado/books.md` (mục `sang-tac-viet`
+  "0 tĩnh / 67-68 động" và ba đoạn mới; thêm luật nút đăng xuất + captcha), `docs/legado/books.md` (mục `sang-tac-viet`
   08-12), `legado/books/README.md` (bảng trạng thái + ngoại lệ ký tự + ngoại lệ đối chiếu). **Áp dụng chung:** (1) "nguồn trong app" thì đọc DB trước,
   không đọc repo; (2) fixture của tính năng đăng nhập có thể lấy từ **trang hồ sơ công khai** của người khác, khỏi cần
   tài khoản ai; (3) chip URL rỗng là cách hợp lệ duy nhất để có dòng tiêu đề trong Khám phá; (4) site cũ kỹ thì
   nickname lẫn entity HTML4, phải giải mã cả hai kiểu; (5) cắt HTML theo `indexOf(ten_lop)` luôn để lại tag hở —
   lui về `<` cuối cùng; (6) binding nào cũng phải `typeof` trước khi tin, vì fork này thiếu cả `refreshExplore` lẫn
   `clearCookie`; (7) muốn "đăng xuất" trong app thì tìm endpoint logout của site chứ đừng tin `removeLoginInfo()`;
-  (8) captcha chỉ hiển thị được ở WebView có người bấm, không tồn tại đường nhúng nó vào màn form của nguồn.
+  (8) captcha chỉ hiển thị được ở WebView có người bấm, không tồn tại đường nhúng nó vào màn hình của nguồn;
+  (9) rule "đọc trang để biết trạng thái" phải coi **body rỗng** là chưa đăng nhập, vì site cũ trả `200` +
+  `Content-Length: 0` cho cookie đã chết; (10) nguồn có captcha thì đừng dựng form tài khoản trước — dựng nút mở
+  web rồi hẵng tính tiếp; (11) phân biệt kiểu trả về của binding trước khi so khớp chuỗi — post trả object,
+  ajax/get trả chuỗi, nên `String(r)` của post không bao giờ bằng `"success"`.

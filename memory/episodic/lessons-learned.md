@@ -434,10 +434,12 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   `ajax=verifycaptcha` after `ui.captcha.open(...)`. Measured on the phone over the user's own network with the
   credentials they typed into the new form: `POSTCODE=200`, `POSTBODY=captcha`. The sandbox reached the same result on
   both domains, so this is the site's rule, not a network artefact.
-- **Fix**: Design the form anyway - it is still where credentials get captured and persisted - attempt the direct POST
-  so a future site change lights up the button for free, then explain the block in a toast and hand off to
-  `java.startBrowser`. Never leave the user staring at a silent failure, and never claim a login succeeded because the
-  HTTP call returned 200.
+- **Fix**: Measure the gate before building the screen, and ask when the answer is a captcha. A form written for a
+  gated site captures credentials the app can never use, so the shipped screen has no account or password field at
+  all: "Mo web de dang nhap" on a full row (`java.startBrowser` on the site itself), "Kiem tra dang nhap" to re-read
+  the profile page, "Dang xuat" to call the site's own logout. The direct POST attempt is only worth keeping when it
+  is not the user's only way in. Never leave the user staring at a silent failure, and never claim a login succeeded
+  because the HTTP call returned 200.
 
 ### Rhino keeps concatenated strings as `ConsString`, which kills `java.post` header maps
 - **Discovery**: Passing a plain JS object as the header argument of `java.post(url, body, header)` threw
@@ -486,5 +488,16 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   session, and must stay quiet when the realm cannot be parsed. Long explanatory chip titles were also rejected -
   the logged-out row is the first thing seen when the tab opens, so it has to read as one short phrase.
 - **Fix**: Put every secondary chip inside the signed-in branch, guard them with the parsed value being non-empty,
-  and keep the primary chip title short ("Chua dang nhap"). Detailed explanations belong in the login screen
-  toasts, not in tab titles.
+  and keep the primary chip title short ("Chua dang nhap"). The fallback branch is the same chip: if the page cannot
+  be fetched, cannot be parsed, or comes back empty, the honest statement is "not signed in", not "unknown". Detailed
+  explanations belong in the login screen toasts, not in tab titles.
+
+### `java.post` hands back a Response object, so string comparisons against its body never fire
+- **Discovery**: the logout button called the site's `ajax=logout` correctly and still reported failure. The helper
+  did `String(java.post(url, body, header))`, which yields `[object Object]` - this fork's `java.post` returns the
+  HTTP response object (`statusCode()`, `body()`), while `java.ajax` and `java.get` return strings, so the rule that
+  worked for every fetch silently did not work for the one call that needed a status code. Same class of trap as the
+  `ConsString` header bug: the engine bindings are not interchangeable.
+- **Fix**: One `POST()` helper per source that returns `{code, txt}` built from `.statusCode()` and `.body()`, each in
+  its own `try/catch` (`code 0` meaning the call threw), and compare `txt` after trimming. Probe the return type with
+  `typeof` / `String()` on the device before writing the branch that depends on it.

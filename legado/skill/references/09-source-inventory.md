@@ -9,20 +9,21 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **24** | **445 745** |
+| `legado/books/*.json` | **24** | **443 288** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **455 154** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **452 697** |
 
 Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **792** chỗ `{{page}}` (toàn file; **769** nếu chỉ tính trong
 `exploreUrl`), **258** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
 tính `<js>`); **20/24** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng
 khuôn chuỗi `Tên::URL`, còn **hai** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
-**50** tab) và `sang-tac-viet` (chạy thật ra **68**: **66** tab cũ + **2** chip tài khoản).
+**50** tab) và `sang-tac-viet` (chạy thật ra **67** khi chưa đăng nhập — **66** tab cũ + **1** chip trạng thái;
+**68** khi hồ sơ đọc được và có cả chip cảnh giới).
 
 | File | `bookSourceName` | Domain | tab | order | ghi chú quy trình |
 |---|---|---|---:|---:|---|
 | `ocua-vu.json` | Nhanhocuaduongvu | nhanhocuaduongvu.pages.dev | 20 | -10 | nhiều `@js:` nhất (**29**), nguồn chữ Hán→Việt có bộ từ điển tên |
-| `sang-tac-viet.json` | Sáng Tác Việt | **14.225.254.182** (miền gốc, chọn được trong `loginUi`) | 0 tĩnh / **68** động | 13 | gương của DB máy (từ 08-12); nội dung qua `java.evalWebView` (`references/04` lớp 7), sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28), Khám phá có **chip tên nhân vật + chip cảnh giới** (chưa đăng nhập thì đúng một chip "Chưa đăng nhập", không có chip cảnh giới), đăng nhập form nhưng web **đòi captcha** nên lùi sang trình duyệt trong app, đăng xuất gọi `ajax=logout` (`experience.md` §31) |
+| `sang-tac-viet.json` | Sáng Tác Việt | **14.225.254.182** (miền gốc, chọn được trong `loginUi`) | 0 tĩnh / **67-68** động | 13 | gương của DB máy (từ 08-12); nội dung qua `java.evalWebView` (`references/04` lớp 7), sắp xếp lúc tìm kiếm qua **`#tag` trong từ khoá** (`experience.md` §28), Khám phá có **chip tên nhân vật + chip cảnh giới**; không đọc được trạng thái (kể cả trang rỗng) thì chỉ một chip "Chưa đăng nhập". Đăng nhập **qua trình duyệt trong app** vì web đòi captcha trước khi kiểm mật khẩu; đăng xuất gọi `ajax=logout` (`experience.md` §31) |
 | `sto9.json` | Sto9 | sto9.com | 20 | 0 | Cloudflare, 4 lỗi chỉ máy thật lộ (`references/08`) |
 | `talebed.json` | Talebed | www.talebed.com | 37 | 0 | tab không phân trang (`experience.md` §15), 26 khối `@js:` |
 | `topxx.json` | Topxx | topxx.vip | 28 | 0 | nhóm `Video 18+` |

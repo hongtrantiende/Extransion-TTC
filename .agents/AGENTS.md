@@ -40,10 +40,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Đợt **gỡ lane extension** xoá sạch thư mục kit + studio (**393 file / 3 770 924 B**), tài liệu của nó trong
   `docs/` (**7 file / 27 974 B**), catalog root `{metadata, data[]}` (**208 B**) và trang hướng dẫn đăng chợ
   (**7 676 B**); bản trước khi gỡ giữ ở tag backup `backup/pre-...-20261205` ngay trước commit này.
-- Số hiện tại (đo 08-12, sau khi Việt hoá `alicesw-com`): `legado/` **57 file / 786 986 B**,
-  `docs/` **6 / 70 866 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 / 9 693 B**, `memory/` **4 / 103 678 B**;
-  cả repo **83 file / 55 401 846 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
-- Nguồn hiện có: **24** book source = **1043** tab khám phá tĩnh, **792** chỗ `{{page}}`, **254** khối `@js:` (định nghĩa
+- Số hiện tại (đo 08-12, sau khi Việt hoá `alicesw-com`): `legado/` **57 file / 788 604 B**,
+  `docs/` **6 / 72 437 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 / 9 693 B**, `memory/` **4 / 105 640 B**;
+  cả repo **83 file / 55 404 538 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
+- Nguồn hiện có: **24** book source = **977** tab khám phá tĩnh, **792** chỗ `{{page}}`, **258** khối `@js:` (định nghĩa
   số tab xem `experience.md` §25; số đo lấy từ `references/09-source-inventory.md`).
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
@@ -52,10 +52,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (57 file / 786 986 B)
-  skill/                     27 file / 285 494 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (57 file / 788 604 B)
+  skill/                     27 file / 288 955 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README)
-  books/                     24 book source <slug>.json + README (445 745 B JSON)
+  books/                     24 book source <slug>.json + README (443 288 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
 docs/                        nguồn kiến thức chuẩn (legado/, project/)
 memory/                      log lịch sử
