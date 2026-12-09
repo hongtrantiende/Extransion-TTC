@@ -13,6 +13,7 @@ Lấy cảm hứng từ `Narylr350/book-source-creator-skill` (`validator-integr
 | `CAPTCHA_DETECTED` | trang kết quả là captcha | app cũng gặp vậy, không phải lỗi rule |
 | `DEAD_CARD` | `/book/<id>/` và `/catalog/` đều **404** | thẻ chết của site (đo `108335933136965`); ghi chú, **không** thêm fallback |
 | `BRIDGE_UNREACHABLE` | 401 / 530 / WS đóng ngay | xem 06 §C |
+| `SITE_DEAD_ON_PHONE` | debug đứng im rồi in `java.io.InterruptedIOException: timeout` sau đúng **60,016 s**, **không** có dòng `Lấy thành công` nào | site chết hoặc chặn từ mạng điện thoại, **không phải lỗi rule** (đo 09-12 với `damconuong.help`: cùng cầu nối, `lcread` 1,179 s và `hentaiz` 0,969 s vẫn ra kết quả). Đổi domain trước, đừng đổi selector |
 | `EMPTY_TAB_BY_DESIGN` | tab trả 0 khi thiếu cookie hoặc tab không phân trang | bỏ tab khỏi `exploreUrl` (§15) |
 
 ## Nhóm B — Search / Explore
@@ -39,19 +40,20 @@ Lấy cảm hứng từ `Narylr350/book-source-creator-skill` (`validator-integr
 
 | Mã | Trường | Dấu hiệu | Sửa |
 |---|---|---|---|
-| `TOC_SELECTOR_EMPTY` | `ruleToc.chapterList` | không khớp gì | đổi marker; nhớ prefix engine chỉ cắt 1 lần |
+| `TOC_SELECTOR_EMPTY` | `ruleToc.chapterList` | không khớp gì | đổi marker; từ `.112` tiền tố `@CSS:` được cắt **riêng cho từng nhánh** (`normalizeCssBranch:147`, gọi ở `:137` và `:186`) nên nhánh sau `||` vẫn chạy, không cần lặp lại tiền tố |
+| `TOC_404_FAKE_URL` | `bookUrl` đưa vào debug | **mọi** trường `ruleBookInfo` rỗng rồi mục lục 404 | không phải rule hỏng: URL lạ bị dùng làm cả trang chi tiết lẫn trang mục lục — lấy link sách từ kết quả Search (06 §B) |
 | `TOC_EMPTY` | `ruleToc.chapterList` | khớp container nhưng **0** chương | khác với `DEAD_CARD`: thử truyện khác trước khi kết luận |
 | `TOC_JS_WRONG_TYPE` | `ruleToc.chapterList` | **0 mục lục, không exception** | `@js:` phải trả `Packages.java.util.ArrayList` |
 | `TOC_ORDER_SHUFFLED` | `ruleToc.chapterName` | chương lộn xộn | đọc attribute số thứ tự, sort trong `@js:` |
 | `CHAPTER_URL_EMPTY` | `ruleToc.chapterUrl` | tên có, mở chương trắng | |
-| `CHAPTER_URL_RELATIVE` | `ruleToc.chapterUrl` | URL không có host | **phải tuyệt đối** (`BookChapterList.kt:238` không bật `isUrl`) |
+| `CHAPTER_URL_RELATIVE` | `ruleToc.chapterUrl` | URL không có host | **phải tuyệt đối** (`model/webBook/BookChapterList.kt:238` không bật `isUrl`) |
 | `CHAPTER_URL_MISSING_WEBVIEW` | `ruleToc` | site CSR, HTML trần không có link | bật `webView` / đổi nguồn |
 
 ## Nhóm E — Content
 
 | Mã | Trường | Dấu hiệu | Sửa |
 |---|---|---|---|
-| `CONTENT_SELECTOR_EMPTY` | `ruleContent.content` | HTML khop nhung than rong | kiểm marker đoạn |
+| `CONTENT_SELECTOR_EMPTY` | `ruleContent.content` | HTML khớp nhưng thân rỗng | kiểm marker đoạn |
 | `CONTENT_ENCRYPTED` | `ruleContent.content` | vài trăm ký tự + mồi "Loading" | giải AES/DES trong `@js:` (04 §Lớp 2) |
 | `CONTENT_WATERMARK_DIRTY` | `ruleContent` | còn ký tự vô hình / entity | hàm `cl()` ở **mọi** nhánh return (04 §Lớp 3) |
 | `CONTENT_SPLIT_PAGE` | `ruleContent.nextContentUrl` | chương bị cắt | thêm `nextContentUrl` |
@@ -61,3 +63,19 @@ Lấy cảm hứng từ `Narylr350/book-source-creator-skill` (`validator-integr
 
 `"<MA> | <truong> | <so do>"` — ví dụ thật: `DEAD_CARD | ruleToc.chapterList | 108335933136965 -> /book/ và /catalog/ deu 404`,
 `CONTENT_WATERMARK_DIRTY | ruleContent.content | 192 luu entity trong blob 3 850 ky tu`.
+
+## G. Định danh bản build qua stack trace (đo 09-12, bản .113)
+
+Trace trả về từ app release có dạng
+`at io.legado.app.model.analyzeRule.AnalyzeRule.evalJS(r8-map-id-<64 hex>:287)`. Khối hex đó chính là giá trị ở dòng
+chú thích `# pg_map_id: <64 hex>` đầu file `mapping-<ban>.txt` của lần build tương ứng — `.113` có id
+`b4ad5c6e...dc49ec6`, và id này **xuất hiện 0 lần** trong mapping `.112`, nên mỗi bản một id.
+Cách dùng: khi người dùng gửi log, so hex với mapping đã lưu để chắc chắn họ đang chạy bản nào.
+Số dòng sau dấu `:` **không phải** dòng Kotlin — kiểm chứng 09-12: trace báo `AnalyzeRule.evalJS(...:287)` nhưng
+`fun evalJS` thật nằm ở `AnalyzeRule.kt:832`, dòng 287 của tệp đó là code khác hẳn. Muốn ra dòng nguồn thật thì
+tra cặp dòng trái/phải trong `mapping-<ban>.txt`, đừng mở file Kotlin ở đúng số dòng in ra.
+
+Hai dạng frame cùng xuất hiện trong MỘT trace (đo 09-12): khung giữ tên —
+`at io.legado.app.model.analyzeRule.AnalyzeRule.evalJS(r8-map-id-...:287)` — và khung đã đổi tên —
+`at za0.o.b(r8-map-id-...:58)`. Khung loại hai bắt buộc tra mapping mới ra lớp thật; mapping của `.113` giữ nguyên
+tên nhóm `io.legado.app.help.JsExtensions`, nên các hàm `java.*` trong log nguồn vẫn đọc được ngay không cần tra.

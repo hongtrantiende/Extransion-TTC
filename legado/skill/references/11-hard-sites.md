@@ -52,7 +52,7 @@ hay tự động vượt qua ô xác minh mà site dựng để chặn máy thu 
 Lý do thứ nhất là **thực dụng**, đúng kiểu các ràng buộc khác trong folder: nguồn sống bằng mẹo bảo vệ thì chết ngay
 lần site đổi nhà cung cấp, và `lastUpdateTime` không cứu được — cả 22 file trong `.qoder/sources/` chạy được là nhờ
 rule đọc HTML/API mà chính site mở. Lý do thứ hai là ranh giới: CAPTCHA và khoá VIP là cách site nói "không mở cho
-máy thu thập"; gặp đúng lớp này thì **đổi nguồn**, kho 22 file tồn tại là để làm việc đó, và ghi lại một mục
+máy thu thập"; gặp đúng lớp này thì **đổi nguồn**, kho 23 file tồn tại là để làm việc đó, và ghi lại một mục
 `experience.md` theo khuôn §0 để lần sau khỏi mất công thử.
 
 ## E. Checklist 6 dòng khi gặp site khó
@@ -63,3 +63,21 @@ máy thu thập"; gặp đúng lớp này thì **đổi nguồn**, kho 22 file t
 4. Tìm endpoint chính thức (§C1) — thường nhanh hơn mọi mẹo.
 5. Nếu **máy người dùng cũng bị chặn**: báo rõ, đừng đổ cho rule.
 6. Nếu chặn là CAPTCHA/VIP: dừng theo §D, ghi `experience.md`, chọn nguồn khác.
+
+## F. Vòng trong máy của một ứng dụng khác (loopback + mã năng lực)
+
+Dấu hiệu nhận lớp này: repo là **ứng dụng** chứ không phải kho nguồn, nhưng tài liệu/`assets/config/*.json`
+khai một dịch vụ HTTP binds `127.0.0.1:<cổng>` và mời "phần mềm đọc bên ngoài (ví dụ nguồn sách Legado)".
+Ba sự thật phải đo trước khi viết rule (khuôn probe: `references/06` mục G):
+
+- **Cổng có ai nghe không:** timeout dài (3,5–15 s, nối được, zero byte) = có trinh nghe nhưng chặn; refused
+  13–14 ms = vô chủ. Phải có cổng đối chứng trong cùng lượt đo.
+- **Client có tự lấy được chìa không:** nếu mọi đường phải mang `/_session/<mã>/` hoặc `Authorization: Bearer <mã>`
+  mà mã chỉ sinh qua FFI / không in ra UI / bị che log → **nguồn Legado hết đường**, đừng vòng hai.
+- **Upstream có chữ ký thiết bị không:** thấy `argus`, `x-ss-stub`, `no device pool key provisioned` trong nhị
+  phân, và đo thật trả `invalid client` / 401 sign / 200-rỗng thì **không có đường vòng** — chỉ đúng tiến trình
+  của app đó trả được nội dung.
+
+Cách xử lý đúng: giữ `bookSourceUrl` = cổng gốc làm **danh tính**, để trống phần năng lực, ghi điều kiện sống
+vào `bookSourceComment` (nguồn "chờ"), và cài vào DB với `customOrder` riêng. Nguồn chết nhưng có số đo và điều
+kiện sống vẫn hữu dụng hơn nguồn không tồn tại — nhưng tuyệt đối không ghi "đã kiểm chứng" khi năm mốc đều timeout.

@@ -13,7 +13,9 @@
 | `<js>...</js>` | JS chèn giữa rule | dùng khi debug `java.log()` |
 | `@put:` / `get('k')` | lưu / đọc biến trung gian | |
 
-**Tiền tố chỉ cắt MỘT lần ở đầu chuỗi rule** (`AnalyzeByJSoup.kt:514`) ⇒ sau dấu `||` không lặp lại `@css:`.
+**Từ `.112` tiền tố được cắt riêng cho từng nhánh** (`AnalyzeByJSoup.normalizeCssBranch:147`, gọi ở `getCssResultList:136`
+và `:186`) ⇒ `@CSS:a@title||@CSS:h3@text` chạy đúng cả hai nhánh, nhưng **chỉ cần viết một lần**: sau dấu `||` cứ để selector
+trần, phần tử nối tiếp không cần lặp `@css:`. Nguồn cũ còn lặp thì vô hại, không phải sửa lại.
 
 ## B. Toán tử
 
@@ -46,6 +48,22 @@
   Python `json.dump` (như `/tmp/gen_fxw.py`) thay vì sửa tay.
 - Check danh sách API có thật: chỉ dùng `java.*` có trong `JsExtensions.kt` (`get`, `post`, `md5Encode`,
   `base64Decode`, `evalWebView`, `log`, `put`, `get`, `cancel`, `toast`...), thứ khác phải qua `Packages.*`.
+- Từ `.112` có thêm AES một bước: `java.aesEncrypt(data, key[, iv[, mode]])` và `java.aesDecrypt(...)`
+  (`JsExtensions.kt:726-765`), mã ra Base64 một dòng. Khoá/iv là UTF-8, **nhưng** chuỗi đúng 16 hoặc 32 ký tự
+  hex sẽ bị hiểu là hex; `iv` rỗng -> ECB, có `iv` -> CBC; lỗi thì trả về **chuỗi stack trace** chứ không ném —
+  nên nếu kết quả chứa `Exception` là nguồn sai khoá, không phải mạng.
+- Nhóm hàm AES cũ **tránh ra**: `java.aesEncodeToString` từ trước `.113` có thân gọi nhầm hàm *giải mã* nên chưa
+  từng trả kết quả đúng (nay đã sửa, nhưng nó trả byte mã hoá đọc theo UTF-8 nên mo phạm ký tự), còn
+  `java.aesDecodeToString` thì đòi chuỗi Base64. Muốn gọn một bước cứ dùng `java.aesEncrypt` / `java.aesDecrypt`.
+- **Đo live 09-12 trên máy `.113`** bằng một nguồn probe tạm (đã xoá sau khi đo): `P` 19 ký tự có dấu,
+  `K`/`IV` mỗi cái 16 ký tự, `AES/CBC/PKCS5Padding` —
+  `aesEncodeToBase64String(P,K,T,IV)` trả `QZB/u60BZapGOPEmor3Dv3BwV0QJFENvqRkcFPTSBqc=`, **trùng khít** với
+  ciphertext tính riêng bằng thư viện `cryptography` của Python ⇒ đường khoá/iv/transformation khớp nhau.
+  `aesEncodeToString(P,K,T,IV)` trả **31** ký tự (`P` dài 19) và khác hẳn `P` — đúng hành vi mã hoá đã vá.
+  Chiều ngược vẫn thông: `aesBase64DecodeToString(b64,K,T,IV)` dựng lại đúng `P`.
+- **Bẫy Rhino khi kiểm tra kết quả crypto**: `hostObj === 'chuoi'` trả **false** kể cả khi nội dung giống hệt nhau
+  (đo cùng lượt: `back === P` ra `false` nhưng so từng ký tự bằng `length` + `charAt` thì khớp).
+  Muốn so trong rule phải bọc `String(x)` rồi so bằng `length`/`charAt`, hoặc dùng `.equals(...)`.
 
 ## D. URL và phân trang
 

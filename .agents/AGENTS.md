@@ -39,9 +39,9 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Đợt **gỡ lane extension** xoá sạch thư mục kit + studio (**393 file / 3 770 924 B**), tài liệu của nó trong
   `docs/` (**7 file / 27 974 B**), catalog root `{metadata, data[]}` (**208 B**) và trang hướng dẫn đăng chợ
   (**7 676 B**); bản trước khi gỡ giữ ở tag backup `backup/pre-...-20261205` ngay trước commit này.
-- Số hiện tại: `legado/` **52 file / 532 767 B**, `docs/` **6 / 39 097 B**,
-  `scripts/` **5 / 19 766 B**, `.agents/` **2 / 9 283 B**, `memory/` **4 / 53 369 B**; cả repo **78 file /
-  54 902 387 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
+- Số đo lại 09-12: `legado/` **56 file / 575 646 B** (gồm lane mới `legado/fixtures/` **4 file / 7 830 B**),
+  `docs/` **6 / 39 097 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 / 9 283 B**, `memory/` **4 / 53 369 B**;
+  cả repo **82 file / 54 945 266 B** (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -49,11 +49,12 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (52 file / 532 767 B)
-  skill/                     27 file / 200 492 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
-                             templates + creation/ + devtools/ + README)
+legado/                      LANE 1 — nguồn Legado (56 file / 575 646 B, đo lại 09-12)
+  skill/                     27 file / 235 541 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+                             templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
   books/                     19 book source <slug>.json + README (284 812 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
+  fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/)
 memory/                      log lịch sử
 scripts/catalog.py           build/validate nguồn Legado
@@ -78,7 +79,7 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
 Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/skill/README.md`):
 
-- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§23:
+- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§25:
   `legado/skill/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `legado/skill/experience.md` theo khuôn §0).
 - Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.

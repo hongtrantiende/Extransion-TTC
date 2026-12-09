@@ -1,18 +1,25 @@
 # 01 — Trần của rule engine (đọc code Kotlin, không đoán)
 
 Mọi thiết kế rule ở folder này đều suy ra từ 5 chỗ trong `app/src/main/java/io/legado/app/data/entities/rule/`
-và `.../lib/analyze/`. Đây là lý do một số cách viết "trông hợp lý" nhưng **chết im lặng**.
+và `app/src/main/java/io/legado/app/model/analyzeRule/`. Đây là lý do một số cách viết "trông hợp lý" nhưng **chết im lặng**.
 
 ## A. Cách một chuỗi rule bị cắt
 
 - `RuleAnalyzer.splitRule("&&", "||", "%%")` cắt theo toán tử nhưng **cân bằng `[]` và dấu nháy**.
   Hệ quả: `a[href^="/category/"]@text||meta[property="og:novel:category"]@content` an toàn — dấu `||` bên trong
   `[...]` không bị coi là toán tử. Nhưng chuỗi chứa `[` lẻ (selector viết sai) sẽ cắt loạn.
-- `AnalyzeByJSoup.kt:514` (trong `SourceRule`): prefix `@CSS:`/`@XPath:`/`@Json:` chỉ bị cắt **một lần ở đầu rule**.
-  ⇒ **các nhánh sau `||` KHÔNG cần và không nên lặp tiền tố engine.** Đây là bug đã sửa ở `hentaiz.json` /
-  `hentaivietsub.json`.
+- `AnalyzeByJSoup.normalizeCssBranch` (`AnalyzeByJSoup.kt:147-156`) cắt tiền tố `@CSS:` **cho từng nhánh** sau khi
+  `RuleAnalyzer` tách `||` / `&&`, đồng thời cắt cả dấu `@` còn sót của chuỗi nối tiếp; vòng lặp nhánh nằm ở
+  `getElements:184-191`. **Từ bản `.112`**, `@CSS:a@title||@CSS:h3@text` chạy đúng cả hai nhánh (trước đó nhánh thứ hai
+  mang nguyên `@css:` vào `element.select()` nên chỉ sinh `InvalidSelectorException`). Vẫn nên viết gọn
+  `@CSS:a@title||h3@text`; cả hai cách engine đều chấp nhận, nguồn cũ viết lặp không cần sửa lại.
 - `AnalyzeByJSoup.getStringList`: `if (sourceRule.isCss) { lastIndex = ruleStrX.lastIndexOf('@'); getResultLast(element.select(part0), part1) }`
   ⇒ với rule CSS, phần **`@` cuối cùng** tách selector khỏi tên thuộc tính; selector chứa `@` trong attribute value sẽ gãy.
+  Đường tách đó nay nằm ở `getCssResultList:139-141`, và nhánh **không có** `@` đuôi thì engine lấy `text` mặc định
+  (trước `.112` `substring(0, -1)` ném `StringIndexOutOfBoundsException`).
+- `selectOrNull` (`:159-168`) bao mỗi lần `element.select()` bằng `runCatching`: selector sai chỉ làm mất **đúng nhánh**
+  của nó và log **một lần cho mỗi tài liệu** `[CSS] Selector khong hop le: "..."` (bộ nhớ đệm tên selector đã log ở
+  `:27`), các nhánh còn lại vẫn chạy. Không còn kiểu cả rule rỗng mà im lặng.
 - `if (ruleAnalyzes.elementsType == "||") break` ngay sau nhánh không rỗng ⇒ **nhánh đầu tiên không rỗng thắng**,
   không có chuyện "gộp nhiều nhánh". Muốn fallback thật sự: đặt selector chắc chắn nhất lên **trước**.
 - `AnalyzeRule.SourceRule.makeUpRule`: `rule.split("##")` → `[0]` rule, `[1]` regex, `[2]` thay thế; `size > 3` rơi vào
@@ -28,12 +35,14 @@ và `.../lib/analyze/`. Đây là lý do một số cách viết "trông hợp l
 | `AnalyzeRule.getElements` (rule list, vd `chapterList`, `bookList`) | kết thúc bằng `it as List<Any>` | `new Packages.java.util.ArrayList()` rồi `.add(chuoiHTML)` | mảng JS thuần / chuỗi nối → **0 mục**, không exception |
 | `AnalyzeRule.getString` (rule chuỗi) | segment **đầu tiên** mang `@js:` nhận **toàn văn HTML** làm `result`; binding `src` cũng chính là nội dung đó | chuỗi | chỉ cần `@js:` một bước, đừng `@html` rồi `@all` |
 | `AnalyzeRule.getStringList` (`nextTocUrl`) | `if (result is String) result = result.split("\n")` | **một chuỗi** nối `\n` | trả List cũng chạy nhưng khó đoán thứ tự |
-| URL chương | `BookChapterList.kt:238` gọi `getString(urlRule)` **không bật** `isUrl` | **URL tuyệt đối** | URL tương đối → chương rỗng |
+| URL chương | `model/webBook/BookChapterList.kt:238` gọi `getString(urlRule)` **không bật** `isUrl` | **URL tuyệt đối** | URL tương đối → chương rỗng |
 
 ## C. Thuộc tính tuỳ biến
 
-`AnalyzeByJSoup.getResultLast:270-277`: mọi attribute tuỳ biến đi qua `element.attr(lastRule)`
-⇒ đọc được `_src`, `content`, `href`, và cả `data-*`. Giá trị rỗng bị bỏ qua (coi như không khớp).
+`AnalyzeByJSoup.getResultLast` (`AnalyzeByJSoup.kt:271`): mọi attribute tuỳ biến rơi vào nhánh `else` (`:312`)
+rồi đi qua `element.attr(lastRule)` (`:314`)
+⇒ đọc được `_src`, `content`, `href`, và cả `data-*`. Giá trị rỗng bị loại ở `:316`
+(`if (url.isBlank() || textS.contains(url)) continue`, coi như không khớp).
 Đo thật: `@css:div.BGsectionOne-top-left img@_src`, `@css:meta[property="og:image"]@content`.
 
 ## D. `lastChapter` và nhãn rác
@@ -58,3 +67,5 @@ nhánh `^(?:...)` trong cặp `##` duy nhất.
   khi size > 3). Khuôn: `.qoder/skills/legado-source-kit/templates/harness_rule.py` (lấy từ `/tmp/verify_info.py`).
 - Node + shim `Packages.*` để chạy nguyên chuỗi `@js:` trích từ JSON, không viết lại tay.
 - **Harness không thay được máy thật**: nó đã bỏ sót watermark dạng entity và ca hai template. Luôn chạy đủ 5 mốc.
+- Hop dong CSS da khoa bang unit test: `app/src/test/java/io/legado/app/model/analyzeRule/AnalyzeByJSoupCssBranchTest.kt`
+  (11 case, chay `./gradlew :app:testAppComicDebugUnitTest --tests "*AnalyzeByJSoupCssBranchTest"`).

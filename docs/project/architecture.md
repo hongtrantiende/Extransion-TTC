@@ -47,6 +47,11 @@ Layout trước 05-12-2026 (để đọc `memory/episodic/` không bị hiểu s
 Legado tách thành `.agents/skills/legado-source-kit|creation|devtools/`. `memory/episodic/*` là nhật ký theo thời điểm
 nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo file này.
 
+Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
+dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 235 541 B**, `experience.md` đã tới **§25**
+(mục kế tiếp **§26**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
+cả lane `legado` = **56 file / 575 646 B**; cả repo = **82 file / 54 945 266 B** (đo `git ls-files` + `wc -c`).
+
 ## Data flow
 
 ### Book source Legado (đang chạy thật)

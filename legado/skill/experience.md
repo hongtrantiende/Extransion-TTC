@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§24**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§26**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§23)
+## 0.1. Mục lục nhanh (§1–§25)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -50,6 +50,8 @@ Quy ước cứng:
 | 19 | Web khó: gọi đúng tên lớp chặn trước khi đụng rule, captcha thì dừng | `references/11` |
 | 22 | Chép skill sang repo khác: `.agents/skills/` + README ghi rõ bản sao, đừng sửa 27 file | `references/10` mục E |
 | 23 | Tái cấu trúc repo nguồn thành 2 lane + đường dẫn suy từ `__dirname` là thứ phải sửa khi dời folder | `references/10` mục E |
+| 24 | Dựng lại kho nguồn = chép bản đã kiểm chứng + sửa công cụ theo thực hành; fetch trước push; số tự tham chiếu phải thay đẳng byte | `references/09`, `references/10` mục E |
+| 25 | Nguồn từ ứng dụng có HTTP vòng trong máy: phân biệt "cổng chặn im lặng" với "không có dịch vụ", và ba cái bẫy khi dựng probe | `references/06`, `references/11` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -665,3 +667,111 @@ của `bridge_debug.py`. Không dự án nào trong bốn có chuỗi đo trên 
 - **Chắt sang đâu:** `references/10` mục E (thêm bullet đính chính "đừng sửa file" + case vendor); số liệu đầy đủ ở
   `docs/dev/operating-knowledge.md` §4.70 và `docs/dev/source-knowledge.md` §4.48. Hai bản sao skill giờ **cố ý lệch về
   cấu trúc** (bản này 20 file, bản kia 28 file), nội dung §1–§23 vẫn một nguồn.
+
+## 24. "Làm lại toàn bộ nguồn Legado" = chép kho đã kiểm chứng + sửa công cụ theo thực hành, không viết lại rule (case `Extransion-TTC`, 05-12)
+
+- **Triệu chứng:** sau hai lượt dọn và tái cấu trúc, người dùng yêu cầu "làm lại toàn bộ cho nguồn legado, skill thì dọn
+  đẹp hết rồi, viết lại toàn bộ md". Lane `legado/books` và `legado/rss` của repo kia đang **trống** (đã xoá ở
+  `622936d`), còn kho nguồn thật đã chạy trên điện thoại nằm ở chính repo này (`novela-md3`, `.qoder/sources/`).
+- **Số đo:** copy nguyên **19** `BookSource` = **284 812 B** (loại `sang-tac-viet.pristine.json` vì đó là bản đối
+  chiếu) + **2** `RssSource` = **18 948 B** + aggregate `legado/rss/sources.json` **19 177 B**; `catalog.py build` sinh
+  `sources.json` **292 433 B / 19 phần tử**. Đo bằng MỘT công thức: **896** tab khám phá, **642** chỗ `{{page}}`
+  (**623** trong `exploreUrl` + **14** trong `searchUrl` + **5** trong `bookSourceComment`), **156** khối `@js:`,
+  **17/19** nguồn dùng `exploreUrl` dạng mảng JSON. Sau khi viết lại md: `legado/` **53 file / 546 962 B**
+  (skill **28 / 214 633**, books **20 / 289 105**, rss **4 / 40 282**), docs
+  **13 / 73 273**, scripts **5 / 22 934**, `.agents` **2 / 12 975**, memory **4 / 52 987**, cả repo
+  **480 file / 58 729 554 B** (`705d90f` + merge `9051fcd`, đã push `main`).
+- **Nguyên nhân thật:** hai chỗ lệch giữa **validator** và **thực hành đã kiểm chứng**. (1) File RSS xuất từ app là
+  **mảng một phần tử**, copy thẳng vào lane thì `validate_rss()` báo "source must be an object". (2) Validator bắt
+  `ruleContent` phải `@js:` trong khi cả hai nguồn hiện tại **cố ý để trống**: `ReadRssViewModel` thấy rỗng thì nạp
+  thẳng trang web vào WebView của chính nguồn RSS, và chỉ ở đó `preloadJs` mới có biến `java` để gắn nút thêm vào kệ
+  (`java.addBook(url)`). Điền `@js:` vào là mất trang gốc, mất luôn tính năng.
+- **Đường vòng đã lãng phí:** (a) lượt trước ghi **623** `{{page}}` vì chỉ đếm trong `exploreUrl`; cùng tên gọi, khác
+  phạm vi nên hai lượt ra hai số — phải chốt **công thức** trong tài liệu chứ không chỉ chốt con số; (b) đếm tab theo
+  `exploreUrl.count("::") + 1` cho `wikicv` ra **4** thay vì **3** (khuôn chuỗi mỗi dòng `Tên::URL` là một tab, không
+  có dấu phân tách thừa); (c) phương án viết rule mới cho nguồn Trung — sẽ đánh mất các bẫy mà chỉ máy thật mới lộ;
+  (d) `count("{{page}}")` ra **642** nhưng đó là literal — đếm token `{{…}}` có chữ "page" mới ra con số thật **719**
+  (tổng mọi token **743**), vì **3** nguồn (`lcread`, `nhanhocuaduongvu`, `webtruyenchu`) phân trang bằng biểu thức
+  `{{ (page - 1) * 31 }}` / `{{page - 1}}` nên đếm chuỗi cố định báo sai thành "không phân trang".
+- **Cách sửa:** sửa **công cụ** và ghi lý do ngay tại code — `if rule_content.strip() and not
+  rule_content.startswith("@js:"):` thay vì bắt buộc `@js:`; luật mới được chép lại ở `legado/rss/README.md`,
+  `docs/legado/rss.md`, `.agents/AGENTS.md`. Sau sửa: `OK: 0 errors, 0 warning(s)`.
+- **Bài học 1 — "làm lại toàn bộ" không đồng nghĩa với "viết lại từ đầu":** khi đã tồn tại bản chạy thật được ở repo
+  khác, dựng lại = chép nguyên trạng dữ liệu + viết lại **tài liệu và công cụ**. Sửa tay rule để "cho sạch" là biến dữ
+  liệu đã được chứng minh thành dữ liệu chưa được chứng minh.
+- **Bài học 2 — khi tài liệu và công cụ bất đồng với dữ liệu, phải nói rõ mình sửa chiều nào:** ở đây sửa công cụ cho
+  khớp thực hành, nên lý do nằm trong comment của hàm validate chứ không chỉ trong docs; nếu không, lượt sau sẽ "sửa"
+  ngược lại cho khớp luật cũ.
+- **Bài học 3 — fetch TRƯỚC khi push:** `git push` bị từ chối vì chủ repo vừa tự sửa README qua web (**3** commit
+  `cb202b3`, `d644f3c`, `072d777`, cắt từ **6 080 B** còn **4 193 B**, và commit cuối để lại fence đóng hỏng ` `` `).
+  Cách xử lý đúng: merge, lấy bản của họ làm nền, chỉ điền số mới + sửa defect, **không** khôi phục đoạn họ đã xoá,
+  **không** force-push.
+- **Bài học 4 — số tự tham chiếu: thay bằng phép thay đẳng độ dài byte:** vòng cập nhật số tổng làm file phình/teo rồi
+  kéo chính số đó lệch. Lần này mọi thay thế chọn chuỗi **cùng số chữ số** (`545 565` → `546 962`, `287 708` →
+  `289 105`, `58 730 279` → `58 731 676`), script assert `len(new.encode()) == len(old.encode())` trước khi ghi, nên
+  fixpoint hội tụ ngay trong một vòng.
+- **Bài học 5 — bản sao dữ liệu có thể hợp pháp chứa ký tự bị cấm với văn bản mới:** quét diff vẫn báo CJK/emoji ở
+  **5** file JSON (`alicesw` **430**, `sto9` **30**, `talebed` **4**, `manga18fx` **3** emoji nhãn tab,
+  `sources.json` **483**) vì đó là rule của site tiếng Trung và nhãn tab trang lớn có emoji, copy **byte-identical** từ `.qoder/sources/`;
+  hai nguồn khác (`lcread` **13**, `nmkl` **3**) chứa chữ Hán nhưng ở dạng escape nên file vẫn ASCII thuần. Đã ghi
+  thành mục "Ngoại lệ ký tự" trong `legado/books/README.md` kèm bảng số đo để lượt sau không "làm sạch" rồi hỏng rule.
+- **Chắt sang đâu:** `references/09-source-inventory.md` (bản lane, 19 nguồn + 2 RSS + hợp đồng validator) và
+  `references/10-external-skills.md` mục E (bản sao một chiều giờ có luật "chỉ đổi đường dẫn, giữ nguyên byte").
+  Số liệu repo: `docs/dev/operating-knowledge.md` **4.71** và `docs/dev/source-knowledge.md` **4.49**.
+
+
+## 25. Nguồn từ ứng dụng có HTTP vòng trong máy: cổng "chặn im lặng" khác "không có dịch vụ" ở đâu, và ba cái bẫy khi dựng probe (case `ch6vip/novel-sound`, 05-12)
+
+- **Triệu chứng:** người dùng đưa một repo ứng dụng đọc truyện (không phải kho nguồn) và bảo "làm nguồn truyện
+  APK này". Repo **không có tệp `BookSource` nào**, tưởng như hết việc. Nhưng `DEVELOPMENT.md` dòng 7 khai lõi
+  mở một bộ HTTP `127.0.0.1:18921` và *mời* phần mềm đọc bên ngoài (ví dụ nguồn sách Legado) vào đường đọc.
+  Bài học 0: với repo ứng dụng, thứ phải tìm là **cửa gọi được** (API vòng trong máy, endpoint ký sẵn trong
+  nhị phân, `assets/config/*.json`), không phải tìm file nguồn có sẵn.
+- **Số đo vòng 1 (cổng):** 6 phép ba biến thể (trần / tố `/_session/<mã giả>` / `Bearer <mã giả>`) đều
+  `SocketTimeoutException` tại **15 016 – 15 029 ms**; 6 phép khác thêm `Origin` + `Referer` + `Accept` cho
+  **5 timeout 3 511 – 3 525 ms**. Đối chứng chạy cùng lúc: `127.0.0.1:18922` và `127.0.0.1:1` trả
+  `ConnectException` sau **14 ms** và **13 ms**.
+- **Bài học 1 — muốn kết luận "cổng chặn" thì phải có cổng đối chứng trong cùng phép đo.** "Timeout" tự nó mơ hồ
+  (có thể không có gì nghe, có thể ISP cắt, có thể app chờ). Cặp số 13–14 ms (refused tức khắc) so với 3,5–15 s
+  (nối được, không byte) mới là bằng chứng: **có dịch vụ đang nghe nhưng không trả lời khách không có mã năng
+  lực**. Không có control thì mọi kết luận về loopback đều vô giá trị.
+- **Bài học 2 — `baseUrl` cố ý không kèm năng lực là tín hiệu thiết kế, không phải chỗ trống để điền.**
+  `lib/src/rust/api.dart:66-74`: client phải tự thêm tố `/_session/<mã>/`, header `Authorization: Bearer <mã>`
+  hoặc cookie do URL mở đầu đặt; mã chỉ FFI trong tiến trình app lấy được, UI không in, log bị che. Nghĩa là
+  **mọi nguồn Legado đều vô phương tự lấy chìa** — đừng mất vòng đo thứ hai đi dò "mã mặc định"; ghi thẳng vào
+  `bookSourceComment` rằng người dùng dán mã vào `header` khi cần.
+- **Bài học 3 — giữ danh tính nguồn, đừng đổi URL theo trạng thái.** Đặt `bookSourceUrl` đúng cổng gốc
+  (`http://127.0.0.1:18921`) và để trống phần năng lực: khi app chạy thật thì nguồn sống luôn, không phải import
+  lại, không đụng lịch sử đọc. Ngược lại (nhét `/_session/xxx` vào URL) sẽ tạo một nguồn chết vĩnh viễn.
+- **Probe im lặng — cái bẫy thứ nhất:** log chỉ có cặp dòng mở/đóng `Lấy danh sách sách` + `Danh sách trống` sau **5 ms**,
+  không một dòng `java.log`. Nguyên nhân **không phải** thiếu hàm, mà là **quên tiền tố `@js:`**: chuỗi không có
+  tiền tố được coi là JSONPath, trả rỗng tức khắc, không exception. Chữ ký thời gian ở đây là chẩn đoán —
+  5 ms trong khi mỗi HTTP thật phải từ 130 ms trở lên nghĩa là code JS chưa hề chạy.
+- **Cái bẫy thứ hai — kiểu trả về của `java.get`:** trong `ruleSearch.bookList`, `java` là `JsExtensions`
+  (`app/src/main/java/io/legado/app/help/JsExtensions.kt:525`), hàm này trả **`Connection.Response` của Jsoup**
+  chứ không phải chuỗi. Phải dùng `r.statusCode()` và `String(r.body())`; gọi `r.body().string()` kiểu OkHttp là
+  chết. Và có bản ba tham số `java.get(url, headers, ms)` — luôn truyền để tự đặt trần, nếu không mỗi endpoint
+  hỏng ăn hết 30 s và sáu endpoint là vượt cửa sổ log của cầu nối.
+- **Cái bẫy thứ ba — ngữ cảnh của `java`:** `searchUrl` là `AnalyzeUrl` (có `getStrResponse`, `getResponse`),
+  KHÔNG có `java.Get`; từng nhận `TypeError: Cannot find function Get in object …AnalyzeUrl`. Đưa cả chuỗi dò
+  vào `ruleSearch.bookList` là cách rẻ nhất để chạy được nhiều endpoint trong một lượt debug.
+- **Số đo vòng 2 (upstream công khai, từ chính mạng điện thoại):** 10 tuyến thì 9 chết — `invalid client`
+  (96 B), hai đường `404`, hai đường `200` rỗng (một đường kèm `bdturing-verify`), `403`, `401` chữ ký, `302`,
+  `404`; chỉ `fanqienovel.com/api/reader/directory/detail` sống (**200 / 87 606 ký tự / 263 ms**). Bài học 4:
+  **đo upstream ngay trên máy** trước khi quyết định làm nguồn kiểu tin-cậy-design — nhị phân có `argus aes key`,
+  `argus sign key`, `no device pool key provisioned` nghĩa là chữ ký thiết bị nằm ở giữa, không có đường vòng.
+- **Năm mốc:** cả năm chết bằng `java.io.InterruptedIOException: timeout` tại **60,011 – 60,032 s** — trần fetch
+  của app, không phải lỗi rule. Bài học 5: nguồn "chờ" vẫn đáng lưu nếu `bookSourceComment` nói rõ điều kiện
+  sống và bằng chứng; tệ nhất là tài liệu ghi "nguồn chạy được" mà chưa đo.
+- **Chữ Hán trong tệp nguồn:** ràng buộc của repo cấm chữ Hán ở dòng thêm mới, mà trang tìm chỉ nhận từ khoá Hán.
+  Không đặt `checkKeyWord` hai chữ Hán như bản nháp — để trống + giải thích; từ khoá khám phá đi dạng mã hoá
+  phần trăm nên `exploreUrl` vẫn ASCII. Tệp cuối **0 ký tự vượt U+2FFF**.
+- **Dọn DB:** DB phình 33 → **40** nguồn (1 005 351 B) vì bốn nguồn dò; sau `POST /deleteBookSources` (body là
+  **mảng object**) còn **34 / 992 375 B**, lọc theo từ khoá probe còn **0**. Luôn ghi danh sách tag probe ngay
+  khi tạo, xoá một lượt ở cuối, và đo trước/sau.
+- **Khi agent con bị huỷ giữa lượt:** sản phẩm dở vẫn đọc được (`api-contract.md` 21 920 B, nguồn 6 242 B) nhưng
+  bảng kết luận còn ba ô "không đo được". Bài học 6: đừng hỏi lại "xong chưa" — nhìn dấu vết (mtime file cuối,
+  không còn tiến trình) rồi **tự đo nốt đúng các ô trống**, và đối chiếu số của mình với số nó ghi.
+- **Chắt sang đâu:** `references/06-device-bridge.md` (khuôn probe đa endpoint trong `ruleSearch.bookList`),
+  `references/11-hard-sites.md` (mục loopback + capability), số liệu lượt: `docs/dev/operating-knowledge.md`
+  §4.73 và hồ sơ kỹ thuật `docs/dev/source-knowledge.md` §4.50.

@@ -19,6 +19,10 @@ Extransion-TTC/                        78 file / 54 902 387 B
                                        dữ liệu NLP của app, giữ nguyên ở root
 ```
 
+Cập nhật 09-12-2026 (không viết đè lên cây trên vì glyph khung U+2500–U+257F bị cấm trong dòng thêm của commit):
+`legado/skill` = **27 file / 235 541 B** (`experience.md` tới §25, mục kế tiếp §26); lane mới `legado/fixtures` =
+**4 file / 7 830 B**; cả lane `legado` = **56 file / 575 646 B**; cả repo = **82 file / 54 945 266 B**.
+
 ## Luồng
 
 - Book: `legado/books/<slug>.json` → `python3 scripts/catalog.py build` → `sources.json` ở root (array đúng số file).

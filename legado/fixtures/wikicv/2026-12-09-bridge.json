@@ -1,0 +1,77 @@
+{
+ "muc_dich": "Fixture đối chiếu không cần bật cầu nối — lưu kết quả ĐO THẬT trên máy. Nguồn được debug là bản trong DB máy, không phải file .qoder/sources/wikicv.json.",
+ "ngay_do": "2026-12-09",
+ "apk": "3.26.34.113 — bundle máy phục vụ khớp repo: index-C3pn5vbo.js sha256 97a4ce6b..., vendor-BCR4spso.js sha256 0871c5bc...",
+ "cau_noi": "Caddy (basic_auth) + cloudflared quick tunnel; cả HTTP GET lẫn WS đều qua được",
+ "nguon": {
+  "bookSourceUrl": "https://wikicv.org",
+  "ten_trong_DB": "Wiki Dịch",
+  "searchUrl_trong_DB": "https://wikicv.org/tim-kiem?q={{key}}&qs=1",
+  "ruleContent_content_trong_DB": "id.bookContentBody@tag.p@text",
+  "so_truong_lech_voi_file": 11,
+  "co_trong_DB": true
+ },
+ "ket_qua_debug_ws": {
+  "search_key_trong_sinh": {
+   "thoi_gian_fetch_ms": 580,
+   "ket_qua": 20,
+   "sach_dau": "Sủng thê, hôn nhiên thiên thành",
+   "sach_dau_url": "https://wikicv.org/truyen/sung-the-hon-nhien-thien-thanh-WK3RmXCVfEC6Lk1F",
+   "muc_luc_khi_di_theo_chuoi": 367,
+   "chuong_dau": "Tiết tử: Trở thành người vợ bị bỏ rơi",
+   "chuong_dau_url": "https://wikicv.org/truyen/sung-the-hon-nhien-thien-thanh/tiet-tu-tro-thanh-nguoi-vo-bi-bo-roi-WK3Rmzu26y9d1CuF",
+   "chinh_van": "OK, hoàn tất lúc 1.798 s, tiếng Việt có dấu nguyên vẹn"
+  },
+  "key_URL_truc_tiep": {
+   "thoi_gian_toc_ms": 936,
+   "ten_sach": "Sủng thê, hôn nhiên thiên thành",
+   "muc_luc": 367,
+   "ghi_chu": "Đường dẫn đưa vào phải giữ hậu tố -ID của slug; thiếu nó thì mọi trường ruleBookInfo rỗng và mục lục ăn 404 giả (xem 06 §B)"
+  },
+  "key_explore_truyen_nam": {
+   "url": "https://wikicv.org/truyen-nam",
+   "phan_tu_khop": 50,
+   "sach_thuc": 48,
+   "muc_luc_sach_dau": 581
+  },
+  "key_search_khong_ton_tai": {
+   "kich_thuoc_danh_sach": 0,
+   "tong_so_sach": 0,
+   "thoi_gian_ms": 129,
+   "ghi_chu": "Site vẫn trả 200 nhưng rỗng — đây là không có kết quả, không phải lỗi rule"
+  }
+ },
+ "file_vs_DB": {
+  "so_truong_chuoi_lech": 11,
+  "chi_lech": [
+   "bookSourceName",
+   "bookSourceComment",
+   "bookSourceUrl(dang luu)",
+   "searchUrl",
+   "header",
+   "loginUrl",
+   "loginUi",
+   "exploreUrl",
+   "concurrentRate",
+   "ruleContent.content",
+   "ruleExplore.bookUrl"
+  ],
+  "rule_khop_100": false,
+  "ket_luan": "Ban tren MAY moi hon file trong repo: DB dung searchUrl ?q={{key}}&qs=1, co loginUi/loginUrl @js:, ruleContent.content la @tag.p@text. File repo la ban cu."
+ },
+ "endpoint_doc": {
+  "GET /getBookSources": "200, 764 150 B, 17 nguồn",
+  "GET /getBookSource?url=https://wikicv.org": "200, 11 188 B, phải đọc [\"data\"]",
+  "GET /getRssSources": "200, 2 nguồn (Sáng Tác Việt RSS, Manga18fx RSS)",
+  "GET /getBookshelf": "200, 43 084 B, 15 sách",
+  "GET /getReplaceRules": "200, 2 quy tắc, data là chuỗi JSON lồng",
+  "GET /getReadConfig": "isSuccess=false, errorMsg = chưa cấu hình",
+  "GET /getBookSource?url=<slug chứa chữ Hán>": "200, tên nguồn về nguyên vẹn cả chữ Hán lẫn ký tự đặc biệt → Unicode qua tunnel an toàn",
+  "thieu_pass": "401"
+ },
+ "da_do_duoc": "aesEncodeToString (fix .113) đã đo live ngày 09-12 bằng nguồn probe tạm, xem 02 §C và §4.87",
+ "khong_do_duoc": [
+  "Bốn mục màn hình: ô JSON gốc, tìm/thay trong ô rule, hộp xác nhận khi đổi URL, ảnh chụp panel gỡ lỗi — vẫn cần người dùng nhìn"
+ ],
+ "ghi_chu_them": "Đường ghi đã đo đủ: POST /saveBookSource rồi POST /deleteBookSources bằng mảng object đầy đủ, danh sách về đúng 17 nguồn / 764 150 B."
+}
