@@ -86,12 +86,20 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    `new Packages.java.util.HashMap()` và mỗi giá trị phải bọc `String()` (chuỗi nối của Rhino là `ConsString`,
    Java ép kiểu sang `String` sẽ `ClassCastException`). Cùng họ bẫy: `bookList`/`chapterList` dạng `@js:` phải trả
    **ArrayList thật**.
-   Khác kiểu trả về: `java.post` cho **Response object** (phải `.statusCode()` / `.body()`), còn `java.ajax` /
-   `java.get` cho chuỗi — `String(r)` của post ra `[object Object]`, nên so khớp `success` im lặng fail.
-   **Một điểm chưa chốt:** bản sync từ `novela-md3` (`experience.md` §33) ghi `java.get(url, headers)` trả
-   `Connection.Response` của Jsoup và có cả bản ba tham số `java.get(url, headers, ms)`, tức trái với dòng trên.
-   Hai bên đều là đo trên máy thật nhưng khác lượt, còn cầu nối thì đang tắt nên chưa kiểm tra lại được — trước
-   khi dựa vào kiểu trả về của `java.get`, phải đo `typeof(java.get(...))` ngay trong lượt debug đó.
+   Khác kiểu trả về — **đo lại 09-12 bằng probe `java.get` trên máy, xem `experience.md` §34**: `java.post` và
+   `java.get(url, headers)` cho **Response object của Jsoup** (`org.jsoup.helper.HttpConnection$Response`, phải
+   `.statusCode()` / `String(.body())`), còn `java.ajax(url)` và **`java.get(url)` một tham số** cho chuỗi —
+   `String(r)` của post ra `[object Object]`, nên so khớp `success` im lặng fail. Chính xác hơn về `java.get`:
+   **số tham số đổi luôn kiểu trả về**. `java.get(url)` không gọi HTTP, chỉ đọc ô nhớ của lượt phân tích nên trả
+   **chuỗi rỗng** (`len=0`, t=2 ms) và **không ném lỗi** kể cả URL 404. `java.get(url, headers)` với headers là
+   object literal JS *hay* `java.util.HashMap` đều được, trả Response; `java.get(url, headers, ms)` tồn tại và
+   tham số thứ ba là trần timeout (đo trên `/delay/1`: truyền 1 200 chết ở 604 ms, truyền 300 chết ở 155 ms —
+   luôn bằng nửa giá trị truyền, chưa giải thích được). Không có bản `(string,boolean)` hay `(string,string)`:
+   gọi thử nhận `InternalError: Can't find method io.legado.app.model.analyzeRule.AnalyzeRule.get(...)`, tức lớp
+   nhận lời gọi là `AnalyzeRule` chứ không phải `JsExtensions`, và `java.getClass()` trả `null` nên **không liệt
+   kê được overload bằng reflection**. Quan trọng nhất: **non-2xx ném `org.jsoup.HttpStatusException` ngay ở cú
+   gọi**, nên không bao giờ đọc được `statusCode()` của trang lỗi — muốn phân loại mã lỗi phải `try/catch` rồi parse
+   `String(e)` lấy chuỗi `Status=NNN`.
 6. **`source.putLoginInfo` chỉ nhận ĐÚNG một chuỗi JSON.** Đo trên máy: `putLoginInfo(k, v)` →
    `InternalError: Can't find method BookSource.putLoginInfo(string,string)`; `putLoginInfo(HashMap)` **không ném lỗi
    nhưng để lại bản đồ rỗng**; `putLoginInfo(JSON.stringify({server:…, lang:…}))` thì chạy và **sống qua lần mở sau**.
@@ -100,7 +108,8 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    phải qua luật 6. Giá trị của ô nhập và `select` thì **app tự lưu** khi người dùng bấm nút mặc định của màn hình
    (đo: map có `server`, rồi có `lang`), nên JS chỉ cần ghi thêm khi muốn lưu tức thì.
 8. **`java.put(k, v)` / `java.get(k)` một tham số là ô nhớ tạm của lượt phân tích**, không phải HTTP
-   (`java.get('http://…' )` trả chuỗi rỗng) và **không sống qua hai lượt**: viết trong rule rồi chạy lại lượt sau đọc
+   (`java.get('http://…' )` trả chuỗi rỗng — xác nhận bằng số đo 09-12: `len=0`, t=2 ms, **không ném lỗi** dù URL
+   là trang 404, tức không thể dùng nó để "thăm" một site) và **không sống qua hai lượt**: viết trong rule rồi chạy lại lượt sau đọc
    ra `''`. Muốn tuỳ chọn của người dùng còn nguyên thì dùng `loginInfoMap` (luật 6). Cũng nhớ `removeLoginInfo()`
    **không có overload một tham số** — nó xoá sạch map, nên sau khi "Đăng xuất" phải ghi lại `{server, lang}`.
 9. **`style` của mục `loginUi` được áp thật, nhưng hai mục `layout_flexBasisPercent: 0.5` không bao giờ chung một

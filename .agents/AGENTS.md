@@ -42,8 +42,8 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   (**7 676 B**); bản trước khi gỡ giữ ở tag backup `backup/pre-...-20261205` ngay trước commit này.
 - Số hiện tại (đo 09-12, sau lượt đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách `sang-tac-viet` thành nguồn Việt +
   nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror `sayhentai` từ DB máy): `legado/` **63 file /
-  906 557 B**, `docs/` **6 / 101 605 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  10 189 B**, `memory/` **4 / 126 014 B**; cả repo **89 file / 55 617 141 B**
+  918 053 B**, `docs/` **6 / 102 157 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  10 189 B**, `memory/` **4 / 130 606 B**; cả repo **89 file / 55 633 781 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Nguồn hiện có: **26** book source = **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong
   `exploreUrl` (toàn file **879**), **276** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
@@ -57,8 +57,8 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (63 file / 906 557 B, đo lại 09-12)
-  skill/                     27 file / 350 741 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (63 file / 918 053 B, đo lại 09-12)
+  skill/                     27 file / 362 237 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
   books/                     26 book source <slug>.json + README (486 718 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
@@ -87,7 +87,7 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
 Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/skill/README.md`):
 
-- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§33:
+- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§34:
   `legado/skill/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `legado/skill/experience.md` theo khuôn §0).
 - Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.

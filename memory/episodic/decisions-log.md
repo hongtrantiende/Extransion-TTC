@@ -473,3 +473,22 @@ This document records the architectural decisions made during development.
   records the protocol facts (endpoint names, quality ladder, expiry) that the plugin metadata did expose. What is now
   known about vBook itself: plugin format, packaging tooling, and the existence of the public `HongGuoAPI` mirror that
   carries already-decrypted output for anyone authorized to use it.
+
+## 2026-12-09
+### Decision: Measure the `java.get` contradiction instead of editing whichever document looked wrong
+
+- **Context**: `legado/skill/references/03-fields.md` claimed `java.get` returns a string, while `experience.md` §33
+  and `references/06-device-bridge.md` §G claimed `java.get(url, headers)` returns Jsoup's `Connection.Response` and
+  that a three-argument form exists. Both were written as on-device measurements, on different days, and the previous
+  session could not re-check because the phone bridge was down. Leaving the contradiction in place meant the next
+  agent could pick either behaviour and write a rule against it.
+- **Decision**: With the bridge up again, spend one probe cycle on it rather than reasoning from the sources: install
+  a temporary throwaway book source through `POST /saveBookSource`, run a single `@js:` block that calls every
+  argument shape against known httpbin fixtures (200, 404, `/html`, `/delay/1`, and `127.0.0.1:1` as the refused-port
+  control), log the observed type and timing for each, then delete the probe row and re-measure the source list.
+- **Outcome**: Both documents were half right. Argument count decides the return type. The probe also overturned two
+  side claims - the receiver is `AnalyzeRule`, not `JsExtensions`, and non-2xx never reaches `statusCode()` because it
+  throws first. Numbers and the exact table went to `legado/skill/experience.md` §34.
+- **Guardrail kept**: writing to the user's database needed their explicit agreement beforehand, the probe used a
+  reserved invalid `bookSourceUrl` so it could not overwrite a real source, and the database was returned to its
+  baseline of 17 sources / 764150 B in the same session.

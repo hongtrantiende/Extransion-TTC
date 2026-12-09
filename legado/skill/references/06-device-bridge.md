@@ -120,13 +120,24 @@ và HTML thô vẫn chưa lưu ở đâu cả.
 ## G. Khuôn probe nhiều endpoint trong MỘT lượt debug (dùng khi phải phân loại cả chục tuyến)
 
 Thay vì bật cầu nối mười lần, nhét tất cả vào `ruleSearch.bookList` dưới dạng `@js:` và để `searchUrl` trỏ một
-trang ngoài đã biết 200. Ba quy tắc sống còn (đo 05-12 với `ch6vip/novel-sound`, xem `experience.md` §33):
+trang ngoài đã biết 200. Ba quy tắc sống còn (đo 05-12 với `ch6vip/novel-sound`, xem `experience.md` §33; các kiểu
+trả về dưới đây đo lại 09-12 bằng probe sạch, xem §34):
 
 1. **Phải có tiền tố `@js:`.** Thiếu nó chuỗi bị coi là JSONPath → trả rỗng **sau 5 ms**, không exception,
    không log. Thời gian là dấu chuẩn đoán: mọi HTTP thật từ 130 ms trở lên.
-2. **`java` ở đây là `JsExtensions`**: `java.get(url, headers)` trả **`Connection.Response` của Jsoup** — dùng
-   `r.statusCode()` + `String(r.body())`. Gọi bản ba tham số `java.get(url, headers, ms)` để tự đặt trần;
-   không truyền thì mỗi endpoint hỏng ăn 30 s và log bị cắt.
+2. **Kiểu trả về của `java.get` phụ thuộc SỐ tham số**, không phải tên hàm. `java` ở đây là
+   `io.legado.app.model.analyzeRule.AnalyzeRule` (đọc từ thông báo `InternalError`, chứ không phải `JsExtensions`
+   như §33 từng ghi), và `java.getClass()` trả `null` nên **không dò overload bằng reflection được** — muốn biết
+   một chữ ký có thật hay không thì gọi thử và đọc tên lớp trong lỗi. Ba bản đã đo:
+   `java.get(url)` **không gọi HTTP**, trả chuỗi rỗng `len=0` sau 2 ms và **không ném lỗi** kể cả URL 404;
+   `java.get(url, headers)` trả **`Connection.Response` của Jsoup** — dùng `r.statusCode()` + `String(r.body())`,
+   `headers` nhận cả object literal JS lẫn `java.util.HashMap` (đo với nguồn để `header` trống, máy chủ vẫn echo
+   đúng `User-Agent` của cú gọi); `java.get(url, headers, ms)` để tự đặt trần — không truyền thì mỗi endpoint hỏng
+   ăn 30 s và log bị cắt. Hai lưu ý đắt: **mã lỗi không đọc được bằng `statusCode()`** vì non-2xx ném
+   `org.jsoup.HttpStatusException` ngay ở cú gọi (phải `try/catch` + parse `Status=NNN` từ `String(e)`), và trần
+   timeout đo được chỉ bằng **nửa** giá trị truyền (1 200 → chết ở 604 ms, 300 → 155 ms), nên đặt gấp đôi mức muốn
+   chịu. Muốn đọc cookie của Response thì `r.cookie(tên)` — `r.cookies` là `undefined`, và cookie trống chỉ trả
+   `null` chứ không báo lỗi gì thêm.
 3. **Luôn kèm endpoint đối chứng** (một cổng chắc chắn refused, ví dụ `http://127.0.0.1:1/`) trong cùng phép đo,
    để phân biệt "không có dịch vụ" (refused 13–14 ms) với "có trinh nghe nhưng chặn im lặng" (timeout 3,5–15 s).
 

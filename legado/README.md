@@ -7,13 +7,13 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§33), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§34), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
 | `books/` | mỗi book source một file `<slug>.json` — hiện có **26** nguồn, **486 718 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **63 file / 906 557 B** — `skill/` **27 file /
-350 741 B**, `books/` **26 file / 503 413 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **63 file / 918 053 B** — `skill/` **27 file /
+362 237 B**, `books/` **26 file / 503 413 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
 Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**496 975 B**, **26** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
@@ -25,7 +25,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**496 
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
 4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (26 nguồn, **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong `exploreUrl`).
-5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§34**.
+5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§35**.
 
 ## Kiểm tra
 

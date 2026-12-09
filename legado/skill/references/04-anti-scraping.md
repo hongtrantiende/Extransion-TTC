@@ -60,5 +60,7 @@ khối CSS chung (`div.BGsectionOne-top-right` với `p.title` / `p.author span 
 ## Lớp 7 — JS nặng/obfuscate (case Sáng Tác Việt)
 
 `chapterkey` tính bằng script obfuscate, Rhino quá chậm ⇒ dùng cầu nối **`java.evalWebView(url, js)`** (WebView Chromium
-thật). HTTP vẫn làm bằng `java.get`/`java.post` (OkHttp, **không CORS**); chỉ đẩy phần `eval` sang WebView.
+thật). HTTP vẫn làm bằng `java.get`/`java.post` (**không CORS**, gọi được cả host khác origin; hai tầng đệm sau
+Jsoup vẫn soi ra cả `org.jsoup.*` lẫn `java.net.SocketTimeoutException`, nên đừng chắc là một engine duy nhất —
+và nhớ `java.get` chỉ gọi HTTP từ **hai** tham số, xem 03 §H mục 5); chỉ đẩy phần `eval` sang WebView.
 Đây là ngoại lệ **có chủ đích**, không phải mặc định — xem 01 §E để biết khi nào WebView **không** giúp.

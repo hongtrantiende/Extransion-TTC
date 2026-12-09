@@ -48,9 +48,9 @@ Legado tách thành `.agents/skills/legado-source-kit|creation|devtools/`. `memo
 nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo file này.
 
 Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
-dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 350 741 B**, `experience.md` đã tới **§33**
-(mục kế tiếp **§34**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
-cả lane `legado` = **63 file / 906 557 B**; cả repo = **89 file / 55 617 141 B** (đo `git ls-files` + `wc -c`).
+dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 362 237 B**, `experience.md` đã tới **§34**
+(mục kế tiếp **§35**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
+cả lane `legado` = **63 file / 918 053 B**; cả repo = **89 file / 55 633 781 B** (đo `git ls-files` + `wc -c`).
 
 ## Data flow
 

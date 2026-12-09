@@ -497,7 +497,8 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   did `String(java.post(url, body, header))`, which yields `[object Object]` - this fork's `java.post` returns the
   HTTP response object (`statusCode()`, `body()`), while `java.ajax` and `java.get` return strings, so the rule that
   worked for every fetch silently did not work for the one call that needed a status code. Same class of trap as the
-  `ConsString` header bug: the engine bindings are not interchangeable.
+  `ConsString` header bug: the engine bindings are not interchangeable. (Corrected 09-12: the split is not
+  post-versus-get, it is **argument count** - see the `java.get` entry below.)
 - **Fix**: One `POST()` helper per source that returns `{code, txt}` built from `.statusCode()` and `.body()`, each in
   its own `try/catch` (`code 0` meaning the call threw), and compare `txt` after trimming. Probe the return type with
   `typeof` / `String()` on the device before writing the branch that depends on it.
@@ -601,3 +602,31 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   instead. Related probe facts worth keeping: `java.get(url, headers)` works with both an object literal and a
   `HashMap`, `java.get(url)` with one argument returns a plain string and has no `statusCode`, and `java.ajax(url)`
   downloads the entire body, so it is the wrong tool for a probe.
+
+## 2026-12-09
+### java.get changes its return type with the argument count, and the one-argument form never reaches the network
+- **Discovery**: The repo carried two contradictory claims about `java.get` - `legado/skill/references/03-fields.md`
+  said it returns a string, while `experience.md` and `references/06-device-bridge.md` said it returns Jsoup's
+  `Connection.Response`. A throwaway probe source (`bookSourceUrl https://probe-jget.invalid`, `header` left empty,
+  one `@js:` block in `ruleSearch.bookList` running twelve calls against httpbin) settled it on the device:
+  `java.get(url)` returns a Java `String` of length **0** after **2 ms** and **does not throw even for a 404 URL**,
+  because it reads the per-analysis scratch slot - it is not HTTP at all. `java.get(url, headers)` returns
+  `org.jsoup.helper.HttpConnection$Response` (measured `statusCode()` 200, body 335 and 393 chars, 343-695 ms) and
+  accepts **both** a JS object literal and a `java.util.HashMap`; `java.get(url, headers, ms)` exists and the third
+  argument is a timeout ceiling, though the call died at about **half** the value passed (1200 -> `SocketTimeoutException`
+  at 604 ms, 300 -> at 155 ms). `java.get(url, boolean)` and `java.get(url, string)` do not exist: the engine answers
+  `InternalError: Can't find method io.legado.app.model.analyzeRule.AnalyzeRule.get(...)`, which also proves the
+  receiver is `AnalyzeRule`, not `JsExtensions` as the older note claimed.
+- **Second finding**: an error response is not reachable as data. A 404 raised `org.jsoup.HttpStatusException` at the
+  call site, so `statusCode()` can never observe a non-2xx status; the code has to be parsed out of the exception
+  text. Reflection cannot help - `java.getClass()` returns `null` inside `@js:`, so the only cheap way to test whether
+  a signature exists is to call it and read the class name in the error.
+- **Fix**: Both references now state the rule as "argument count decides the type". Consequences written into
+  `experience.md` §34: never use `java.get(url)` to probe a site (it always looks like "the site returned an empty
+  page" and nothing errors), wrap non-2xx handling in `try/catch`, double whatever timeout is passed as the third
+  argument, and read cookies with `r.cookie(name)` since `r.cookies` is `undefined`.
+- **Process lesson**: a probe that writes to the user's database has to be measured in and out. The source list was
+  dumped before (17 rows / 764150 B), after `POST /saveBookSource` (18 / 769414 B) and after
+  `POST /deleteBookSources` (17 / 764150 B - byte-identical to the baseline). The delete body must be the **full
+  object array** re-fetched from `GET /getBookSource?url=...`; a hand-made short object is not what that endpoint
+  expects.

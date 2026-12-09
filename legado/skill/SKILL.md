@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **171 287 B**, **33** heading (`## 0`, `## 0.1`, `## 1`…`## 33`, không có §20–§21) — mục kế
-  tiếp là **§34**, ghi theo khuôn §0.
-- Tổng byte folder: **350 741 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **329 745 B** / **23** file; `references/` **11** file = 98 389 B (đo 09-12 bằng tổng `stat -c %s`
+- `experience.md`: **179 728 B**, **34** heading (`## 0`, `## 0.1`, `## 1`…`## 34`, không có §20–§21) — mục kế
+  tiếp là **§35**, ghi theo khuôn §0.
+- Tổng byte folder: **362 237 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **341 241 B** / **23** file; `references/` **11** file = 101 139 B (đo 09-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản

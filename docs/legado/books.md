@@ -230,7 +230,8 @@ Rule dính lại chính cái bẫy `ConsString` đã ghi ở §26: bản viết 
 ( kể cả giá trị trong map header), Rhino ném `java.lang.ClassCastException: org.mozilla.javascript.ConsString cannot
 be cast to java.lang.String`, `catch` ăn mất, và rule **rơi sang nhánh lỗi trong 0 ms** — nhìn như "server từ chối"
 chứ không phải lỗi code. Probe tách từng kiểu gọi mới lộ: `java.get(url, object-literal)` **206**,
-`java.get(url, HashMap)` **206**, `java.get(url)` một tham số → **`Cannot find function statusCode`** (trả chuỗi),
+`java.get(url, HashMap)` **206**, `java.get(url)` một tham số → **`Cannot find function statusCode`** (trả chuỗi), và §34 đo tiếp cho thấy chuỗi đó
+**rỗng** (`len=0`, 2 ms, không lỗi) — tức bản một tham số không phải HTTP, dùng để "thăm" URL là luôn ra kết quả giả,
 `java.ajax(url)` tải **1 306 240 byte** (đừng dùng để thăm hỏi), `java.post` với cả hai kiểu header đều **200**.
 Vì vậy hàm `SS()` giờ bọc **mọi** chuỗi đi vào Java, kể cả trong `HM()`.
 
@@ -515,7 +516,7 @@ Ràng buộc của fork đo được trong lượt này (`typeof` ngay trên má
 |---|---|
 | `java.post(url, body, header)` **không nhận object JS**: `ClassCastException: org.mozilla.javascript.ConsString` | phải dựng `new Packages.java.util.HashMap()` và bọc `String()` mọi giá trị nối chuỗi |
 | `bookList` dạng `@js:` phải trả **ArrayList thật** | chuỗi JSON hay mảng JS đều chết (`String cannot be cast to java.util.List`) — y như §29 đã ghi cho `chapterList` |
-| `java.post` trả **Response object**, `java.ajax` / `java.get` trả **chuỗi** | helper POST phải lấy `.statusCode()` và `.body()` — `String(r)` của post là `[object Object]`, nên bản đầu so khớp `success` fail trong im lặng |
+| `java.post` và `java.get(url, headers)` trả **Response object của Jsoup**, còn `java.ajax(url)` và `java.get(url)` **một tham số** trả **chuỗi** | helper POST phải lấy `.statusCode()` và `.body()` — `String(r)` của post là `[object Object]`, nên bản đầu so khớp `success` fail trong im lặng. Đo chốt 09-12 (`experience.md` §34): bản một tham số **không gọi HTTP**, trả chuỗi **rỗng** `len=0` trong 2 ms mà không lỗi, nên đừng dùng nó để thăm URL; và non-2xx **ném** `HttpStatusException`, mã lỗi chỉ lấy được từ `String(e)` |
 | `java.clearCookie`, `java.refreshExplore`, `refreshContent`, `refreshBookInfo`, `copyToClip` **không tồn tại** | mọi lời gọi kiểu này phải bọc `try/catch` và toast phải nói thật — `alicesw` cũng đang gọi `refreshExplore` trong `try/catch` nên không ai thấy chết. Muốn "đăng xuất" thật thì gọi endpoint logout của chính site |
 | `java.startBrowser(url, title)` **có** (`typeof` = `function`, `.length` = `0` vì Java method overload) | đó là đường duy nhất để người dùng tự giải captcha trong app; khối login gọi nó mà không nổ, nhưng chưa ai nhìn màn hình để xác nhận cửa sổ hiện ra |
 | `java.getCookie`, `getVerificationCode`, `notify`, `readFile` thì có | ghi lại để đừng đi probe lần nữa |

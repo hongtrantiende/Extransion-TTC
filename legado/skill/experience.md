@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§33)
+## 0.1. Mục lục nhanh (§1–§34)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -60,6 +60,7 @@ Quy ước cứng:
 | 31 | Sửa nguồn người dùng đang chạy thì lấy base từ DB máy (15/25 trường lệch); captcha là cửa thật nên form phải lùi về WebView; header `java.post` cần `HashMap`; binding phải `typeof` trước khi tin; "đăng xuất" phải gọi `ajax=logout` của site; tuỳ chọn của người dùng phải lưu `loginInfoMap` chứ không phải `java.put` (`sangtacviet`) | `references/03`, `references/09`, `docs/legado/books.md` |
 | 32 | Dựng lại kho nguồn = chép bản đã kiểm chứng + sửa công cụ theo thực hành; fetch trước push; số tự tham chiếu phải thay đẳng byte | `references/09`, `references/10` mục E |
 | 33 | Nguồn từ ứng dụng có HTTP vòng trong máy: phân biệt "cổng chặn im lặng" với "không có dịch vụ", và ba cái bẫy khi dựng probe | `references/06`, `references/11` |
+| 34 | `java.get` đổi kiểu trả theo số tham số: bản một tham số là ô nhớ trả chuỗi rỗng, bản hai và ba mới là HTTP và trả Response Jsoup; non-2xx ném exception | `references/03`, `references/06` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1448,6 +1449,12 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   chứ không phải chuỗi. Phải dùng `r.statusCode()` và `String(r.body())`; gọi `r.body().string()` kiểu OkHttp là
   chết. Và có bản ba tham số `java.get(url, headers, ms)` — luôn truyền để tự đặt trần, nếu không mỗi endpoint
   hỏng ăn hết 30 s và sáu endpoint là vượt cửa sổ log của cầu nối.
+  **Đính chính 09-12 (đo lại bằng probe riêng, xem §34):** phần "trả `Connection.Response` của Jsoup" được xác
+  nhận, nhưng hai chỗ kia thì không: `java` ở đây **không phải `JsExtensions`** — đối tượng nhận lời gọi là
+  `io.legado.app.model.analyzeRule.AnalyzeRule` (đọc từ chính thông báo lỗi), và mục này **bỏ sót bản một tham
+  số**: `java.get(url)` không gọi HTTP, trả **chuỗi rỗng** sau 2 ms, không ném lỗi. "Luôn truyền ba tham số" vẫn
+  đúng; thêm một điều chỉ số đo mới nói được: non-2xx **ném exception**, nên không bao giờ đọc được
+  `statusCode()` của trang lỗi.
 - **Cái bẫy thứ ba — ngữ cảnh của `java`:** `searchUrl` là `AnalyzeUrl` (có `getStrResponse`, `getResponse`),
   KHÔNG có `java.Get`; từng nhận `TypeError: Cannot find function Get in object …AnalyzeUrl`. Đưa cả chuỗi dò
   vào `ruleSearch.bookList` là cách rẻ nhất để chạy được nhiều endpoint trong một lượt debug.
@@ -1471,3 +1478,72 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Chắt sang đâu:** `references/06-device-bridge.md` (khuôn probe đa endpoint trong `ruleSearch.bookList`),
   `references/11-hard-sites.md` (mục loopback + capability), số liệu lượt: `docs/dev/operating-knowledge.md`
   §4.73 và hồ sơ kỹ thuật `docs/dev/source-knowledge.md` §4.50.
+
+## 34. Ba bộ mặt của một hàm `java.get`: ô nhớ, Response Jsoup, và lỗi nằm ở exception (probe ép kiểu trả về, 09-12)
+
+- **Vì phải đo:** `references/03-fields.md` §H mục 5 ghi `java.ajax` / `java.get` **cho chuỗi**, còn §33 và
+  `references/06-device-bridge.md` §G mục 2 ghi `java.get(url, headers)` trả **`Connection.Response` của Jsoup**,
+  kèm một bản ba tham số. Cả hai chỗ đều tự nhận là số đo trên máy thật, chỉ khác lượt. Cầu nối đang bật nên
+  dựng probe chốt bằng số thay vì chọn một bên.
+- **Khuôn probe:** nguồn tạm `bookSourceUrl=https://probe-jget.invalid`, `bookSourceName` mang nhãn PROBE,
+  `customOrder 999`, `respondTime -1`, và nhất là **`header` để trống** — nếu nguồn có header sẵn thì không phân
+  được `User-Agent` máy chủ echo lại đến từ cấu hình nguồn hay từ tham số của cú gọi. `searchUrl` trỏ
+  `https://httpbin.org/get?probe=jget` (chắc chắn 200), mọi phép nhét vào `ruleSearch.bookList` dạng `@js:`
+  theo khuôn §33: helper `run(ten, fn)` bọc `try/catch` in từng dòng `PREFIX ten | kq | t=<ms>`, cuối script trả
+  `ArrayList` chuỗi. Hai vòng: vòng 1 **3 042 ký tự** JS, vòng 2 **3 298 ký tự** đã sửa lỗi vòng 1.
+- **Bảng số đo — mỗi ô là một dòng đọc được trong log debug của app, không có ô suy đoán:**
+
+| Cú gọi | Kết quả đo |
+|---|---|
+| `typeof(java.get)` | `function`, `.length = 0` (tham số mặc định của Kotlin nên JS không thấy chữ ký) |
+| Lớp nhận lời gọi | `io.legado.app.model.analyzeRule.AnalyzeRule` — hiện nguyên văn trong `InternalError` |
+| `java.get(u_200)` | `typeof=object` nhưng `instanceof java.lang.String` = true, `String(r)` **rỗng**, `len=0`, t=0-2 ms |
+| `java.get(u_404)` | cũng chuỗi rỗng `len=0`, **không ném lỗi**, t=2 ms |
+| `java.get(u, {'User-Agent': ua})` | `org.jsoup.helper.HttpConnection$Response@98070ea`, `statusCode()=200`, body 335 ký tự, t=695 ms |
+| `java.get(u, new HashMap())` | Response, code 200, body 393 ký tự, t=343 ms |
+| `java.get(u, true)` | `InternalError: Can't find method …AnalyzeRule.get(string,boolean)`, t=2 ms |
+| `java.get(u, 'a=b')` | `InternalError: Can't find method …AnalyzeRule.get(string,string)`, t=1 ms |
+| `java.get(u_404, h)` | `JavaException: org.jsoup.HttpStatusException: HTTP error fetching URL. Status=404, URL=[…]`, t=326 / 606 ms |
+| `java.get(127.0.0.1:1, h)` (đối chứng) | `java.net.ConnectException: Failed to connect to /127.0.0.1:1`, t=5 ms, cả bản 2 lẫn bản 3 tham số |
+| `java.get(u_/delay/1, h, 1200)` | `java.net.SocketTimeoutException: timeout`, t=604 ms |
+| `java.get(u_/delay/1, h, 300)` | `SocketTimeoutException: timeout`, t=155 ms |
+| `java.get(u_/html, h)` | Response 200, body 3 739 ký tự, `content-type: text/html; charset=utf-8` |
+| `java.ajax(u_200)` | **chuỗi Java** đúng body JSON, không có `statusCode()`, t=296 ms |
+| `java.post(u_/get, 'p=1', {object literal})` | `HttpStatusException … Status=405` → POST thật sự được gửi, object literal không làm gãy cú gọi |
+| `r.cookie('_probe')` / `r.cookies` | `null` / `undefined` — Response chỉ có hàm `cookie(tên)` |
+| `java.getClass()` | `null` → `TypeError: Cannot call method "getName" of null` |
+
+- **Kết luận: hai bên tài liệu đều đúng một nửa.** §33 và `references/06` §G đúng cho bản **hai và ba tham số**;
+  `references/03` §H đúng cho bản **một tham số** (và còn non: phải nói là chuỗi **rỗng**). Cái cả hai bỏ sót là
+  **số tham số đổi luôn kiểu trả về** của cùng một tên hàm. Đã sửa cả hai chỗ, xem "Đính chính 09-12" trong §33.
+- **Bốn điều đáng tiền:**
+  1. **Bản một tham số là cái bẫy đắt nhất.** Không gọi HTTP, không lỗi, trả chuỗi rỗng sau 2 ms. Ai dùng
+     `java.get(url)` để "thăm" một site sẽ kết luận sai rằng site trả trang trống, và log không có dấu hiệu nào
+     khác. Muốn thăm URL thì dùng `java.ajax(url)` hoặc `java.get(url, {})`.
+  2. **Non-2xx ném exception chứ không trả Response lỗi.** Mọi kịch bản "đọc `statusCode()` để phân loại 404/403"
+     đều chết ngay ở cú gọi; phải `try/catch` rồi parse `String(e)` lấy chuỗi `Status=NNN`. Cặp đối chứng của
+     §33 vẫn dùng được: cổng refused **5 ms**, cổng bị lọc im lặng thì timeout.
+  3. **Tham số thứ ba là trần timeout tính bằng ms**, nhưng thời điểm chết đo được chỉ bằng **khoảng nửa** giá trị
+     truyền (1 200 cho 604 ms, 300 cho 155 ms — tỉ lệ 0,50 cả hai phép). Chưa giải thích được; giả thuyết gần nhất
+     là app chia đôi cho connect và read. Thực hành: đặt gấp đôi mức muốn chịu. Con số 30 s mặc định của §33
+     **không** được đo lại lượt này vì mỗi phép như vậy ăn hết nửa phút cửa sổ log.
+  4. **`headers` nhận cả object literal JS lẫn `java.util.HashMap`.** Chứng cứ: nguồn để `header` trống mà
+     httpbin echo lại đúng chuỗi `User-Agent` của probe (`Mozilla/5.0 (Linux; Android 13; Pixel 7) … Chrome/126.0.0.0
+     Mobile Safari/537.36`) ở **cả hai** phép. Luật "mỗi giá trị phải bọc `String()`" của §31/§33 vẫn còn hiệu
+     lực — phép đo này chỉ nói object literal *không làm gãy cú gọi*, chứ không chứng minh mọi giá trị đều đi qua.
+- **Reflection bất khả thi trong `@js:`:** không liệt kê được overload vì `java.getClass()` trả `null`. Cách rẻ
+  nhất để biết một chữ ký có tồn tại là **gọi thử và đọc tên lớp trong thông báo `InternalError`**. Ghi thêm:
+  `ArrayList` của Rhino không có `.push` (`TypeError: Cannot find function push in object []`, vòng 1 chết ở
+  đúng dòng đó) — phải `.add()`; và mỗi dòng log qua `java.log` nên cắt ngắn, vì `String(r)` của exception chứa
+  cả dấu xuống dòng sẽ biến thành nhiều dòng log.
+- **Tác dụng phụ phải tính:** mọi chuỗi trả về từ `bookList` bị app đem **fetch tiếp** ở bước sau, nên nội dung
+  log biến thành URL (`https://httpbin.org/P2 SIG THROW TypeError: Cannot call method …`). Vòng 2 vì thế chạy
+  thêm ba lượt phân tích (danh sách 14 phần tử) trước khi chết ở `TocEmptyException` — vô hại nhưng đừng ngạc nhiên.
+- **Dọn DB:** nền trước khi cài probe **17 nguồn / 764 150 B**; sau `POST /saveBookSource` là **18 / 769 414 B**;
+  xoá bằng `POST /deleteBookSources` với body là **mảng object BookSource đầy đủ** — lấy nguyên `data` từ
+  `GET /getBookSource?url=https://probe-jget.invalid` (4 291 B, 23 khoá), đừng tự chế object ngắn. Response
+  `{"isSuccess":true,"errorMsg":"","data":"Đã thực hiện, danh sách nguồn đã được cập nhật"}`; đo lại
+  **17 / 764 150 B**, khớp nền. Bài học §31 lặp lại: ghi tag
+  probe ngay khi tạo, đo trước/sau, xoá gọn một lượt.
+- **Chắt sang đâu:** `references/03-fields.md` §H mục 5 + mục 8 (bảng overload `java.get`),
+  `references/06-device-bridge.md` §G mục 2, và đính chính ngay trong §33.
