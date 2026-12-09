@@ -48,19 +48,19 @@ Legado tách thành `.agents/skills/legado-source-kit|creation|devtools/`. `memo
 nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo file này.
 
 Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
-dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 345 293 B**, `experience.md` đã tới **§33**
+dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 350 741 B**, `experience.md` đã tới **§33**
 (mục kế tiếp **§34**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
-cả lane `legado` = **62 file / 894 604 B**; cả repo = **88 file / 55 593 686 B** (đo `git ls-files` + `wc -c`).
+cả lane `legado` = **63 file / 906 557 B**; cả repo = **89 file / 55 617 141 B** (đo `git ls-files` + `wc -c`).
 
 ## Data flow
 
 ### Book source Legado (đang chạy thật)
 
 ```text
-legado/books/*.json              (25 file)
+legado/books/*.json              (26 file)
         │ python3 scripts/catalog.py build
         ▼
-sources.json (root, array 25)
+sources.json (root, array 26)
         │ deep link legado://import/importonline?src=<raw URL>/sources.json
         ▼
 Legado / Novela

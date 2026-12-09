@@ -72,7 +72,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 | Cần bật cầu nối, đẩy nguồn, đọc log, đối chiếu DB | [references/06-device-bridge.md](references/06-device-bridge.md) |
 | Báo cáo lỗi / viết `bookSourceComment` | [references/07-error-codes.md](references/07-error-codes.md) |
 | Trước khi commit, push, giao file cho user | [references/08-repo-rules.md](references/08-repo-rules.md) |
-| Xem kho 25 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
+| Xem kho 26 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
 | Xem skill của dự án khác đáng lấy gì | [references/10-external-skills.md](references/10-external-skills.md) |
 | **Có bài học mới sau một lượt làm nguồn** | **ghi vào [experience.md](experience.md)** — khuôn ở §0 của file đó |
 | Cần khuôn `@js:` mục lục xáo trộn / giải AES / tab khám phá | [templates/](templates/) |
@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **168 814 B**, **33** heading (`## 0`, `## 0.1`, `## 1`…`## 33`, không có §20–§21) — mục kế
+- `experience.md`: **171 287 B**, **33** heading (`## 0`, `## 0.1`, `## 1`…`## 33`, không có §20–§21) — mục kế
   tiếp là **§34**, ghi theo khuôn §0.
-- Tổng byte folder: **345 293 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **324 297 B** / **23** file; `references/` **11** file = 95 414 B (đo 09-12 bằng tổng `stat -c %s`
+- Tổng byte folder: **350 741 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **329 745 B** / **23** file; `references/` **11** file = 98 389 B (đo 09-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,5 +118,5 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **25** JSON / **480 880 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **26** JSON / **486 718 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.

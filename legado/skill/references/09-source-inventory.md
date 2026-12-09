@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **25** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12, tách `sangtacviet` thành nguồn Việt + nguồn chữ Hán 08-12)
+# 09 — Kho nguồn Legado: **26** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12, tách `sangtacviet` thành nguồn Việt + nguồn chữ Hán 08-12, mirror `sayhentai` từ DB máy 09-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,14 +9,15 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **25** | **480 880** |
+| `legado/books/*.json` | **26** | **486 718** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **490 691** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **496 975** |
 
-Đo trong nội dung JSON: **977** tab khám phá **tĩnh**, **859** chỗ `{{page}}` (toàn file; **835** nếu chỉ tính trong
-`exploreUrl`), **273** khối `@js:` (định nghĩa chốt 08-12: số lần xuất hiện `@js:` trong mọi chuỗi của file, không
-tính `<js>`); **20/25** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong` và `wikicv` dùng
-khuôn chuỗi `Tên::URL`, còn **ba** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
+Đo trong nội dung JSON: **996** tab khám phá **tĩnh**, **879** chỗ `{{page}}` (toàn file; **854** nếu chỉ tính trong
+`exploreUrl`), **276** khối `@js:`. Định nghĩa đo chốt lại 09-12 vì bản 08-12 ghi "không tính `<js>`" nhưng con số
+**273** khi đó đúng ra là có tính: đếm **cả** chuỗi `@js:` **cả** thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra
+**270**; **20/26** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong`, `wikicv` và
+`sayhentai` dùng khuôn chuỗi `Tên::URL`, còn **ba** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
 **50** tab), `sang-tac-viet` và `sang-tac-viet-cn` (cùng một khối: chạy thật ra **67** khi chưa đăng nhập — **66**
 tab cũ + **1** chip trạng thái; **68** khi hồ sơ đọc được và có cả chip cảnh giới).
 
@@ -47,6 +48,7 @@ tab cũ + **1** chip trạng thái; **68** khi hồ sơ đọc được và có 
 | `metruyenaudio.json` | Metruyenaudio | metruyenaudio.online | 39 | **100** | **`bookSourceType: 1`** (audio) đầu tiên; Search qua `/api/search` (robots `Disallow: /api/`), còn lại đọc payload Next.js; `ruleContent.content` trả URL `/api/audio/<id>`; badge VIP tính theo `freeAt <= now` (site mở 1 chương/ngày), không theo `coinPrice` |
 | `tutienhoi.json` | Tu Tiên Hội | tutienhoi.com | 39 | **101** | **`bookSourceType: 4`** (video) đầu tiên tự dựng; không có API (8 endpoint probe đều 404), đọc payload RSC trong HTML qua `data-tp-tip`; `ruleContent.content` trả khoá `native_hls_url` (TS nguyên chất), không trả `hls_url` (segment giả dạng PNG); thiếu User-Agent là `403` ở cả master lẫn segment |
 | `hongguoduanju.json` | HongGuo Duanju | hongguoduanju.com | **44** | **102** | **`bookSourceType: 4`** (video) nguồn ngoài tiếng Việt đầu tiên; Search có API JSON thật `GET /api/search/result/?query=&page=` (10 kết quả, `totalPages` ~22) nhưng site tiếng Trung nên từ khoá Việt chỉ ra kết quả gay; Khám phá đọc SSR `>_ROUTER_DATA = {` (`recommendList` 24/the, `pagination.totalPages` 34) qua bộ đếm ngoặc `{}` biết chuỗi; Mục lục lấy `seriesDetail.vid_list` — **3-5 tap dau** server mo khoa an danh, tap khong khoa khong xuat hien o bat dau trang nao; Noi dung (chat 08-12): `POST /api/video/protected/fallback-play-info` → mp4 tron ven ca tap (`content-length` 18 536 692), roi `legacy_play_info.main_url`, roi `play_info.main_url` (trừ URL `media-video-avc1` vì DASH tách luồng), cuoi cung moi den `/video/public/<item_id>/360p.mp4` — duong kong khai nay do `mvhd` ra **dung 10.0 giay** (ban xem thu) nen kem toast; ca hai endpoint protected chi tra 200 khi chay trong app, goi tu sandbox tra 400; URL het han ~50 phut; da cai vao app + do qua cau noi (Search 10, Explore 3 tab x 24, Toc 5, Content mp4 that); tran 5 tap la cua tai khoan (14/14 phim pay_type 0 van 5 tap) nen bat enabledCookieJar + loginUrl, rule java.* dung chung cookie jar voi app |
+| `sayhentai.json` | Sayhentai | sayhentai.cx | **19** | **10** | **`bookSourceType: 2`** (truyện tranh), nhóm `Tranh 18+,Comic`; **mirror từ DB máy 09-12** — nguồn này chạy trên máy từ trước nhưng **chưa từng có file trong repo** (`experience.md` §31 lặp lại lần ba). `exploreUrl` khuôn chuỗi `Tên::URL`, 19 tab × 1 chỗ `{{page}}`; `ruleToc.chapterList` là `<js>` quét `box-list-chapter` **rồi** gọi tiếp `data-ajax-url="…more-chapters"` bằng `java.ajax` để vượt trần **20** `<li>` của trang danh sách — chứng minh trên máy: `dich-vu-ve-sinh` **91** chương, `ero-cong-chua-khut-phuc` **44**. Mỗi `<img>` phải kèm `,{"headers":{"Referer":"https://sayhentai.cx/"}}` vì ảnh nằm trên CDN `cdn.pubtranxzyzz.store` và gắn token `?token=HS256-…&expires=…`. Sandbox gọi thẳng `sayhentai.cx` thì **403**, nên mọi phép đo phải qua cầu nối. Đã đo trên máy 09-12: search `manhwa` **2** sách → Info → Toc **2** chương → Content **190** thẻ `<img>`; Khám phá `Xem nhiều` **40** sách, `Manhwa` **40**, `Truyện Full` **40**. File **5 838 B**, **23** khoá, **0** CJK / **0** emoji |
 
 Hai `RssSource` (`legado/rss/`):
 
@@ -161,3 +163,16 @@ thông (truyện 9486 mục lục **1742** chương), và tìm kiếm bằng t�
 **không giữ** `bookSourceName` có chữ Hán — bản gốc trên máy tên `tai wan xiao shuo wang TWKan` (chu Han), đẩy file
 chứa tên đó lên thì DB trả về nhãn suy từ domain (`Twkan`), trong khi `bookSourceGroup` chữ Hán và 25 nhãn tab có dấu
 vẫn nguyên; repo vì vậy ghi tên ASCII theo đúng máy. Chi tiết `experience.md` §29.
+
+**Mirror `sayhentai` từ DB máy (09-12):** người dùng báo nguồn này "đã làm rồi", và đúng — `GET /getBookSources` trả
+**17** nguồn, trong DB có `Sayhentai | https://sayhentai.cx | bookSourceType 2`, nhưng `legado/books/` **không hề có**
+file đó: lane từng bị dọn ngày 05-12 (`622936d`) rồi dựng lại từ `.qoder/sources/` của `novela-md3`, mà bản trên máy thì
+không nằm trong đợt dựng lại ấy. Đây là hình thái thứ ba của bài học "đọc DB trước khi tin file repo" — hai lần trước
+là lệch *nội dung* trường (`experience.md` §30, §31), lần này là lệch *sự tồn tại* của cả nguồn. Cách kiểm tra rẻ nhất:
+`GET /getBookSources` rồi đối chiếu `bookSourceUrl` với `bookSourceUrl` của từng `<slug>.json`, thay vì đếm file.
+Đã lấy nguyên bản DB (`GET /getBookSource?url=https://sayhentai.cx` → **6 832 B**, **23** khoá) về gương hoá thành
+`legado/books/sayhentai.json` (**5 838 B**, `indent=1`, không CJK không emoji), đo lại qua cầu nối: tìm kiếm `manhwa`
+ra **2** sách, mở `truyen-tro-ly-manhwa.html` → mục lục **2** chương → Content **190** thẻ `<img>` thật trên CDN
+`cdn.pubtranxzyzz.store` (mỗi URL kèm `token=HS256-…&expires=…` và header `Referer`); tab `Xem nhiều`
+và `Manhwa` mỗi tab **40** sách; tab `Truyện Full` **40** sách và truyện `dich-vu-ve-sinh` giai được **91** chương —
+tức nhánh `more-chapters` trong `ruleToc` sống thật, không phải chữ chết.

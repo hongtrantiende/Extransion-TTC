@@ -921,6 +921,60 @@
         "weight": 0
     },
     {
+        "bookSourceComment": "Truyen tranh 18+ tieng Viet tren sayhentai.cx (nen tang WordPress kieu Madara). Dat ten theo quy uoc domain, luot 08-12-2026. Cau truc do tren may that: sach /truyen-<slug>.html, chuong /truyen-<slug>/chuong-<n>, tim kiem GET /search?s=<kw>&page=<n>, sap xep ?m_orderby=views|rating|latest, the loai /genre/<slug> (65 slug). Dac biet: trang sach chi render toi da 20 chuong gan nhat trong ul.box-list-chapter; phan con lai nam sau div.c-chapter-readmore[data-ajax-url=/story/<id>/more-chapters] va duoc tai bang JavaScript cua site. ruleToc Goi ca hai nguon roi ghep lai (do sextoy-bluetooth: 20 inline + 116 ajax = 136 chuong, dung bang tong so site ghi). Noi dung chuong la danh sach anh: img.chapter-img tro toi cdn.pubtranxzyzz.store, URL gan token + expires (~1 thang). Do truc tiep tren may 08-12-2026: cung mot anh, chi gui User-Agent thi CDN tra 403, them Referer https://sayhentai.cx/ thi 200 (61 476 B), khong gui header nao cung 200 - nen moi URL anh di kem ,{\"headers\":{\"Referer\":...}} nhu manga18fx. Anh cuoi mot so chuong co ten file khong duoi dinh dang (...661757ba1e7b6.?token=...) nen loc bo. May san bay (IP datacenter) bi Cloudflare chan 403 \"cf-mitigated: challenge\"; IP mang nha mang + khach HTTP cua app thi qua binh thuong, do len 200 voi 187 732 B trang tim kiem. Doc truyen khong can tai khoan. Dang nhap chi can cho theo doi va binh luan.",
+        "bookSourceGroup": "Tranh 18+,Comic",
+        "bookSourceName": "Sayhentai",
+        "bookSourceType": 2,
+        "bookSourceUrl": "https://sayhentai.cx",
+        "bookUrlPattern": "https?://sayhentai\\.cx/truyen-[^/]+\\.html",
+        "customButton": false,
+        "customOrder": 10,
+        "enabled": true,
+        "enabledCookieJar": true,
+        "enabledExplore": true,
+        "eventListener": false,
+        "exploreUrl": "Mới nhất::https://sayhentai.cx/?page={{page}}&&Xem nhiều::https://sayhentai.cx/?m_orderby=views&page={{page}}&&Đánh giá cao::https://sayhentai.cx/?m_orderby=rating&page={{page}}&&Truyện Full::https://sayhentai.cx/completed?page={{page}}&&Manhwa::https://sayhentai.cx/genre/manhwa?page={{page}}&&Manga::https://sayhentai.cx/genre/manga?page={{page}}&&Manhua::https://sayhentai.cx/genre/manhua?page={{page}}&&Doujinshi::https://sayhentai.cx/genre/doujinshi?page={{page}}&&One shot::https://sayhentai.cx/genre/oneshot?page={{page}}&&Webtoon::https://sayhentai.cx/genre/webtoon?page={{page}}&&3D::https://sayhentai.cx/genre/3d?page={{page}}&&Không che::https://sayhentai.cx/genre/khong-che?page={{page}}&&NTR::https://sayhentai.cx/genre/ntr?page={{page}}&&Harem::https://sayhentai.cx/genre/harem?page={{page}}&&Loạn luân::https://sayhentai.cx/genre/loan-luan?page={{page}}&&Yuri::https://sayhentai.cx/genre/yuri?page={{page}}&&Ecchi::https://sayhentai.cx/genre/ecchi?page={{page}}&&18+::https://sayhentai.cx/genre/18?page={{page}}&&Adult::https://sayhentai.cx/genre/adult?page={{page}}",
+        "header": "{\"User-Agent\": \"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36\", \"Referer\": \"https://sayhentai.cx/\"}",
+        "lastUpdateTime": 1795849200000,
+        "respondTime": 180000,
+        "ruleBookInfo": {
+            "author": "@css:.post-content_item:contains(Tác giả) .summary-content@text",
+            "coverUrl": "@css:meta[property='og:image']@content",
+            "intro": "@css:.summary__content@text",
+            "kind": "@js:var e = java.getElements('.genres-content a'); var o = [];\nfor (var i = 0; i < e.size(); i++) { var t = String(e.get(i).text()).replace(/^\\s+|\\s+$/g, ''); if (t) o.push(t); }\no.join(', ')",
+            "lastChapter": "@css:.box-list-chapter li:first-child a@text",
+            "name": "@css:h1@text",
+            "tocUrl": ""
+        },
+        "ruleContent": {
+            "content": "<js>\nvar b = String(result);\nvar re = /<img[^>]*>/g, m, out = [];\nwhile ((m = re.exec(b)) !== null) {\n  var t = m[0];\n  if (t.indexOf('chapter-img') < 0) continue;\n  var mm = /src=\"([^\"]+)\"/.exec(t) || /data-src=\"([^\"]+)\"/.exec(t);\n  if (!mm) continue;\n  var u = mm[1].replace(/&amp;/g, '&');\n  if (!u || u.indexOf('data:') === 0) continue;\n  if (u.indexOf('//') === 0) u = 'https:' + u;\n  var nm = /\\/([^\\/?]+)(?:\\?|$)/.exec(u); nm = nm ? nm[1] : '';\n  if (!/\\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(nm)) continue;\n  out.push('<p><img src=\"' + u + ',{\"headers\":{\"Referer\":\"https://sayhentai.cx/\"}}\"></p>');\n}\nout.join('\\n');\n</js>",
+            "themeAware": false,
+            "title": "@css:h1@text"
+        },
+        "ruleExplore": {
+            "bookList": "@css:.page-item-detail",
+            "bookUrl": "@css:h3 a@href",
+            "coverUrl": "@css:.item-thumb img@src",
+            "lastChapter": "@css:.chapter-item a.btn-link@text",
+            "name": "@css:h3 a@text"
+        },
+        "ruleSearch": {
+            "bookList": "@css:.page-item-detail",
+            "bookUrl": "@css:h3 a@href",
+            "checkKeyWord": "manhwa",
+            "coverUrl": "@css:.item-thumb img@src",
+            "lastChapter": "@css:.chapter-item a.btn-link@text",
+            "name": "@css:h3 a@text"
+        },
+        "ruleToc": {
+            "chapterList": "<js>\nvar s = String(result);\nvar i = s.indexOf('box-list-chapter');\nvar seg = i < 0 ? s : s.slice(i, s.indexOf('</ul>', i));\nvar re = /<li class=\"wp-manga-chapter\">\\s*<a[^>]*href=\"([^\"]+)\"[^>]*>([^<]*)</g;\nvar out = [], seen = {}, m;\nfunction push(u, n) { u = String(u).replace(/&amp;/g, '&'); if (!u || seen[u]) return; seen[u] = 1;\n  out.push('<a href=\"' + u + '\">' + String(n).replace(/^\\s+|\\s+$/g, '') + '</a>'); }\nwhile ((m = re.exec(seg)) !== null) push(m[1], m[2]);\nvar au = /data-ajax-url=\"([^\"]+more-chapters)\"/.exec(s);\nif (au) { var f = ''; try { f = String(java.ajax(String(au[1]))); } catch (e) { f = ''; }\n  var re2 = /<li class=\"wp-manga-chapter\">\\s*<a[^>]*href=\"([^\"]+)\"[^>]*>([^<]*)</g;\n  while ((m = re2.exec(f)) !== null) push(m[1], m[2]); }\nout.reverse().join('');\n</js>\ntag.a",
+            "chapterName": "text",
+            "chapterUrl": "href"
+        },
+        "searchUrl": "https://sayhentai.cx/search?s={{key}}&page={{page}}",
+        "weight": 0
+    },
+    {
         "bookSourceComment": "Nhan dat theo quy uoc domain (luot 04-12-2026): Sto9. Nhan cu dung khi lam nguon: Tư Thố Đọc (sto9). Tư Thố Đọc — sto9.com (思兔閱讀), site Trung phồn thể chạy Jieqi, nằm sau Cloudflare nên sandbox bị 403; mọi rule được kiểm chứng bằng debug trên máy thật qua cầu nối Termux.\n- Tìm kiếm: /search/<từ khoá>/<page>.html. Mỗi item = <li> chứa <a><img></a> + <h3> + một dòng 'tác giả / thể loại / trạng thái' + đoạn giới thiệu + a[href^=/txt/].\n- Khám phá: /novels/class/<id>_<page>.html (id 0..10) và /novels/<newhot|weekvisit|allvote|lastupdate>_<class>_<status>_<page>.html, status 0 = đang ra, 1 = đã hoàn thành. 11 thể loại: 0 tất cả, 1 huyền huyễn, 2 võ hiệp, 3 đô thị, 4 lịch sử, 5 khoa học, 6 game, 7 kinh dị, 8 ngôn tình, 9 đam mỹ, 10 khác.\n- Mục lục: /book/<id>/index.html chỉ hiện một phần → dùng ajax_novels/chapterlist/<id>.html (đo được 1383 chương).\n- Bìa: /files/article/image/<pre>/<id>/<id>s.jpg. Rule KHÔNG dùng tên class (app không lấy được HTML gốc), chỉ dựa trên thẻ html + mẫu URL đã kiểm chứng.\n- Đã kiểm chứng trên máy thật (lượt 26-11-2026): Search 20 kết quả, Explore 15, Info đủ tên/tác giả/thể loại/số chữ/chương mới/bìa, Mục lục 1383 chương, Nội dung 2 chương đầy đủ và không còn nối chương. Xem docs/dev/source-knowledge.md §4.30.\n- Lưu ý nextContentUrl: div.page1 là điều hướng SANG CHƯƠNG KẾ tiếp (9341721 → 9341722), không phải trang 2 của cùng một chương; khai ở đây khiến BookContent dán nhầm chương kế → ĐÃ XÓA.\n- Tên nguồn: bản trước ghi 'Tu Thu Doc' là roman hoá sai, dễ lẫn với 子兔; tên thật trong <title> và footer của site là 思兔閱讀 (Hán Việt: Tư Thố Duyệt Độc — đọc sách Tư Thố) → hiển thị là 'Tư Thố Đọc (sto9)'. bookSourceUrl giữ nguyên https://sto9.com nên POST /saveBookSource ghi đè đúng dòng cũ (bookSourceUrl là @PrimaryKey, insert() dùng OnConflictStrategy.REPLACE).\n- Lưu ý kỹ thuật: @js: trong rule DANH SÁCH (bookList/chapterList) phải trả về List, không trả String; chapterList từng phải chuyển sang <js>...</js> + tag.a. bookList dùng container li/div:has(h3 ...):not(li li) để không bắt nhầm mục điều hướng.",
         "bookSourceGroup": "Tiếng Trung; sto9",
         "bookSourceName": "Sto9",

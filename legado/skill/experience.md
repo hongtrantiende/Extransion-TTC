@@ -1340,6 +1340,28 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   **1** lần trong JSON (ở `bookSourceUrl`) nên nguồn không hỏng — `bookSourceUrl` là mốc danh tính hàng DB, không phải
   URL để kiểm tra nguồn.
 
+- **Vòng 8 (09-12, `sayhentai`): lệch không còn nằm ở trường, mà ở mức cả nguồn.** Người dùng báo "sayhentai làm rồi
+  mà". Kiểm DB qua cầu nối: `GET /getBookSources` -> **200**, body **764 150 B**, chuỗi `bookSourceName` và
+  `bookSourceUrl` mỗi thứ xuất hiện **17** lần, trong đó có `Sayhentai | https://sayhentai.cx | bookSourceType 2 |
+  customOrder 10 | nhom "Tranh 18+,Comic"`. Kiểm lane: `legado/books/` chỉ có **25** file JSON và **không** có
+  `sayhentai.json`. Nói cách khác nguồn chạy trên máy **từ trước**, còn repo thì chưa từng biết tới nó - hai vòng
+  trước (§30, §31) là bản repo *khác* bản trên máy, vòng này là bản repo *thiếu hẳn* một nguồn. Nguyên nhân: đợt
+  dựng lại 05-12 lấy file từ `.qoder/sources/` của `novela-md3`, còn nguồn người dùng cài trực tiếp trong app thì
+  không đi qua con đường file nào.
+- Cách kiểm rẻ (nên làm mỗi lần đối chiếu kho): liệt kê `bookSourceUrl` từ DB rồi **so tập hợp** với
+  `bookSourceUrl` của từng `<slug>.json`, thay vì đếm số file - đếm số file không phân biệt được "thừa file" với
+  "thiếu file". Đã mirror: `GET /getBookSource?url=https://sayhentai.cx` -> **200**, body **6 832 B**, `data` **23**
+  khoá; ghi ra `legado/books/sayhentai.json` **5 838 B** (`indent=1`, `ensure_ascii=False`, không xuống dòng cuối,
+  theo khuôn `hentaiz.json`) - đối chiếu lại từng khoá, DB và file **khớp 23/23, 0 trường lệch**, **0** CJK,
+  **0** emoji.
+- Đo lại **5/5** target trên máy (`bridge_debug.py`, không `--save`): Tìm kiếm `manhwa` **2** sách; Info
+  `truyen-tro-ly-manhwa.html`; Toc **2** chương; Content **190** thẻ `<img>` trên CDN `cdn.pubtranxzyzz.store`, mỗi
+  URL mang `?token=HS256-...&expires=...` và nối `,{"headers":{"Referer":"https://sayhentai.cx/"}}`; Khám phá
+  `Xem nhiều` **40**, `Manhwa` **40**, `Truyện Full` **40** sách. Hai bẫy của nguồn: mục lục HTML gốc chỉ **20**
+  `<li>` nên `ruleToc` phải tự gọi `data-ajax-url="...more-chapters"` bằng `java.ajax` (đo thật: **91** và **44**
+  chương), và ảnh chết nếu thiếu `Referer`. Sandbox gọi thẳng site thì **403** - hai lần đo ra hai độ dài body khác
+  nhau (**5 240 B**, **5 068 B**) - nên toàn bộ số liệu ở trên lấy từ máy.
+
 > *Hai mục này chép nguyên trạng từ bản `novela-md3` @ `219b8a74e` (ở bản đó chúng là §24 và §25); chỉ đổi số thứ tự để xếp sau §31 của repo này, nội dung và số đo giữ nguyên.*
 
 ## 32. "Làm lại toàn bộ nguồn Legado" = chép kho đã kiểm chứng + sửa công cụ theo thực hành, không viết lại rule (case `Extransion-TTC`, 05-12)

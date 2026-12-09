@@ -8,14 +8,14 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 | Đường dẫn | Vai trò |
 |---|---|
 | `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§33), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **25** nguồn, **480 880 B** JSON |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **26** nguồn, **486 718 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **62 file / 894 604 B** — `skill/` **27 file /
-345 293 B**, `books/` **26 file / 496 927 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **63 file / 906 557 B** — `skill/` **27 file /
+350 741 B**, `books/` **26 file / 503 413 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**490 691 B**, **25** phần tử) bằng
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**496 975 B**, **26** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
@@ -24,7 +24,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**490 
 2. Cần viết rule sâu: `skill/creation/SKILL.md`, tra `skill/creation/reference.md`, mẫu ở `skill/creation/examples.md`.
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
-4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (25 nguồn, **977** tab khám phá tĩnh, **835** chỗ `{{page}}`).
+4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (26 nguồn, **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong `exploreUrl`).
 5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§34**.
 
 ## Kiểm tra
@@ -37,7 +37,7 @@ python3 scripts/catalog.py validate
 Kết quả hiện tại (08-12-2026, sau khi tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán):
 
 ```text
-books: 25 active, 0 skipped
+books: 26 active, 0 skipped
 rss: 2 active (manga18fx-rss, sang-tac-viet-rss)
 OK: 0 errors, 0 warning(s)
 ```

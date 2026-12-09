@@ -17,21 +17,22 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 08-12-2026, sau khi tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
+## Trạng thái hiện tại (đo 09-12-2026, sau khi mirror thêm `sayhentai` — nguồn thứ **26**; trước đó 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **25**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **480 880 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **977** |
-| Chỗ `{{page}}` cộng dồn | **859** |
-| Khối `@js:` cộng dồn | **273** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/25** (`damconuong`, `wikicv` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **490 691 B**, **25** phần tử |
+| Nguồn hợp lệ (`catalog.py validate`) | **26**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **486 718 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **996** |
+| Chỗ `{{page}}` cộng dồn | **879** |
+| Khối `@js:` cộng dồn | **276** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/26** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **496 975 B**, **26** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
-`Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **1**, `Truyện Việt` **1**,
+`Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **2** (`manga18fx`,
+`sayhentai`), `Truyện Việt` **1**,
 `Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), `Tự chế` **1**
 (`alicesw-com`, lấy đúng nhãn nhóm của bản trên máy sau khi dịch), và **3** nguồn
 bỏ trống (`alicesw`, `sang-tac-viet`, `sang-tac-viet-cn`).
@@ -103,16 +104,20 @@ này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `h
 **4** nguồn cũ trùng tên và thêm mới **15**, loại bản đối chiếu `sang-tac-viet.pristine.json`. Muốn xem bản cũ:
 `git checkout backup/pre-cleanup-20261205 -- legado/books`. Ngày **08-12** thêm file thứ **24**: `alicesw-com.json`,
 mirror bản đang chạy trên điện thoại sau khi Việt hoá (không phải copy từ `novela-md3`), rồi file thứ **25**:
-`sang-tac-viet-cn.json`, bản tách chữ Hán của `sang-tac-viet`.
+`sang-tac-viet-cn.json`, bản tách chữ Hán của `sang-tac-viet`. Ngày **09-12** thêm file thứ **26**:
+`sayhentai.json` — cũng là mirror DB máy, nhưng khác hai mirror ở trên ở chỗ nguồn này **đã chạy trên máy từ trước**
+mà lane **không hề có file** (nó không nằm trong 15 nguồn dựng lại từ `.qoder/sources/` ngày 05-12).
 Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
-nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31).
+nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31);
+`sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**.
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 
 Ràng buộc 0 chữ Hán / 0 emoji áp dụng cho **chữ do repo này viết** (README, docs, commit message). File nguồn JSON là
 bản sao **nguyên trạng** từ `hongtrantiende/novela-md3` (ngoại lệ: `alicesw-com.json` mirror bản đã Việt hoá đang
-chạy trên máy, `sang-tac-viet.json` gương DB máy, `sang-tac-viet-cn.json` bản tách mới): sửa một ký tự là mất khả năng
+chạy trên máy, `sang-tac-viet.json` gương DB máy, `sang-tac-viet-cn.json` bản tách mới, `sayhentai.json` gương DB máy
+và sạch **0** CJK / **0** emoji): sửa một ký tự là mất khả năng
 đối chiếu, và ở nhiều nguồn Trung ký tự đó nằm ngay trong rule nên sửa là hỏng nguồn. Đo thật số ký tự ngoài vùng cho
 phép:
 
@@ -144,9 +149,9 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   Lượt 08-12 đổi lại thứ tự giai URL: hai endpoint play-info **chỉ trả 200 khi chạy trong app** (gọi từ sandbox ra
   `400`), còn đường công khai `/video/public/<item_id>/360p.mp4` đo `mvhd` ra **đúng 10.0 giây** — bản xem thử, nên để
   cuối kèm toast. Bản full của một tập qua `fallback-play-info` đo `content-length` **18 536 692 B**.
-- **25** nguồn ở đây thì **19** là bản sao file từ `novela-md3`, còn **6** nguồn repo này tự dựng hoặc chỉnh sâu
+- **26** nguồn ở đây thì **19** là bản sao file từ `novela-md3`, còn **7** nguồn repo này tự dựng hoặc chỉnh sâu
   (`metruyenaudio`, `tutienhoi`, `hongguoduanju`, khám phá của `twkan`, bản Việt hoá `alicesw-com`, bản tách
-  `sang-tac-viet-cn`); muốn chắc phải
+  `sang-tac-viet-cn`) hoặc gương từ DB máy (`sayhentai`); muốn chắc phải
   test lại qua dịch vụ web 1122/1123 bằng
   `../skill/devtools/scripts/bridge_debug.py`.
 - `twkan.json` (order 1): khám phá mới thêm đã cài vào DB máy và đo thật qua cầu nối — cả 5 tab xếp hạng + một số tab

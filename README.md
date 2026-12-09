@@ -2,8 +2,8 @@
 
 Xưởng làm **nguồn đọc** cho app Legado và fork Novela, tổ chức thành hai lane: nguồn sách và nguồn RSS.
 
-Hiện trạng 08-12-2026: `legado/books` có **25** book source (**480 880 B**), `legado/rss` có **2** RSS source
-(**18 948 B**); `sources.json` ở root là aggregate **25** phần tử (**490 691 B**). Ngày **09-12-2026** `legado/skill`
+Hiện trạng 09-12-2026: `legado/books` có **26** book source (**486 718 B**), `legado/rss` có **2** RSS source
+(**18 948 B**); `sources.json` ở root là aggregate **26** phần tử (**496 975 B**). Ngày **09-12-2026** `legado/skill`
 được đồng bộ một chiều từ repo `hongtrantiende/novela-md3` @ `219b8a74e` và thêm lane phụ `legado/fixtures` (**4**
 file đo thật trên điện thoại qua cầu nối, **7 830 B**).
 
@@ -11,17 +11,17 @@ file đo thật trên điện thoại qua cầu nối, **7 830 B**).
 
 ```text
 legado/
-  skill/                     MỘT thư mục skill Legado (27 file / 345 293 B): hub, experience.md,
+  skill/                     MỘT thư mục skill Legado (27 file / 350 741 B): hub, experience.md,
                              references/01-11, templates/, creation/, devtools/
-  books/                     25 book source <slug>.json       (480 880 B) + README
+  books/                     26 book source <slug>.json       (486 718 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
   fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
-docs/                        kien thuc du an: legado/, project/  (6 file / 96 568 B)
+docs/                        kien thuc du an: legado/, project/  (6 file / 101 605 B)
 memory/                      log lich su agent (4 file / 126 014 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 10 028 B  — tổng cả repo: 88 file / 55 593 686 B
-sources.json                 aggregate book source ở root — 25 phần tử / 490 691 B, sinh bằng `catalog.py build`
+.agents/                       2 file / 10 189 B  — tổng cả repo: 89 file / 55 617 141 B
+sources.json                 aggregate book source ở root — 26 phần tử / 496 975 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
 ```
@@ -31,7 +31,7 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Việc | Mở |
 |---|---|
 | Làm một nguồn Legado mới từ đầu | `legado/skill/SKILL.md` |
-| Tra kho nguồn đang có (25 nguồn, 977 tab tĩnh, 835 chỗ `{{page}}`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
+| Tra kho nguồn đang có (26 nguồn, 996 tab tĩnh, 854 chỗ `{{page}}` trong `exploreUrl`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
 | Tra cú pháp rule (`css`/`xpath`/`json`/`@js:`/`\|\|`/`&&`) | `legado/skill/creation/SKILL.md` |
 | Test nguồn trên máy thật qua dịch vụ web | `legado/skill/devtools/SKILL.md` |
 | Bài học các lượt trước (§1–§33) | `legado/skill/experience.md` |
@@ -52,7 +52,7 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
    python3 scripts/catalog.py build
    python3 scripts/catalog.py validate
    ```
-   Kết quả mong đợi hiện tại: `OK: 0 errors, 0 warning(s)` với `books: 25 active`, `rss: 2 active`.
+   Kết quả mong đợi hiện tại: `OK: 0 errors, 0 warning(s)` với `books: 26 active`, `rss: 2 active`.
 4. Test thật bằng `legado/skill/devtools/scripts/bridge_debug.py` (đủ 5 key `URL` / `Nhãn::URL` / `++URL` / `--URL` /
    từ khoá) rồi mới publish.
 

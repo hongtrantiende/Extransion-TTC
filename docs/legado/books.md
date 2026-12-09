@@ -1,25 +1,25 @@
 # Book source Legado
 
-## Trạng thái (đo 08-12-2026, sau khi tách `sang-tac-viet` thành hai nguồn Việt / chữ Hán)
+## Trạng thái (đo 09-12-2026, sau khi mirror `sayhentai` từ DB máy — nguồn thứ **26**)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **25** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **480 880 B** |
-| Aggregate `sources.json` (root) | **490 691 B**, **25** phần tử |
+| Book source hợp lệ | **26** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **486 718 B** |
+| Aggregate `sources.json` (root) | **496 975 B**, **26** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn (tĩnh trong file) | **977** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **835** (toàn bộ file JSON: **859**) |
-| Khối `@js:` | **273** (đếm số lần xuất hiện `@js:` trong mọi chuỗi của file, không tính `<js>`) |
-| Nguồn dùng `exploreUrl` mảng JSON | **20/25** (bốn nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **996** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **854** (toàn bộ file JSON: **879**) |
+| Khối `@js:` | **276** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **270**) |
+| Nguồn dùng `exploreUrl` mảng JSON | **20/26** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **977** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+Số **996** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
 từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
 chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
 đăng nhập). Với hai nguồn này,
@@ -28,7 +28,7 @@ mỗi lần màn Khám phá tải là một lần chạy JS, nên số tab **kh�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (25 file)
+legado/books/<slug>.json     source đang dùng (26 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -42,7 +42,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | `Tiếng Trung` (4) | feixingwen, lcread, sto9, talebed |
 | `Video 18+` (3) | hentaiz, hentaivietsub, topxx |
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
-| `Tranh 18+, Comic` (1) | manga18fx |
+| `Tranh 18+, Comic` (2) | manga18fx, **sayhentai** — `bookSourceType: 2` (truyện tranh), gương DB máy 09-12 |
 | `Truyện Việt` (1) | ocua-vu (Nhanhocuaduongvu) |
 | `Tiếng Việt;Audio` (1) | **metruyenaudio** — `bookSourceType: 1` (audio), nguồn nói đầu tiên |
 | `Tiếng Việt;Video` (1) | **tutienhoi** — `bookSourceType: 4` (video), phim tu tiên thuyết minh / lồng tiếng |
@@ -61,7 +61,9 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 (**44 448 B**) từ đúng bản đang cài trong app rồi Việt hoá toàn bộ nhãn và màn đăng nhập, gỡ hết biểu tượng — lane có
 **24** nguồn (**444 414 B**). Cùng ngày, người dùng báo "đặt tiếng Việt vẫn có lúc ra chữ Hán" nên tách tiếp
 `sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
-(**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**).
+(**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**). Ngày **09-12**
+mirror `sayhentai.json` (**5 838 B**, `customOrder` **10**, `bookSourceType` **2**) từ DB máy — nguồn đã chạy trên máy từ
+trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **486 718 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -624,12 +626,60 @@ Cũng đo được ở lượt này: `http://14.225.254.182/zh` hiện trả **4
 `bookSourceUrl`: nó là mốc để Legado tách hàng DB chứ không phải URL mà rule nào gọi. Hệ quả: **đừng** lấy
 `bookSourceUrl` của hai nguồn này làm URL kiểm tra.
 
+## Mirror nguồn đã chạy trên máy nhưng thiếu trong repo (`sayhentai`, 09-12)
+
+Người dùng báo "sayhentai làm rồi". Đúng một nửa — và nửa đúng mới là thứ repo không thấy:
+
+| Đo được (09-12, cầu nối trên máy) | Hệ quả |
+|---|---|
+| `GET /getBookSources` → **200**, body **764 150 B**, DB có **17** nguồn, trong đó `Sayhentai \| https://sayhentai.cx \| bookSourceType 2` | nguồn **đang sống trên máy** |
+| `ls legado/books/*.json` → **25** file, **không có** `sayhentai.json` | lane lệch ở mức **thiếu cả nguồn**, không chỉ thiếu trường như hai lần trước (`experience.md` §30, §31) |
+| `GET /getBookSource?url=https://sayhentai.cx` → **200**, body **6 832 B**, `data` **23** khoá | đủ dữ liệu để gương hoá, không phải viết lại rule |
+
+Nguyên nhân: đợt dựng lại lane 05-12 lấy file từ `.qoder/sources/` của `novela-md3` (**15** nguồn mới + **4** giữ lại),
+mà `sayhentai` là nguồn người dùng cài sau đó ngay trong app — nó chưa từng đi qua con đường file nào. Bài học rút ra
+cho bước kiểm tra: so **danh sách `bookSourceUrl` trong DB** với `bookSourceUrl` của từng file, đừng đếm số file.
+
+Gương hoá: `json.dumps(data, indent=1, ensure_ascii=False)` không xuống dòng cuối — đúng khuôn `hentaiz.json` — ra
+`legado/books/sayhentai.json` **5 838 B** (bản DB parse lại rồi serialize gọn là **5 750 B**; HTTP body **6 832 B** vì
+có wrapper `{data, errorMsg, isSuccess}`). Đối chiếu từng khoá: DB và file **khớp 23/23, 0 trường lệch**. Nội dung:
+`bookSourceName` `Sayhentai`, nhóm `Tranh 18+,Comic`, `customOrder` **10**, `bookSourceType` **2**, `enabledExplore`
+`true`, `bookUrlPattern` `https?://sayhentai\.cx/truyen-[^/]+\.html`, `searchUrl`
+`https://sayhentai.cx/search?s={{key}}&page={{page}}`, `exploreUrl` **1 081** ký tự = **19** tab khuôn
+`Tên::URL&&…` (mỗi tab một chỗ `{{page}}`), `header` mang sẵn User-Agent Pixel 7 + `Referer: https://sayhentai.cx/`.
+Ký tự ngoài vùng cho phép: **0** CJK, **0** emoji — file sạch hơn cả mirror `alicesw-com`.
+
+Ba chỗ phải hiểu trước khi sửa:
+
+1. **Trần 20 chương không phá bằng phân trang.** `ruleToc.chapterList` là một khối `<js>`: cắt đoạn
+   `box-list-chapter` … `</ul>`, regex `<li class="wp-manga-chapter">` lấy `href` + tên, **rồi** đọc
+   `data-ajax-url="…more-chapters"` trên chính trang sách và gọi tiếp bằng `java.ajax`, push tiếp vào cùng mảng đã
+   `seen` chống trùng, cuối cùng `out.reverse().join('')` (site liệt kê mới nhất trước). Chứng minh bằng số:
+   `dich-vu-ve-sinh` **91** chương, `ero-cong-chua-khut-phuc` **44** — cả hai đều vượt trần 20 của HTML gốc, nên
+   nhánh ajax chạy thật.
+2. **Ảnh không tải được nếu thiếu `Referer`.** `ruleContent.content` cũng là `<js>`: chỉ lấy `<img>` có chuỗi
+   `chapter-img`, ưu tiên `src` rồi `data-src`, loại `data:`, bù `https:` cho URL bắt đầu bằng `//`, lọc đuôi
+   `.jpe?g|png|webp|gif|avif|bmp`, và xuất `<p><img src="URL,{"headers":{"Referer":"https://sayhentai.cx/"}}">`.
+   CDN là `cdn.pubtranxzyzz.store`, mỗi ảnh mang `?token=HS256-…&expires=…`. Đo: `chuong-1` của
+   `tro-ly-manhwa` ra **190** thẻ `<img>`.
+3. **Sandbox không tới được site.** `GET https://sayhentai.cx/?m_orderby=views&page=1` từ sandbox trả **403** — hai
+   lần đo cho hai body khác nhau (**5 240 B** rồi **5 068 B**), đúng kiểu trang chặn của Cloudflare
+   (`cf-mitigated: challenge`, đã ghi ngay trong `bookSourceComment` của nguồn). Mọi phép đo — kể cả kiểm tra rule —
+   vì thế phải chạy qua `bridge_debug.py` trên máy, nơi cùng URL đó trả **200**.
+
+Đủ **5/5** target trên máy (`/tmp/sh_debug.log`, `/tmp/sh_debug2.log`, `/tmp/sh_debug3.log`): Tìm kiếm `manhwa`
+**2** sách; Info `truyen-tro-ly-manhwa.html` (tác giả rỗng, `kind` qua `java.getElements('.genres-content a')`);
+Toc **2**; Content **190** ảnh; Khám phá `Xem nhiều` **40**, `Manhwa` **40**, `Truyện Full` **40** — ba tab
+URL thật là `/?m_orderby=views&page=1`, `/genre/manhwa?page=1`, `/completed?page=1`. Sau khi `git add` file:
+`catalog.py build` in ra **26** book sources, `validate` → `OK: 0 errors, 0 warning(s)`,
+`sources.json` **496 975 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
+
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 25 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 26 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

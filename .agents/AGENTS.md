@@ -41,12 +41,15 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   `docs/` (**7 file / 27 974 B**), catalog root `{metadata, data[]}` (**208 B**) và trang hướng dẫn đăng chợ
   (**7 676 B**); bản trước khi gỡ giữ ở tag backup `backup/pre-...-20261205` ngay trước commit này.
 - Số hiện tại (đo 09-12, sau lượt đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách `sang-tac-viet` thành nguồn Việt +
-  nguồn chữ Hán và thêm lane `legado/fixtures/` **4 file / 7 830 B**): `legado/` **62 file /
-  894 604 B**, `docs/` **6 / 96 568 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  10 028 B**, `memory/` **4 / 126 014 B**; cả repo **88 file / 55 593 686 B**
+  nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror `sayhentai` từ DB máy): `legado/` **63 file /
+  906 557 B**, `docs/` **6 / 101 605 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  10 189 B**, `memory/` **4 / 126 014 B**; cả repo **89 file / 55 617 141 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
-- Nguồn hiện có: **25** book source = **977** tab khám phá tĩnh, **835** chỗ `{{page}}` (toàn file **859**), **273** khối `@js:` (định nghĩa
-  số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`).
+- Nguồn hiện có: **26** book source = **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong
+  `exploreUrl` (toàn file **879**), **276** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
+  (định nghĩa
+  số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`). `sources.json` root
+  **496 975 B / 26 phần tử**.
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -54,17 +57,17 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (62 file / 894 604 B, đo lại 09-12)
-  skill/                     27 file / 345 293 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (63 file / 906 557 B, đo lại 09-12)
+  skill/                     27 file / 350 741 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
-  books/                     25 book source <slug>.json + README (480 880 B JSON)
+  books/                     26 book source <slug>.json + README (486 718 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/)
 memory/                      log lịch sử
 scripts/catalog.py           build/validate nguồn Legado
 scripts/stv_*.mjs            script một việc cho Sáng Tác Việt
-sources.json                 aggregate 25 book source ở root — sinh bằng catalog.py build, không sửa tay
+sources.json                 aggregate 26 book source ở root — sinh bằng catalog.py build, không sửa tay
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              dữ liệu app tải về, giữ root
 ```
@@ -90,7 +93,7 @@ Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
 - Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`,
   debug qua `/bookSourceDebug`): `legado/skill/devtools/SKILL.md`; script: `legado/skill/devtools/scripts/`.
-- Danh mục 25 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
+- Danh mục 26 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
 - Sau khi có nguồn: sửa file trong `legado/books/` rồi chạy `python3 scripts/catalog.py build` để sinh
   `sources.json`, validate, test import/tìm kiếm/toc/chap trước khi publish.
 - `sources.json` root là array object, không phải array URL; không sửa tay.
