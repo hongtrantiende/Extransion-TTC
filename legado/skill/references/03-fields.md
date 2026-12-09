@@ -35,6 +35,8 @@ Feixingwen chọn `alpha` = **18** thẻ, trong khi tên tác giả `dodo77` ch�
 ## C. `ruleExplore`
 Giống Search nhưng **không có** `checkKeyWord`; chúng ta dùng 7 khoá chuẩn
 (`bookList`, `name`, `bookUrl`, `coverUrl`, `kind`, `author`, `intro`) — tổng **15** phần tử `exploreUrl`.
+`pageParam` (tên tham số trang, mặc định `page`) nằm cùng nhóm khám phá; `homepageModules` là khoá **cấp nguồn**,
+không nằm trong `ruleExplore` dù ở cạnh `exploreUrl` trong danh sách.
 
 ## D. `ruleBookInfo`
 `init`, `name`, `author`, `intro`, `kind`, `lastChapter`, `updateTime`, `coverUrl`, **`tocUrl`**, `wordCount`,
@@ -47,12 +49,18 @@ Khuôn an toàn: **khối CSS chung làm nhánh đầu**, `meta og:*` làm nhán
 
 ## F. `ruleContent`
 `content`, `title`, `subContent`, `nextContentUrl`, `replaceRegex`, `webJs`, `sourceRegex`, `imageStyle`,
-`imageDecode`, `payAction`, `callBackJs`.
-**DB bơm thêm `themeAware: false`** khi lưu — đừng coi đó là khác biệt.
+`imageDecode`, `payAction`, `callBackJs`, `themeAware`.
+`themeAware` là **Boolean thật** (`data/entities/rule/ContentRule.kt:25`): bật thì ảnh trong chương và bản
+Chapter Cache gắn theo chủ đề màu của trang đọc (`help/book/ChapterCacheTheme.kt:50`, `model/ImageProvider.kt:335`),
+nên đổi chủ đề phải đọc lại chương. Từ lượt `.112` nó là **công tắc thật trong tab Nội dung** của màn sửa nguồn
+và có mục `type: 'Boolean'` trong bảng field web. Lưu ý vẫn còn thật: vì là `Boolean` không hộp trong entity,
+mỗi lần ghi DB app vẫn cất kèm `"themeAware": false` — đối chiếu file với DB vẫn phải trừ ba khoá app tự thêm.
 
-## G. `ruleReview`
-`reviewContent`, `reviewList`, `nextReviewUrl`, `postNewBookUrl`, `postNewReviewUrl` — chưa dùng cho nguồn nào,
-giữ nguyên khi đẩy DB.
+## G. `ruleReview` — khối chết ở fork này
+`reviewContent`, `reviewList`, `nextReviewUrl`, `postNewBookUrl`, `postNewReviewUrl`: getter trong
+`data/entities/BookSource.kt:171-174` bị chú thích hoá và converter `:328` luôn trả `null`, nên **không có route
+nào đọc** các trường này. Từ `.112` chúng bị bỏ khỏi cả màn sửa nguồn app lẫn bảng field web. Nguồn cũ còn giữ
+các khoá này thì vô hại, nhưng **đừng viết thêm** và cũng đừng hứa tính năng bình luận theo đoạn cho người dùng.
 
 ## H. Bộ ba đăng nhập (`loginUrl` + `loginUi` + `loginCheckJs`)
 `loginUi` là **chuỗi JSON** chứa mảng mục `{type, name, action, viewName, chars, default, style}`;
@@ -80,6 +88,10 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
    **ArrayList thật**.
    Khác kiểu trả về: `java.post` cho **Response object** (phải `.statusCode()` / `.body()`), còn `java.ajax` /
    `java.get` cho chuỗi — `String(r)` của post ra `[object Object]`, nên so khớp `success` im lặng fail.
+   **Một điểm chưa chốt:** bản sync từ `novela-md3` (`experience.md` §33) ghi `java.get(url, headers)` trả
+   `Connection.Response` của Jsoup và có cả bản ba tham số `java.get(url, headers, ms)`, tức trái với dòng trên.
+   Hai bên đều là đo trên máy thật nhưng khác lượt, còn cầu nối thì đang tắt nên chưa kiểm tra lại được — trước
+   khi dựa vào kiểu trả về của `java.get`, phải đo `typeof(java.get(...))` ngay trong lượt debug đó.
 6. **`source.putLoginInfo` chỉ nhận ĐÚNG một chuỗi JSON.** Đo trên máy: `putLoginInfo(k, v)` →
    `InternalError: Can't find method BookSource.putLoginInfo(string,string)`; `putLoginInfo(HashMap)` **không ném lỗi
    nhưng để lại bản đồ rỗng**; `putLoginInfo(JSON.stringify({server:…, lang:…}))` thì chạy và **sống qua lần mở sau**.

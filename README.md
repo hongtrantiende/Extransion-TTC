@@ -3,21 +3,24 @@
 Xưởng làm **nguồn đọc** cho app Legado và fork Novela, tổ chức thành hai lane: nguồn sách và nguồn RSS.
 
 Hiện trạng 08-12-2026: `legado/books` có **25** book source (**480 880 B**), `legado/rss` có **2** RSS source
-(**18 948 B**); `sources.json` ở root là aggregate **25** phần tử (**490 691 B**).
+(**18 948 B**); `sources.json` ở root là aggregate **25** phần tử (**490 691 B**). Ngày **09-12-2026** `legado/skill`
+được đồng bộ một chiều từ repo `hongtrantiende/novela-md3` @ `219b8a74e` và thêm lane phụ `legado/fixtures` (**4**
+file đo thật trên điện thoại qua cầu nối, **7 830 B**).
 
 ## Cấu trúc
 
 ```text
 legado/
-  skill/                     MỘT thư mục skill Legado (27 file / 308 739 B): hub, experience.md,
+  skill/                     MỘT thư mục skill Legado (27 file / 345 293 B): hub, experience.md,
                              references/01-11, templates/, creation/, devtools/
   books/                     25 book source <slug>.json       (480 880 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
-docs/                        kien thuc du an: legado/, project/  (6 file / 96 034 B)
-memory/                      log lich su agent (4 file / 125 643 B, khong phai nguon chuan)
+  fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
+docs/                        kien thuc du an: legado/, project/  (6 file / 96 568 B)
+memory/                      log lich su agent (4 file / 126 014 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 9 753 B  — tổng cả repo: 84 file / 55 547 031 B
+.agents/                       2 file / 10 028 B  — tổng cả repo: 88 file / 55 593 686 B
 sources.json                 aggregate book source ở root — 25 phần tử / 490 691 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
@@ -31,7 +34,7 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Tra kho nguồn đang có (25 nguồn, 977 tab tĩnh, 835 chỗ `{{page}}`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
 | Tra cú pháp rule (`css`/`xpath`/`json`/`@js:`/`\|\|`/`&&`) | `legado/skill/creation/SKILL.md` |
 | Test nguồn trên máy thật qua dịch vụ web | `legado/skill/devtools/SKILL.md` |
-| Bài học các lượt trước (§1–§31) | `legado/skill/experience.md` |
+| Bài học các lượt trước (§1–§33) | `legado/skill/experience.md` |
 | Hiểu/sửa book source đang có | `docs/legado/books.md` |
 | Hiểu/sửa RSS source | `docs/legado/rss.md` |
 | Web khó: 403/challenge, TLS chết, captcha, chương VIP | `legado/skill/references/11-hard-sites.md` |

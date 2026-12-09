@@ -1,0 +1,56 @@
+{
+ "muc_dich": "Fixture do thật qua cầu nối, không cần bật lại để đối chiếu. Nguồn chạy là bản trong DB máy.",
+ "ngay_do": "2026-12-09",
+ "apk": "3.26.34.113",
+ "nguon": {
+  "bookSourceUrl": "https://lcread.com",
+  "ten_trong_file": "Lcread",
+  "ten_trong_DB": "lcread",
+  "customOrder_DB": 18,
+  "co_trong_DB": true
+ },
+ "ket_qua_debug_ws": {
+  "search": {
+   "tu_khoa": "chính là checkKeyWord của nguồn (4 ký tự chữ Hán, không ghi raw vào file này)",
+   "url_thuc_te": "https://my.lc1001.com/esou/q?dowhat=query&kw=<kw>&type=1000&pn=0,{\"charset\":\"gbk\"}",
+   "thoi_gian_ms": 1179,
+   "ket_qua": 30
+  },
+  "info": {
+   "url": "https://lcread.com/bookpage/389191/index.html",
+   "thoi_gian_ms": 2904,
+   "ket_qua": "đủ field"
+  },
+  "toc": {
+   "muc_luc": 140,
+   "thoi_gian_ms": 2934
+  },
+  "content": {
+   "hoan_tuc_ms": 3230,
+   "ghi_chu": "văn bản tiếng Trung, không lưu vào fixture"
+  }
+ },
+ "file_vs_DB": {
+  "so_truong_chuoi_lech": 2,
+  "chi_lech": [
+   "bookSourceName",
+   "bookSourceComment"
+  ],
+  "rule_khop_100": true,
+  "do_dai_comment_file_DB": [
+   5657,
+   5511
+  ],
+  "do_dai_exploreUrl_file_DB": [
+   10564,
+   10564
+  ],
+  "khoa_DB_them": [
+   "customButton",
+   "eventListener",
+   "respondTime",
+   "weight"
+  ]
+ },
+ "ket_luan": "Rule của lcread trên máy khớp từng byte với tệp trong repo; chỉ khác nhãn và comment."
+}

@@ -1,0 +1,40 @@
+{
+ "muc_dich": "Fixture ghi lại LANH site chết từ điện thoại, không phải kết quả thành công.",
+ "ngay_do": "2026-12-09",
+ "apk": "3.26.34.113",
+ "nguon": {
+  "bookSourceUrl": "https://damconuong.help/",
+  "ten_trong_file": "Damconuong",
+  "ten_trong_DB": "Dâm Cô Nương",
+  "co_trong_DB": true,
+  "ghi_chu": "DB còn một entry nữa là https://damconuong.cafe/ (không có tệp tương ứng trong repo)"
+ },
+ "ket_qua_debug_ws": {
+  "search": {
+   "tu_khoa": "tình yêu",
+   "thoi_gian_ms": 60016,
+   "ket_qua": 0,
+   "chi_tiet": "Không có dòng 'Lấy thành công' nào cả: yêu cầu không bao giờ hoàn tất. Cùng cầu nối, cùng lượt đo, lcread ra kết quả sau 1 179 ms và hentaiz sau 969 ms.",
+   "error": "java.io.InterruptedIOException: timeout"
+  },
+  "frame_obfuscated": "at za0.o.b(r8-map-id-b4ad5c6e...:58) - xem 07 muc G",
+  "frame_da_doi_ten": "at za0.o.b(r8-map-id-b4ad5c6e...:58) — xem 07 mục G"
+ },
+ "file_vs_DB": {
+  "so_truong_chuoi_lech": 2,
+  "chi_lech": [
+   "bookSourceName",
+   "bookSourceComment"
+  ],
+  "rule_khop_100": true,
+  "do_dai_comment_file_DB": [
+   642,
+   540
+  ],
+  "do_dai_exploreUrl_file_DB": [
+   13709,
+   13709
+  ]
+ },
+ "hanh_dong": "Nghi domain .help đã chết hoặc bị chặn theo mạng của máy; đo lại với https://damconuong.cafe/ trước khi động vào rule."
+}

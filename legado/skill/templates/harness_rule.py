@@ -2,7 +2,8 @@
 """Doi chieu rule cua MOT nguon tren nhieu file HTML that, mo phong dung AnalyzeByJSoup/AnalyzeRule:
 - tach `##` theo makeUpRule (chi MOT cap dung duoc; size>3 -> replaceFirst)
 - split `||` ngoai [] va ngoac kep (RuleAnalyzer can bang [] va dau nhay)
-- moi nhan dung getResultLast: `@` cuoi cung tach selector khoi ten thuoc tinh, attr() qua element.attr
+- moi nhan dung getResultLast: `@` cuoi cung tach selector khoi ten thuoc tinh, khong co `@` -> text,
+  attr() qua element.get; selector loi bi bo qua Dung NHAN DO (giong engine sau luot sua CSS)
 - nhan dau tien khong rong thang (elementsType == "||" -> break)
 
 Dung:  python3 harness_rule.py <nguon.json> <ruleBlock> "<glob/*.html>" [truong...
@@ -50,13 +51,33 @@ def branches(rule):
     return [b for b in out if b.strip()], rx, rep
 
 
+def clean(sel):
+    """Cat tien to `@CSS:` va dau `@` con sot, lap lai theo tung nhan ( nhu engine )."""
+    sel = sel.strip()
+    while True:
+        if sel[:5].upper() == '@CSS:':
+            sel = sel[5:].strip()
+        elif sel.startswith('@'):
+            sel = sel[1:].strip()
+        else:
+            return sel
+
+
 def one(root, sel):
-    sel, attr = sel.rsplit('@', 1)
-    for pre in ('@css:', '@CSS:'):
-        if sel.startswith(pre):             # prefix chi bi cat MOT lan o dau rule
-            sel = sel[len(pre):]
+    sel = clean(sel)                                # cat tien to TRUOC khi tim `@` cuoi
+    if '@' in sel:
+        sel, attr = sel.rsplit('@', 1)
+    else:
+        sel, attr = sel, 'text'                     # nhan khong co duoi `@` -> lay text
+    if not sel:
+        return []
+    try:
+        found = list(root.select(sel))
+    except Exception:                             # selector sai chi giết nhan cua no
+        print('   !! selector loi: %r' % sel)
+        return []
     vals = []
-    for el in root.select(sel):
+    for el in found:
         v = el.get_text(' ', strip=True) if attr == 'text' else (el.get(attr, '') or '').strip()
         v = (v or '').strip()
         if v and v not in vals:

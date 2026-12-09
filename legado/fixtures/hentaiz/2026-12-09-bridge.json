@@ -1,0 +1,57 @@
+{
+ "muc_dich": "Fixture do thật qua cầu nối cho nguồn video (bookSourceType video).",
+ "ngay_do": "2026-12-09",
+ "apk": "3.26.34.113",
+ "nguon": {
+  "bookSourceUrl": "https://hentaiz.bot",
+  "ten_trong_file": "Hentaiz",
+  "ten_trong_DB": "HentaiZ Video",
+  "co_trong_DB": true
+ },
+ "ket_qua_debug_ws": {
+  "search": {
+   "tu_khoa": "overflow",
+   "url_thuc_te": "https://hentaiz.bot/tim-kiem/overflow?page=1",
+   "thoi_gian_ms": 969,
+   "ket_qua": 1
+  },
+  "info": {
+   "url": "https://hentaiz.bot/hentai/overflow-khong-che-1",
+   "thoi_gian_ms": 1088
+  },
+  "toc": {
+   "muc_luc": 1,
+   "thoi_gian_ms": 1100,
+   "ghi_chu": "nguồn video: mỗi trang một tập, toc = 1 là đúng thiết kế"
+  },
+  "content": {
+   "hoan_tuc_ms": 1106,
+   "dang_ket_qua": "URL m3u8 kèm header Referer, không phải văn bản"
+  }
+ },
+ "file_vs_DB": {
+  "so_truong_chuoi_lech": 3,
+  "chi_lech": [
+   "bookSourceName",
+   "bookSourceComment",
+   "exploreUrl"
+  ],
+  "rule_khop_100": true,
+  "do_dai_comment_file_DB": [
+   1869,
+   1769
+  ],
+  "do_dai_exploreUrl_file_DB": [
+   6067,
+   6050
+  ],
+  "khoa_DB_them": [
+   "customButton",
+   "customOrder",
+   "eventListener",
+   "respondTime",
+   "weight"
+  ]
+ },
+ "ket_luan": "Rule khớp; exploreUrl trên máy ngắn hơn 17 ký tự so với tệp — cần nhìn trước khi đồng bộ chiều ngược."
+}

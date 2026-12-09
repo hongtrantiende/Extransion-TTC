@@ -27,8 +27,14 @@ PY
 
 - Repo `hongtrantiende/novela-md3` mount tại `/data/workspace/novela-md3`; GitHub **đã đổi tên** sang
   `hongtrantiende/Novela-MD3` nên push vẫn chạy nhưng in warning "repository moved".
-- **Năm nhánh luôn cùng head**: `qoder/general-session-kawwbj`, `upgrade/3.26.31`, `upgrade/3.26.32`,
-  `upgrade/3.26.33`, `upgrade/3.26.33-936e786`. Cú pháp: `git push origin HEAD:refs/heads/<nhánh>`.
+- **Sáu nhánh luôn cùng head**: `qoder/general-session-kawwbj`, `upgrade/3.26.31`, `upgrade/3.26.32`,
+  `upgrade/3.26.33`, `upgrade/3.26.33-936e786`, `upgrade/3.26.34` (nhánh thứ sáu thêm từ lượt sync 3.26.34;
+  tính đến bản `.113` cả sáu đều ở cùng một commit). Cú pháp: `git push origin HEAD:refs/heads/<nhánh>`.
+- **Sửa `modules/web` thì phải build lại trong cùng commit**: `scripts/sync.js:5-7` tự thoát khi không chạy trong
+  GitHub Actions, nên sau khi đổi mã web phải `pnpm build` rồi `rm -rf app/src/main/assets/web/vue && cp -r modules/web/dist app/src/main/assets/web/vue`;
+  quên bước này thì APK vẫn mang bundle cũ. Đo 09-12-2026: chạy `pnpm build` trên head hiện tại tái tạo **đúng**
+  bộ bundle đang commit (`index-C3pn5vbo.js` 52 419 B, `vendor-BCR4spso.js` 429 439 B, `BookChapter-cH7Z5wVa.js`,
+  `BookShelf-BsONAJG0.js`, `loading-B2aI38qi.js`) và **0 byte > 127** ở mọi tệp `vue/`.
 - **`main` chỉ push khi người dùng yêu cầu rõ cho từng lượt.** Luật cũ "không bao giờ push lên `main`" đã được chính
   người dùng đổi ngày 05-12-2026: lượt đó yêu cầu đồng bộ, `main` đi từ `7d4eee32d` lên cùng head (**11** commit được
   đưa lên, toàn bộ nằm trong `.qoder/` và `docs/dev/`, không chạm một dòng code app nào). Mặc định vẫn là
@@ -52,10 +58,17 @@ PY
 File giao cho user thì **bắt buộc** gọi `DeliverArtifacts` bằng đường dẫn tuyệt đối, sau khi xác minh file tồn tại
 và khác rỗng. Không giao file tạm/sản phẩm trung gian. Với repo: push thành công mới được coi là đã giao.
 
-## E. Việc còn treo (tính đến 05-12-2026)
+## E. Việc còn treo (tính đến 09-12-2026)
 
 1. Đẩy `nmkl.json` vào DB máy (file đã có, order **99**, DB **chưa** có).
-2. Sửa `@css:` lặp ở `hentaiz.json` và `hentaivietsub.json` (lỗi trần engine 01 §A).
-3. Nâng bìa macthu `/covers-nho/240/` → `/480/` — phải đổi `coverUrl` sang `@js:`.
-4. Chạy full unit test cho bản `3.26.33.100`.
-5. Bắt đầu lưu fixture đo vào `.qoder/sources/fixtures/<nguon>/` (06 §F).
+2. Nâng bìa macthu `/covers-nho/240/` → `/480/` — phải đổi `coverUrl` sang `@js:`.
+3. Bắt đầu lưu fixture đo vào `.qoder/sources/fixtures/<nguon>/` (06 §F).
+4. Màn sửa nguồn và bảng field web mới chỉ có unit test + bằng chứng trong APK, **chưa ai nhìn trên điện thoại**:
+   ô JSON gốc, tìm/thay trong ô rule, hộp xác nhận khi đổi URL, ảnh chụp panel gỡ lỗi (§4.86, §4.87).
+5. Ba gói lớn đang chờ người dùng bật: **R2b** (manifest `sourceVersion`/`capabilities`, Room, endpoint có auth),
+   **R3 nặng** (`java.openPage`, rule `@fn:`, fan-out TOC N vòng), **R4** (rate limiter theo host, `variablesSchema`,
+   probe) — ràng buộc thiết kế ghi ở `docs/dev/source-engine-plan.md`.
+
+Hai việc từng ghi ở đây đã xong nên bỏ: sửa `@css:` lặp trong `hentaiz.json` + `hentaivietsub.json` (engine cắt theo
+nhánh từ `.112`, bốn workaround chạy đúng, **không** phải sửa tệp nguồn) và chạy full unit test (bản `.113` đang ở
+**10 class / 63 case / 0 fail** cho ba vùng engine CSS, màn sửa nguồn, crypto).

@@ -7,12 +7,14 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§31), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§33), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
 | `books/` | mỗi book source một file `<slug>.json` — hiện có **25** nguồn, **480 880 B** JSON |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
+| `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 08-12-2026): **58 file / 849 443 B** — `skill/` **27 file /
-308 739 B**, `books/` **26 file / 496 927 B**, `rss/` **4 file / 40 282 B**, `README.md` ở đây.
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **62 file / 894 604 B** — `skill/` **27 file /
+345 293 B**, `books/` **26 file / 496 927 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+`README.md` ở đây.
 Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**490 691 B**, **25** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
@@ -23,7 +25,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**490 
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
 4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (25 nguồn, **977** tab khám phá tĩnh, **835** chỗ `{{page}}`).
-5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§32**.
+5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§34**.
 
 ## Kiểm tra
 
@@ -52,4 +54,10 @@ trạng: `alicesw-com.json` là mirror bản **đang chạy trên điện thoạ
 `novela-md3`), `sang-tac-viet.json` là gương DB máy (base IP + form đăng nhập + chip + cache từ điển), và
 `sang-tac-viet-cn.json` là bản tách chữ Hán sinh ngày 08-12.
 Số còn lại (`metruyenaudio`, `tutienhoi`, `hongguoduanju`, `twkan`) do repo này tự dựng hoặc thêm Khám phá, xem bảng
-ngoại lệ ở `books/README.md`. Xem thêm `skill/README.md`.
+ngoại lệ ở `books/README.md`.
+
+Ngày **09-12-2026** `skill/` được đồng bộ lại một chiều từ head `219b8a74e` của repo gốc (9 tệp `references/`,
+`templates/harness_rule.py`, hai mục §32–§33 của `experience.md` — bản gốc đánh số §24–§25 — và §6 của hub);
+`fixtures/` được thêm cùng lượt, cũng chép từ `.qoder/sources/fixtures/` của repo kia. Bốn chỗ giữ nguyên vì là chữ
+riêng của repo này: `references/09`, `references/10`, `creation/`, `devtools/`. Bảng đối chiếu đường dẫn:
+`skill/README.md`.

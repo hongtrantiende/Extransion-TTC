@@ -42,7 +42,7 @@ Thứ tự có lý do: mốc sau **ăn kết quả** của mốc trước (`book
 - Rule Info lấy từ `<meta>` khi mới xem 1–2 trang.
 - `chapterList` trả mảng JS hoặc chuỗi nối.
 - Hai cặp `##` trong một rule (engine chỉ cắt **một** cặp).
-- Lặp lại `@css:` ở nhánh sau `||`.
+- Lặp lại `@css:` ở nhánh sau `||` (engine đã chấp nhận từ `.112` nên không còn hỏng, nhưng viết thế là thừa — xem 01 §A).
 - `chapterUrl` tương đối.
 - Pipe stdout của helper cầu nối vào `head`.
 - So `dict` DB máy với file JSON mà không trừ 3 khoá app tự bơm.
@@ -88,20 +88,35 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 7. Ghi bài học mới vào [experience.md](experience.md) theo khuôn §0 của file đó, rồi cập nhật
    `docs/dev/source-knowledge.md` + `operating-knowledge.md` + `.qoder/sources/README.md` —
    **mọi khẳng định phải kèm số đo**.
-8. Scan `git diff -U0` (0 CJK, 0 emoji, 0 ký tự vô hình), commit ASCII, push **5 nhánh**, `DeliverArtifacts` file nguồn.
+8. Scan `git diff -U0` (0 CJK, 0 emoji, 0 ký tự vô hình), commit ASCII, push **6 nhánh** của repo app
+   (`qoder/general-session-kawwbj` + `upgrade/3.26.31/.32/.33/.33-936e786/.34`), `DeliverArtifacts` file nguồn.
 
-## 6. Con số hiện tại (đo 05-12-2026)
+## 6. Con số hiện tại (đo 05-12-2026, cập nhật 09-12-2026 sau lượt sync một chiều từ bản gốc)
 
-- **22** file trong `.qoder/sources/` = **20** `BookSource` (trong đó 1 bản `*.pristine.json` để đối chiếu) + **2** `RssSource`.
-- DB máy: **33** nguồn (`GET /getBookSources`, 986 141 B); `Feixingwen` order **96**, `Macthu` **97**, `Lcread` **18**;
-  `Nmkl` **chưa** được đẩy vào DB dù file đã có.
-- Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** — ta đang ở đúng head.
+- **23** tệp JSON trong `.qoder/sources/` của repo gốc = **21** `BookSource` (trong đó 1 bản `*.pristine.json` để
+  đối chiếu) + **2** `RssSource` — số của repo gốc, còn lane ở repo này lớn hơn, xem bullet cuối.
+- DB máy (đo 09-12 qua cầu nối, APK `3.26.34.113`): **17** nguồn / **764 150 B** — mốc 33 nguồn / 986 141 B hôm
+  05-12 không còn đúng. `Feixingwen` order **96**, `Macthu` **97**, `Lcread` **18** (nhãn trên máy là `lcread`),
+  `Nmkl` vẫn chưa vào DB.
+- Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **155 317 B**, **31** heading (`## 0`, `## 0.1`, `## 1`…`## 31`, không có §20–§21) — mục kế
-  tiếp là **§32**, ghi theo khuôn §0.
-- Tổng byte folder: **308 739 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **287 743 B** / **23** file. Bản gốc trong `hongtrantiende/novela-md3` là **155 780 B** / **20** file — phần lệch
-  do đổi link nội bộ khi gộp folder, phần còn lại do bỏ hẳn tài liệu đăng chợ của lane đã gỡ.
+- `experience.md`: **168 814 B**, **33** heading (`## 0`, `## 0.1`, `## 1`…`## 33`, không có §20–§21) — mục kế
+  tiếp là **§34**, ghi theo khuôn §0.
+- Tổng byte folder: **345 293 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **324 297 B** / **23** file; `references/` **11** file = 95 414 B (đo 09-12 bằng tổng `stat -c %s`
+  từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
+- Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
+  lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
+  sao ở đây so với bản gốc chủ yếu do đổi link nội bộ khi gộp folder, phần còn lại do bỏ hẳn tài liệu đăng chợ của
+  lane đã gỡ.
+- Lượt 09-12 copy một chiều từ bản gốc: **9** tệp `references/` (01-08 và 11), `templates/harness_rule.py`, và hai
+  mục **§32/§33** của `experience.md` (bản gốc đánh số §24/§25, kèm hai dòng mục lục). **Không** đụng
+  `references/09`, `references/10`, `creation/`, `devtools/` — bốn chỗ đó là chữ riêng của repo này, bản gốc không
+  có bản tương ứng. Quy trình sync (đã trả giá, xem §22–§23): copy một chiều từ bản gốc rồi `diff -r`, không sửa
+  tay từng tệp.
+- Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
+  `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
+  thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
 - Lane nguồn của repo này: `legado/books` **25** JSON / **480 880 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
