@@ -17,10 +17,10 @@ legado/
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
   fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
 docs/                        kien thuc du an: legado/, project/, phim/  (8 file / 167 560 B)
-memory/                      log lich su agent (4 file / 130 909 B, khong phai nguon chuan)
+memory/                      log lich su agent (4 file / 132 561 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 10 714 B  — tổng cả repo: 91 file / 55 700 242 B
+.agents/                       2 file / 10 714 B  — tổng cả repo: 91 file / 55 701 894 B
 sources.json                 aggregate book source ở root — 26 phần tử / 496 975 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root

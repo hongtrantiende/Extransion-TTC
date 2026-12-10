@@ -48,7 +48,7 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
   `sayhentai` từ DB máy): `legado/` **63 file /
   918 053 B**, `docs/` **8 / 167 560 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  10 714 B**, `memory/` **4 / 130 909 B**; cả repo **91 file / 55 700 242 B**
+  10 714 B**, `memory/` **4 / 132 561 B**; cả repo **91 file / 55 701 894 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Nguồn hiện có: **26** book source = **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong
   `exploreUrl` (toàn file **879**), **276** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`

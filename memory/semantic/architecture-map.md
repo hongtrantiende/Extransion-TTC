@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        91 file / 55 700 242 B
+Extransion-TTC/                        91 file / 55 701 894 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
@@ -21,10 +21,10 @@ Extransion-TTC/                        91 file / 55 700 242 B
 
 Cập nhật 09-12-2026 (không viết đè lên cây trên vì glyph khung U+2500–U+257F bị cấm trong dòng thêm của commit):
 `legado/skill` = **27 file / 362 237 B** (`experience.md` tới §34, mục kế tiếp §35); lane mới `legado/fixtures` =
-**4 file / 7 830 B**; cả lane `legado` = **63 file / 918 053 B**; cả repo = **91 file / 55 700 242 B**.
+**4 file / 7 830 B**; cả lane `legado` = **63 file / 918 053 B**; cả repo = **91 file / 55 701 894 B**.
 
 Cập nhật 10-12-2026: `docs/phim` = **2 file / 63 979 B** (chống cào nguồn phim + bảng vá hiện trạng web phim),
-`docs/` = **8 file / 167 560 B**; `legado/` giữ nguyên; cả repo = **91 file / 55 700 242 B**. Cây trên không viết đè
+`docs/` = **8 file / 167 560 B**; `legado/` giữ nguyên; cả repo = **91 file / 55 701 894 B**. Cây trên không viết đè
 vì glyph khung bị cấm trong dòng thêm.
 
 ## Luồng
