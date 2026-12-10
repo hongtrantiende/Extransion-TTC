@@ -20,6 +20,8 @@
 | Sửa RSS source Legado | `legado/rss.md` |
 | Kiểm kê 26 nguồn đang có (domain, số tab, cái bẫy) | `../legado/skill/references/09-source-inventory.md` |
 | Hợp đồng file nguồn mà validator kiểm tra | `../legado/books/README.md`, `../legado/rss/README.md` |
+| Khoá nguồn phim trên web: 10 lớp chống cào, từ TLS tới chắn bot | `phim/chong-cao-nguon-phim.md` |
+| Bảng vá hiện trạng web phim: 16 lỗi, cách vá, kết quả sau khi vá | `phim/bang-va-hien-trang.md` |
 
 ## Nguyên tắc tài liệu
 
@@ -41,3 +43,10 @@ docs/
     ├── books.md
     └── rss.md
 ```
+
+Folder `phim/` (**2 file**) mới thêm nên chưa vẽ vào cây trên:
+`chong-cao-nguon-phim.md` là playbook 10 lớp chống cào nguồn phim, `bang-va-hien-trang.md` là bảng vá hiện
+trạng đo trực tiếp trên web đang chạy. Cả hai đo **thụ động phía client** — response header, JSON của endpoint
+công khai, và JavaScript mà trang tự phát, tương đương những gì thấy được khi mở F12. Vì vậy mỗi bảng đều ghi
+rõ mục nào đã đo chắc, mục nào còn phải kiểm trên server. IP của site chỉ xuất hiện trong hai file này; nếu repo
+rộng hơn dự kiến thì xoá IP trước khi chia sẻ.

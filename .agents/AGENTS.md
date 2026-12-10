@@ -15,6 +15,7 @@ Bắt buộc load theo thứ tự:
 7. Tài liệu domain đang làm:
    - Book source: `docs/legado/books.md` + skill trong `legado/skill/` (xem mục Book source)
    - RSS: `docs/legado/rss.md`
+   - Web phim (chống cào, bảng vá hiện trạng): `docs/phim/chong-cao-nguon-phim.md`, `docs/phim/bang-va-hien-trang.md`
 8. `memory/episodic/*` chỉ để tra lịch sử, không phải nguồn chuẩn.
 
 Không hỏi có nên đọc không; tự load.
@@ -40,10 +41,14 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Đợt **gỡ lane extension** xoá sạch thư mục kit + studio (**393 file / 3 770 924 B**), tài liệu của nó trong
   `docs/` (**7 file / 27 974 B**), catalog root `{metadata, data[]}` (**208 B**) và trang hướng dẫn đăng chợ
   (**7 676 B**); bản trước khi gỡ giữ ở tag backup `backup/pre-...-20261205` ngay trước commit này.
-- Số hiện tại (đo 09-12, sau lượt đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách `sang-tac-viet` thành nguồn Việt +
-  nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror `sayhentai` từ DB máy): `legado/` **63 file /
-  918 053 B**, `docs/` **6 / 102 157 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  10 189 B**, `memory/` **4 / 130 606 B**; cả repo **89 file / 55 633 781 B**
+- Đợt **10-12** thêm lane tài liệu mới `docs/phim/` **2 file / 63 979 B**: `chong-cao-nguon-phim.md` (10 lớp chống
+  cào nguồn phim) và `bang-va-hien-trang.md` (bảng vá hiện trạng web phim, 16 mục, đo thụ động phía client). Chỉ thêm
+  docs, không đụng lane Legado nên số nguồn/tab/khối `@js:` giữ nguyên.
+- Số hiện tại (đo 10-12, sau lượt thêm `docs/phim/`; nền 09-12: đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách
+  `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
+  `sayhentai` từ DB máy): `legado/` **63 file /
+  918 053 B**, `docs/` **8 / 167 560 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  10 714 B**, `memory/` **4 / 130 909 B**; cả repo **91 file / 55 700 242 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Nguồn hiện có: **26** book source = **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong
   `exploreUrl` (toàn file **879**), **276** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
@@ -63,7 +68,7 @@ legado/                      LANE 1 — nguồn Legado (63 file / 918 053 B, đo
   books/                     26 book source <slug>.json + README (486 718 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
-docs/                        nguồn kiến thức chuẩn (legado/, project/)
+docs/                        nguồn kiến thức chuẩn (legado/, project/, phim/)
 memory/                      log lịch sử
 scripts/catalog.py           build/validate nguồn Legado
 scripts/stv_*.mjs            script một việc cho Sáng Tác Việt

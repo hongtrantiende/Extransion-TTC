@@ -50,7 +50,12 @@ nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo
 Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
 dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 362 237 B**, `experience.md` đã tới **§34**
 (mục kế tiếp **§35**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
-cả lane `legado` = **63 file / 918 053 B**; cả repo = **89 file / 55 633 781 B** (đo `git ls-files` + `wc -c`).
+cả lane `legado` = **63 file / 918 053 B**; cả repo = **91 file / 55 700 242 B** (đo `git ls-files` + `wc -c`).
+
+Số đo lại 10-12-2026: thêm lane tài liệu `docs/phim` = **2 file / 63 979 B** (`chong-cao-nguon-phim.md` 10 lớp chống
+cào nguồn phim, `bang-va-hien-trang.md` bảng vá hiện trạng 16 mục đo thụ động phía client); repo có **4** folder trong
+`docs/` (`project/`, `legado/`, `phim/` + `README.md`); `docs/` = **8 file / 167 560 B**; `legado/` không đổi ở
+**63 file / 918 053 B**; cả repo = **91 file / 55 700 242 B**. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
 ## Data flow
 

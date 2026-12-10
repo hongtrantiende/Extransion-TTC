@@ -16,11 +16,11 @@ legado/
   books/                     26 book source <slug>.json       (486 718 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
   fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
-docs/                        kien thuc du an: legado/, project/  (6 file / 102 157 B)
-memory/                      log lich su agent (4 file / 130 606 B, khong phai nguon chuan)
+docs/                        kien thuc du an: legado/, project/, phim/  (8 file / 167 560 B)
+memory/                      log lich su agent (4 file / 130 909 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 10 189 B  — tổng cả repo: 89 file / 55 633 781 B
+.agents/                       2 file / 10 714 B  — tổng cả repo: 91 file / 55 700 242 B
 sources.json                 aggregate book source ở root — 26 phần tử / 496 975 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
@@ -38,6 +38,8 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Hiểu/sửa book source đang có | `docs/legado/books.md` |
 | Hiểu/sửa RSS source | `docs/legado/rss.md` |
 | Web khó: 403/challenge, TLS chết, captcha, chương VIP | `legado/skill/references/11-hard-sites.md` |
+| Chống cào nguồn phim trên web: 10 lớp từ TLS tới chắn bot | `docs/phim/chong-cao-nguon-phim.md` |
+| Bảng vá hiện trạng web phim: 16 lỗi, cách vá, kết quả | `docs/phim/bang-va-hien-trang.md` |
 | Quy ước repo, thứ tự đọc của agent | `.agents/AGENTS.md` |
 
 ## Dựng lại nguồn

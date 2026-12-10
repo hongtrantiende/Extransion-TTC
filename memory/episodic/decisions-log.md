@@ -492,3 +492,23 @@ This document records the architectural decisions made during development.
 - **Guardrail kept**: writing to the user's database needed their explicit agreement beforehand, the probe used a
   reserved invalid `bookSourceUrl` so it could not overwrite a real source, and the database was returned to its
   baseline of 17 sources / 764150 B in the same session.
+
+## 2026-12-10
+### Decision: Keep the film-site hardening notes in the repo, under a new `docs/phim/` lane
+
+- **Context**: Two write-ups were produced outside the repo for the user's running film site: a 10-layer
+  anti-scraping playbook and a status table of 16 findings, each with current state, the fix, and what the fix buys.
+  They were delivered as loose files, which meant the next session had no way to find them or to re-check the numbers
+  against the site.
+- **Decision**: Store both verbatim under `docs/phim/` rather than folding them into the legado lane. The repo is a
+  Legado source workshop; the film site is a separate system with its own stack, so it gets its own documentation
+  folder and its own rows in `docs/README.md` and the root index.
+- **Outcome**: `docs/` went from 6 to 8 files. The measurement method is stated inside the docs: everything there was
+  read passively from the client side - response headers, public endpoint JSON, and the three JavaScript files the
+  page ships - which is equivalent to what F12 shows. Six items could not be confirmed that way (server-side authz on
+  `prepare`, VIP gating on `export`, session binding of an already-prepared playlist, whether any code path still
+  reads `hg_admin_token` or `x-token`, app-level rate limiting, and the session cookie flags) and are listed as
+  open questions instead of results.
+- **Guardrail kept**: no write endpoints were called during the survey, so the user's server did no real work on our
+  behalf; no credentials or bridge URLs are stored in these docs; the site's public IP appears only inside
+  `docs/phim/`, which `docs/README.md` now flags.
