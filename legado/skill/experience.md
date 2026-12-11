@@ -62,7 +62,7 @@ Quy ước cứng:
 | 33 | Nguồn từ ứng dụng có HTTP vòng trong máy: phân biệt "cổng chặn im lặng" với "không có dịch vụ", và ba cái bẫy khi dựng probe | `references/06`, `references/11` |
 | 34 | `java.get` đổi kiểu trả theo số tham số: bản một tham số là ô nhớ trả chuỗi rỗng, bản hai và ba mới là HTTP và trả Response Jsoup; non-2xx ném exception | `references/03`, `references/06` |
 | 35 | Ba chỗ chỉ máy thật mới thấy trên nguồn Next.js: giá trị JSON vào `@js:` là List, ConsString trong header làm nhánh rơi chết im, SSR bỏ qua `?page` (`truyendich`) | `references/01`, `references/02`, `references/05` |
-| 36 | Nguồn HTTP vòng trong máy: chữ ký refused/timeout/200 phân biệt app chưa bật - đóng băng nền - tiền canh; read route không cần mã năng lực; directory một request cho 1 086 chương; 500 ngẫu nhiên ~16% phải retry trong rule; `@js:` không nhận item JSON thành chuỗi ; Khám phá dựng bằng 24 tab từ khóa percent-code vì app không có route thể loại (`novel-sound`) | `references/01`, `references/07`, `references/11` |
+| 36 | Nguồn HTTP vòng trong máy: chữ ký refused/timeout/200 phân biệt app chưa bật - đóng băng nền - tiền canh; read route không cần mã năng lực; directory một request cho 1 086 chương; 500 ngẫu nhiên ~16% phải retry trong rule; `@js:` không nhận item JSON thành chuỗi ; Khám phá dựng từ 194 thể loại thật của `api v1 category` (202 phan tu) sau khi bo 24 tu keyword tu nghi; `relatedBooks` phai la mang JSON tinh vi GSON khong chay `@js:` (`novel-sound`) | `references/01`, `references/07`, `references/11` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1639,7 +1639,7 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   `compress_status=0`, `paragraphs_num=free_para_nums=47` -> văn bản thuần, không phải giải mã. Route
   `/api/v1/search` (không có ten chang) chi tra `search_tabs, selected_tab_idx, server_ab_params`, khong co
   ket qua, dung sai mot buoc la chay rong.
-- **Số đo (Khám phá, 12-12):** app **không** có route thể loại hay bảng xếp hạng riêng; route gần nhất là `/api/v1/recommend/homepage?tab_type=&offset=&session_id=` trả **296 179-702 352 ký tự**, sách lồng ba tầng ở `$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`, `tab_type=5` và `8` không có `book_data`, và `next_offset` / `session_id` **không tồn tại ở mức `data`** → không có cursor phân trang rõ, phải bỏ. Khám phá vì thế dựng bằng **24 từ khóa thể loại** gọi lại chính đường `search/fanqie`: đo 24/24 tab trả **10** sách (riêng tab Hoàn Thành trả **9**), `has_more=true`, `scorelen=0`; trang sâu `offset=10` và `offset=20` **không trùng** tập trước (`same1=false, dup1=false`) nên phân trang thật. Payload mỗi tab ~16 KB.
+- **Số đo (Khám phá, 12-12, vòng đầu - ket luan sau bi bo, xem khoi "vong bo sung" ben duoi):** app **không** có route thể loại hay bảng xếp hạng riêng; route gần nhất là `/api/v1/recommend/homepage?tab_type=&offset=&session_id=` trả **296 179-702 352 ký tự**, sách lồng ba tầng ở `$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`, `tab_type=5` và `8` không có `book_data`, và `next_offset` / `session_id` **không tồn tại ở mức `data`** → không có cursor phân trang rõ, phải bỏ. Khám phá vì thế dựng bằng **24 từ khóa thể loại** gọi lại chính đường `search/fanqie`: đo 24/24 tab trả **10** sách (riêng tab Hoàn Thành trả **9**), `has_more=true`, `scorelen=0`; trang sâu `offset=10` và `offset=20` **không trùng** tập trước (`same1=false, dup1=false`) nên phân trang thật. Payload mỗi tab ~16 KB.
 - **Số đo (HTTP 500 ngẫu nhiên):** trong 25 chương lấy mẫu của một sách có 4 lần 500 (~16%), ở mẫu 28 là 5
   (~18%); gọi **cùng một id** 8 lần liên tiếp -> 6 OK, 2 lỗi; gọi lại 4 id vừa lỗi -> chỉ còn 1 hỏng; retry vòng
   sau ăn ngay (`tries=1 len=2582`). Đây là lỗi luồng upstream theo request, không liên quan tới VIP hay giá sách:
@@ -1656,29 +1656,59 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   nhánh `isVip`; histogram `chapter_type` bác bỏ ngay. Cuối cùng, `tocUrl` đọc `book.bookUrl` vẫn chạy đúng
   trong chuỗi Search -> Info -> Toc của app nhưng hỏng khi debug goi truc tiep `++URL`
   (`TocEmptyException`) — phải lấy `book_id` ngay trong body JSON.
-- **Cách sửa (đã chốt trong `legado/books/novel-sound.json`, 9 623 B, 19 khoá, 6 khối `@js:`, 27 phần tử Khám phá):**
+- **Số đo (Khám phá + Chi tiết, 12-12 vòng bổ sung):** người dùng báo "thiếu khá nhiều tab" và "chi tiết thiếu 1 tab" - cả hai đều thật.
+  **(1)** Liệt kê lại toàn bộ `api v1` trên cổng loopback tìm ra `GET /api/v1/category` (**83 708 B**): `data = down_category + rule`,
+  **194** thể loại, mỗi mục có `id/name/dim/tag/book_num`; `rule.dim` = 4 nhóm (0 / 1048576 / 3145728 / 2097152), `rule.tab` = 4 bảng;
+  phân bố dim đo được 54 / 94 / 25 / 15 / 4 / 2 = **194**. `rank`, `categories`, `book/category` đều **404**, nhưng router khớp
+  **tiền tố** nên `/api/v1/category/books?...` vẫn trả lại cây thể loại - vòng đầu bỏ sót chỉ vì mới thử vài đường. Dựng lại Khám phá
+  từ đúng **194** tên thể loại: **202** phần tử = **197** tab + **5** hàng nhóm (54 / 94 / 25 / 21 / 3), **196** URL percent-code +
+  **1** URL ASCII (`1v1`), **0** nhãn trùng, `exploreUrl` **32 060 B**; đo máy **194/194** tab trả **10** sách (**1 940** sách, 0 tab rỗng),
+  `offset=10` và `offset=20` ra tập khác. Feed `recommend/homepage` **có** nhận `category_id` (id đầu mỗi trang khác nhau) nhưng vẫn bị loại:
+  **655 929 / 447 352 / 314 299 B** cho mỗi **16** sách, không `next_offset` ở mức `data`.
+  **(2)** Màn chi tiết thiếu khối "Sách liên quan". Tra bảng field trong bundle web của app (`vue_index.js` 52 419 B, lấy qua cầu nối)
+  thấy `ruleBookInfo.relatedBooks` - nhãn "Sách liên quan", "mảng JSON các module, mỗi phần tử `key/title/url`, địa chỉ phân tích theo
+  quy tắc khám phá". Route `/api/v1/books/{id}/related` trả **93 B rỗng** trên hai sách khác nhau nên phải dựng module bằng search.
+  Ba ràng buộc chỉ đo trên máy mới thấy: `relatedBooks` **không** chạy `@js:` (GSON báo `Expected BEGIN_ARRAY but was STRING`, cả biến thể
+  trả chuỗi JSON lẫn trả mảng JS); `{{ }}` trong URL module **có** được tính nhưng bối cảnh chỉ còn `book` (object) và `page` (number),
+  còn `baseUrl` = **bookSourceUrl** và `result` = `null`; mỗi module trả **10** sách rồi app tự lọc sách đang xem nên còn **9-10**.
+  **(3)** `kind` chuyển sang khối `@js:` đọc thẳng body qua `result` (bỏ luôn bước `java.get` gọi lại chi tiết, đỡ 1 request ~18 KB mỗi sách),
+  nối `tags` (nhiều nhãn hơn `category` đơn) với trạng thái theo `creation_status` (do 19 sach: 4 = hoan thanh, 1 = dang viet, 0 = không rõ;
+  `is_platform_ongoing` luôn false), `score`, `read_count_all` chia vạn, `serial_count`. Do may ba sach: **8 nhan / 62 ky tu**, **6 / 55**, **5 / 46**.
+  **(4)** Số module không đoán: phân bố số nhãn trong `tags` đo trên **24** sách (4 truy vấn × 6 sách) = 1 nhãn **5**, 2 nhãn **7**, 3 nhãn **3**,
+  4 nhãn **4**, 5 nhãn **4**, 6 nhãn **1** -> chỉ **12/24** sách có nhãn thứ ba nên chốt **3** module; module thứ tư sẽ rỗng ở ~50% trường hợp.
+  Tên tác giả sách nói có hậu tố sau dấu ngoặc toàn góc nên cắt bằng `String.fromCharCode(65288)` (không lọt ký tự cấm vào file);
+  nhãn tiếng Việt trong `kind` (`Hoàn thành`, `Đang viết`, `8.5 điểm`) bị chặn khỏi query bằng guard `/[ 0-9]/` - thà module rỗng còn hơn tìm nhầm.
+  Harness vòng này: **58/58** (JS) và **63/63** (Python, thêm nhóm check "rule tinh" + truong da do trong khoi `@js:`).
+- **Cách sửa (đã chốt trong `legado/books/novel-sound.json`, 45 398 B, 19 khoá, 7 khối `@js:`, 202 phần tử Khám phá):**
   1. Nối rule thay vì ép `result`: `book_id@js:'<goc>/api/v1/books/' + String(result)` — bước trích field dùng
      đường đã chứng minh, khối `@js:` chỉ nối chuỗi. Áp dụng cho `bookUrl`, `tocUrl`, `chapterUrl`, `updateTime`.
   2. `chapterUrl` trỏ URL mồi luôn 200 (`/health?cid=<item_id>`), `ruleContent.content` tự gọi lại tối đa 5 lần;
      với p=~0,18 thì xác suất hỏng sau 5 lần ~0,03%. Regex `[?&#]cid=(\d+)` chịu được cả `?`, `&`, `#`.
   3. Không đặt `checkKeyWord`: từ khoá phải là chữ Hán nên auto-check sẽ báo nguồn chết khi app kia không ở tiền canh.
   4. Khám phá **có**, nhưng là tab từ khóa chứ không phải tab danh sách của app: `exploreUrl` mảng
-     **27** phần tử (**24** tab + **3** hàng chia nhóm kiểu `layout_wrapBefore` / `layout_flexBasisPercent: 1`,
+     **202** phần tử (**197** tab + **5** hàng chia nhóm kiểu `layout_wrapBefore` / `layout_flexBasisPercent: 1`,
      khuôn của `truyendich`), mỗi URL mang sẵn `query=<chữ Hán đã percent-code>` + `offset={{ (page - 1) * 10 }}`.
      **Từ khóa phải lưu dạng `%XX` chứ không lưu chữ Hán**: luật chữ cấm của repo loại mọi ký tự
      U+3000-U+9FFF khỏi dòng thêm mới, mà đây lại chính là từ khóa tìm kiếm. Nhãn tab thì ngược lại,
      viết **tiếng Việt có dấu** (`Huyền Huyễn`, `Xuyên Không`, `Hào Môn`); POST `/saveBookSource`
-     **giữ nguyên** cả 27 nhãn đó, khác hẳn §29 (chữ Hán bị thay bằng nhãn suy từ domain).
+     **giữ nguyên** cả 202 nhãn đó, khác hẳn §29 (chữ Hán bị thay bằng nhãn suy từ domain). Repo **không** có luật
+     giới hạn độ dài `exploreUrl` (đã kiểm lại trong `references/08`), nên 32 060 B là hợp lệ.
+  4b. Chi tiết: `kind` là khối `@js:` duy nhất đọc body qua `result`; `relatedBooks` là **mảng JSON tĩnh** 3 module
+     dùng `book.kind` / `book.author` + `page`, dài **718 ký tự / 729 byte**. Đừng đổi nó thành `@js:` - app GSON-parse
+     nguyên văn văn bản rule. Muốn biết app có trường nào thật thì đọc bảng field trong bundle web của app, đừng đoán tên.
      `ruleExplore` chép nguyên `ruleSearch` vì payload hai đường giống hệt nhau; `enabledExplore: true`.
   5. Năm mốc trên máy 11-12: Search tu khoa Han (ma hoa `%E9%83%BD%E5%B8%82`) -> 10 sach; Info -> ten/tac gia/the
      loai/gioi thieu + `wordCount` "302,2 van chu" + `lastChapter` chuong 1087; Toc 1 086; Content **2 663 ký tự /
      48 dòng**, giống hệt cả ba lần gọi; sach khac `7090084515149810718` -> Toc 3 268, Content 3 965 / 116 dòng.
-     DB máy trước 8 nguồn -> xoá nguồn probe -> **7 nguồn / 165 162 B**, 0 dòng probe.
+     DB máy sau vòng đo lên **24** nguồn (**17** dòng `PROBE-DELETE`) -> xoá bằng `POST /deleteBookSources` với
+     **mảng object BookSource đầy đủ** -> còn **7 nguồn / 238 592 B** payload GET (dòng `novel-sound` trong DB **45 307 B**).
   6. Chuỗi Khám phá đo đủ ba tab trên máy 12-12 (biểu thức `{{ (page - 1) * 10 }}` được app tính ra
      `offset=0`, tức khối `exploreUrl` đi đúng bộ phân tích URL như `searchUrl`): tab đầu ra **10** sách → Info
      → Toc **963** chương → Content **2 289 ký tự / 40 dòng**; tab Đô Thị **10** sách → Toc **1 086**;
      tab Hoàn Thành **9** sách → sách đầu Toc **1** chương và Content vẫn chạy bình thường, nên rule
-     không giả định số chương lớn.
+     không giả định số chương lớn. Vòng bổ sung 12-12 đo tiếp: 5 tab ở cả 5 nhóm + trang sâu (`Nhan::URL`) ra
+     **29** lượt **10** sách và **1** lượt **0**; ba sách mở từ tab chạy đủ **9/9** lượt module liên quan, mỗi lượt **10** sách,
+     **0** exception. Trước đó log còn 1 lỗi `relatedBooks`, thủ phạm là nguồn probe cũ nằm lại trong DB - phải xoá probe rồi đo lại.
 - **Chắt sang đâu:** `references/01-engine-limits.md` §B (nối rule `field@js:` thay vì parse `result`),
   `references/11-hard-sites.md` §F (bảng chữ ký cổng loopback + read route mở, đính chính §33),
   `references/07-error-codes.md` §E (500 ngẫu nhiên -> URL mồi + retry trong rule), hồ sơ nguồn ở

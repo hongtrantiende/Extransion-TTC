@@ -685,3 +685,29 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   harness could see (background freeze, flaky 500, `@js:` object coercion). The offline harnesses were also the only
   reason the diacritic fix and the 27-entry array shape stayed verifiable: Node 36/36, Python 46/46, and both must
   run before the file is pushed to the phone.
+### Follow-up 12-12: the "no route" conclusion was a bad probe, and relatedBooks only accepts a static array
+
+- **Wrong conclusion, measured**: the earlier note said the peer app exposes no category endpoint. It does -
+  `GET /api/v1/category`, **83 708 B**, `data.down_category` with **194** categories plus `rule.dim` group metadata.
+  The guess that produced it was probing leaf paths (`rank`, `categories`, `books/category` -> **404**) instead of
+  enumerating the router under its known `/api/v1/` prefix. Lesson: a negative from a handful of guessed URLs is not
+  a finding.
+- **`relatedBooks` is Gson-parsed as an array**: a string (plain, percent-encoded, or JS-produced) always fails with
+  `Gson JsonSyntaxException` / `Expected BEGIN_ARRAY but was STRING at line 1 column 1 path $`; probes ns27 and ns28
+  confirmed both string and object forms. Only a literal JSON array of module objects works, so per-module
+  personalisation has to live inside `{{ }}` in each module's `url`.
+- **Bindings available inside a module URL**: `book` is the real object (`book.kind`, `book.author` resolve and
+  produce 10 books), `page` is a number (offset resolves correctly), `baseUrl` is **`bookSourceUrl`** - proved by
+  `java.get(baseUrl)`, which fetched `http://127.0.0.1:18921?probe=ns31` and got jsoup **404** - and `result` is
+  **null**, `src` undefined. So the detail body cannot be read from `relatedBooks`.
+- **Rule short-circuit**: `$.data.tags || $.data.category && @js:` never runs the JS, because `&&` binds tighter than
+  `||` and the whole expression is truthy as soon as `tags` exists. Rewrote `kind` as a single pure `@js:` block over
+  the detail body - also removes ~18 KB of fetch per book.
+- **Device DB is what debug reads**: the debug bridge evaluates the source stored on the phone, so measuring a new
+  rule without `--save` measures the old file. Several "still broken" readings in this session were exactly that.
+- **Choosing how many modules by measuring, not guessing**: the tag histogram over 24 detail payloads was
+  **1:5, 2:7, 3:3, 4:4, 5:4, 6:1**, so a 4th "second tag" module would be empty for half the catalogue. Shipped
+  **3** modules; added a `/[ 0-9]/` guard so a Vietnamese label can never be sent as a Chinese search query - an
+  empty module is better than a garbage one.
+- **Probe cleanup**: **17** `PROBE-DELETE` sources had to be removed with `POST /deleteBookSources` (full object
+  array, not ids) - leftover probe rows were the real cause of the `relatedBooks` errors still visible in old logs.

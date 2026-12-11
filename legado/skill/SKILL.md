@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **195 905 B**, **35** heading (`## 0`, `## 0.1`, `## 1`…`## 35`, không có §20–§21) — mục kế
+- `experience.md`: **200 748 B**, **35** heading (`## 0`, `## 0.1`, `## 1`…`## 35`, không có §20–§21) — mục kế
   tiếp là **§36**, ghi theo khuôn §0.
-- Tổng byte folder: **392 649 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **351 603 B** / **23** file; `references/` **11** file = 113 276 B (đo 09-12 bằng tổng `stat -c %s`
+- Tổng byte folder: **400 736 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **379 740 B** / **23** file; `references/` **11** file = 116 425 B (đo 09-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,7 +118,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **28** JSON / **508 529 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **28** JSON / **544 304 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
 - Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
   **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,
@@ -126,12 +126,14 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
   info **2454 chữ**, toc **2454** chương qua **13** trang API, content **12 392 ký tự**, explore **40** thẻ mỗi tab
   và phân trang thật. Ba lỗi chỉ máy thật mới lộ đã ghi thành `experience.md` **§35** và ba luật mới vào
   `references/01` §B, `references/02` §C, `references/05` §B.
-- Lượt 12-12-2026 mở Khám phá cho `novel-sound` (nguồn vòng trong máy `127.0.0.1:18921`, tệp thứ **28**): app
-  **không** có route thể loại, route đúng `recommend/homepage` bị loại vì payload 296 179-702 352 ký tự và không có
-  `next_offset` ở mức `data`; Khám phá dựng bằng **24** tab từ khoá gọi lại chính đường tìm kiếm `search/fanqie`
-  với `offset={{ (page - 1) * 10 }}` + **3** hàng chia nhóm. Từ khoá thể loại phải là chữ Hán nên lưu dạng
-  percent-code để qua luật chữ cấm, nhãn tab tiếng Việt có dấu và được DB giữ nguyên. Đo máy: **24/24** tab ra
-  **10** sách (tab Hoàn Thành **9**), `offset=10`/`20` không trùng trang trước, chuỗi trọn vẹn Explore → Info →
-  Toc **963** → Content **2 289 ký tự / 40 dòng**. Hai hàm số mới: khối `@js:` nhận item JSON dạng object chứ không
-  phải chuỗi nên URL động phải nối rule; và Legado lấy `chapterUrl` trước khi chạy rule nên 500 ngẫu nhiên ~16%
-  phải chống bằng URL mồi luôn 200 cộng retry trong rule. `experience.md` **§36**.
+- Lượt 12-12-2026 mở Khám phá + Chi tiết cho `novel-sound` (nguồn vòng trong máy `127.0.0.1:18921`, tệp thứ **28**, **45 398 B**): app
+  có `GET /api/v1/category` (**83 708 B**, **194** thể loại, `rule.dim` 4 nhóm) nên Khám phá dựng từ đúng danh mục
+  đó: **202** phần tử = **197** tab + **5** hàng nhóm, từ keyword chu Han luu dang percent-code de qua luat chu cam,
+  nhan tab tieng Viet co dau va DB giu nguyen. `recommend/homepage` bi loai vi **655 929 / 447 352 / 314 299 B** cho
+  **16** sach. Do may: **194/194** tab ra **10** sach, `offset=10`/`20` khong trung trang truoc, chuoi tron ven
+  Explore → Info → Toc **963** → Content **2 289 ky tu / 40 dong**. Man chi tiet co khoi **Sach lien quan**:
+  `ruleBookInfo.relatedBooks` phai la **mang JSON tinh** (3 module, `718` ky tu), boi app GSON-parse van ban rule nen
+  `@js:` bao `Expected BEGIN_ARRAY but was STRING`, va URL module chi thay binding `book` + `page`. Hai ham so moi tu
+  vong truoc van dung: khoi `@js:` nhan item JSON dang object chu khong phai chuoi nen URL dong phai noi rule; va
+  Legado lay `chapterUrl` truoc khi chay rule nen 500 ngau nhien ~16% phai chong bang URL moi luon 200 + retry trong
+  rule. `experience.md` **§36**.

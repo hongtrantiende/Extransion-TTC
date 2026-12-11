@@ -43,6 +43,15 @@ không nằm trong `ruleExplore` dù ở cạnh `exploreUrl` trong danh sách.
 `canReName`, `downloadUrls`, `relatedBooks`, `checkKeyWord` (không dùng ở đây).
 Khuôn an toàn: **khối CSS chung làm nhánh đầu**, `meta og:*` làm nhánh `||` sau cùng.
 
+**`relatedBooks` phải là MẢNG JSON TĨNH, không phải rule động.** App đọc trường này bằng GSON ngay trên văn bản
+rule, nên để `@js:` thì debug báo `Phân tích cấu hình sách liên quan relatedBooks thất bại - Expected BEGIN_ARRAY
+but was STRING at line 1 column 1` (đo máy 12-12, hai biến thể trả chuỗi JSON và trả mảng JS đều chết như nhau).
+Mỗi phần tử là `{key, title, url}`; biểu thức `{{ }}` trong `url` **có** được tính, nhưng lúc đó bối cảnh JS chỉ còn
+`book` (object) và `page` (number) - do nguyên văn trong cùng vòng đo, `baseUrl` ở đây là **bookSourceUrl** chứ không
+phải URL trang chi tiết, còn `result` = `null`, vì vậy mọi giá trị phải lấy từ `book.kind` / `book.author`.
+URL trong module được phân tích theo **ruleExplore** của nguồn, và sách hiện tại tự bị loại khỏi danh sách (đo: mỗi
+module **10** cuốn, lọc xong còn **9-10**).
+
 ## E. `ruleToc`
 `chapterList` (kiểu danh sách — xem 01 §B), `chapterName`, `chapterUrl` (**tuyệt đối**), `isVolume`, `nextTocUrl`,
 `formatJs`, `preUpdateJs`, `isVip`, `isPay`, `updateTime`.

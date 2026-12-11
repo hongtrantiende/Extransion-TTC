@@ -1,6 +1,6 @@
 # Book source Legado
 
-## Trạng thái (đo 12-12-2026, sau khi dựng mới `novel-sound` — nguồn thứ **28**, có **24** tab Khám phá)
+## Trạng thái (đo 12-12-2026, sau khi dựng mới `novel-sound` — nguồn thứ **28**, có **197** tab Khám phá + khối Sách liên quan)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
@@ -8,18 +8,18 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **28** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **508 529 B** |
-| Aggregate `sources.json` (root) | **518 758 B**, **28** phần tử |
+| Byte JSON `legado/books/*.json` | **544 304 B** |
+| Aggregate `sources.json` (root) | **552 368 B**, **28** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn (tĩnh trong file) | **1023** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **1225** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **880** (toàn bộ file JSON: **906**) |
-| Khối `@js:` | **286** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **280**) |
-| Nguồn dùng `exploreUrl` mảng JSON | **21/27** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
+| Khối `@js:` | **295** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
+| Nguồn dùng `exploreUrl` mảng JSON | **22/28** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **1023** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+Số **1225** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
 từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
 chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
 đăng nhập). Với hai nguồn này,
@@ -39,7 +39,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | Nhóm | Nguồn |
 |---|---|
 | `Tiếng Việt` (8) | damconuong, macthu, nmkl, truyenfull, webtruyenchu, wikicv, xtruyen, **truyendich** — `Tiếng Việt; truyendich`, dựng mới 11-12, Khám phá + Mục lục + Nội dung đi qua API JSON (`experience.md` §35) |
-| `Nội bộ` (1) | **novel-sound** — `Nội bộ; novel-sound`, dựng mới 11-12, thêm tab Khám phá 12-12; nguồn duy nhất không có domain: gọi HTTP API vòng trong máy `127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, sống được là nhờ app đó ở tiền canh (`experience.md` §36) |
+| `Nội bộ` (1) | **novel-sound** — `Nội bộ; novel-sound`, dựng mới 11-12, mở Khám phá + Chi tiết 12-12; nguồn duy nhất không có domain: gọi HTTP API vòng trong máy `127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, sống được là nhờ app đó ở tiền canh (`experience.md` §36) |
 | `Tiếng Trung` (4) | feixingwen, lcread, sto9, talebed |
 | `Video 18+` (3) | hentaiz, hentaivietsub, topxx |
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
@@ -64,7 +64,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 `sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
 (**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**). Ngày **09-12**
 mirror `sayhentai.json` (**5 838 B**, `customOrder` **10**, `bookSourceType` **2**) từ DB máy — nguồn đã chạy trên máy từ
-trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **508 529 B**.
+trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **544 304 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -674,7 +674,7 @@ Ba chỗ phải hiểu trước khi sửa:
 Toc **2**; Content **190** ảnh; Khám phá `Xem nhiều` **40**, `Manhwa` **40**, `Truyện Full` **40** — ba tab
 URL thật là `/?m_orderby=views&page=1`, `/genre/manhwa?page=1`, `/completed?page=1`. Sau khi `git add` file:
 `catalog.py build` in ra **26** book sources, `validate` → `OK: 0 errors, 0 warning(s)`,
-`sources.json` **518 758 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
+`sources.json` **552 368 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
 
 ### Dựng nguồn mới từ một site Next.js (`truyendich.me`, 11-12)
 
@@ -758,30 +758,40 @@ thực dụng: nguồn loopback kiểu này không đặt `checkKeyWord`, vì t�
   `/health?cid=<item_id>` (27 byte, vẫn 200 khi dính `?cid=` hay `#cid=`) — rồi chính `ruleContent` gọi lại endpoint
   thật tối đa **5** lần: với p ≈ 0,18 thì xác suất hỏng sau 5 lần còn ~0,03%.
 
-**Khám phá làm bằng tab từ khoá, không phải tab của app.** App có route khám phá thật (`/api/v1/recommend/homepage`)
-nhưng đo 12-12 thì mỗi trang nặng **296 179-702 352 ký tự**, sách lồng ba tầng
-(`$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`), `tab_type=5` và `8` không có `book_data`, và
-`next_offset` / `session_id` **không tồn tại ở mức `data`** — không có cursor phân trang rõ nên bỏ. Thay vào đó
-`exploreUrl` là mảng **27** phần tử: **24** tab từ khoá thể loại + **3** hàng chia nhóm (`THỂ LOẠI`, `CHỦ ĐỀ`,
-`BỘ LỌC`) theo đúng khuôn `style.layout_wrapBefore` / `layout_flexBasisPercent` của `truyendich`. Mỗi tab gọi lại
-chính đường tìm kiếm `search/fanqie` với `offset={{ (page - 1) * 10 }}`, payload ~16 KB. `ruleExplore` chép nguyên
-`ruleSearch` vì payload hai đường giống hệt nhau.
+**Khám phá lấy từ danh mục thật của app.** Vòng đầu chỉ đặt **24** tab từ keyword tự nghĩ vì thấy app "không có route
+thể loại"; dò lại toàn bộ `api v1` thì tìm ra `GET /api/v1/category` (**83 708 B**, `data = down_category + rule`,
+**194** thể loại với `id/name/dim/tag`, `rule.dim` = 4 nhóm chủ đề / vai trò / tình tiết, `rule.tab` = 4 bảng nam-nữ),
+dù `/api/v1/rank`, `/api/v1/categories`, `/api/v1/books/category` đều **404** và router khớp theo **tiền tố** (nên
+`.../category/books` cũng trả cây). Khám phá dựng lại thành mảng **202** phần tử: **197** tab + **5** hàng chia nhóm
+(`THỂ LOẠI` 54, `TÌNH TIẾT` 94, `NHÂN VẬT` 25, `KHÁC` 21, `BỘ LỌC` 3) theo đúng khuôn
+`style.layout_wrapBefore` / `layout_flexBasisPercent` của `truyendich`. Mỗi tab gọi lại chính đường tìm kiếm
+`search/fanqie` với `offset={{ (page - 1) * 10 }}`, payload ~16 KB. `ruleExplore` chép nguyên `ruleSearch` vì payload
+hai đường giống hệt nhau. Route `recommend/homepage` vẫn bị loại: **655 929 / 447 352 / 314 299 B** cho mỗi **16**
+sách, `tab_type=5` và `8` không có `book_data`, không có `next_offset` ở mức `data`.
 
 Hai ràng buộc giao nhau ở đây và chỉ nguồn này mới đụng: thể loại của trang Fanqie là **chữ Hán**, mà luật chữ cấm của
 lane (`legado/skill/references/08-repo-rules.md`) không cho phép ký tự U+3000-U+9FFF trong dòng thêm mới — nên từ khoá
 được lưu trong URL ở dạng **percent-code** (`query=%E7%8E%84%E5%B9%BB`), file nguồn vẫn **0** byte ngoài ASCII. Nhãn
 tab thì ngược lại, viết **tiếng Việt có dấu** (`Huyền Huyễn`, `Xuyên Không`, `Hào Môn`), và POST `/saveBookSource`
-giữ nguyên cả 27 nhãn — khác `twkan`, nơi `bookSourceName` chữ Hán bị DB thay bằng nhãn suy từ domain.
+giữ nguyên cả 202 nhãn — khác `twkan`, nơi `bookSourceName` chữ Hán bị DB thay bằng nhãn suy từ domain.
 
 **Số đo trên máy (qua cầu nối, 11-12 và 12-12).** Năm mốc: Search từ khoá `%E9%83%BD%E5%B8%82` → **10** sách;
 Info `6924945008017542158` → đủ tên/tác giả/thể loại/giới thiệu, `wordCount` "302,2 vạn chữ", chương mới nhất 1087;
 Toc **1 086**; Content **2 663 ký tự / 48 dòng**, giống hệt cả ba lần gọi; sách khác `7090084515149810718` →
-Toc **3 268**, Content **3 965 ký tự / 116 dòng**. Khám phá: **24/24** tab trả **10** sách (riêng tab Hoàn Thành
-**9**), `has_more=true`, `offset=10` và `offset=20` không trùng tập trước (`same1=false, dup1=false`); ba chuỗi
+Toc **3 268**, Content **3 965 ký tự / 116 dòng**. Khám phá: **194/194** tab thể loại trả **10** sách (**1 940** sách, 0 tab rỗng),
+`has_more=true`, `offset=10` và `offset=20` không trùng tập trước (`same1=false, dup1=false`); 5 tab chấm ở cả 5 nhóm
++ trang sâu ra **29** lượt **10** sách và **1** lượt **0**; Chi tiết có khối **Sách liên quan** (`ruleBookInfo.relatedBooks`
+là **mảng JSON tĩnh** 3 module, **718 ký tự / 729 byte**): **9/9** lượt module trả **10** sách, lọc sách đang xem còn
+**9-10**, **0** exception. Ba ràng buộc của trường này chỉ máy thật mới lộ — để `@js:` thì GSON báo
+`Expected BEGIN_ARRAY but was STRING`; trong URL module chỉ có binding `book` và `page` (còn `baseUrl` = bookSourceUrl,
+`result` = `null`); route `books/{id}/related` trả **93 B** rỗng nên module phải dựng bằng search. `kind` chuyển sang
+khối `@js:` đọc thẳng body qua `result` (đỡ 1 request ~18 KB mỗi sách) và ra **8 nhãn / 62 ký tự**, **6 / 55**, **5 / 46**
+trên ba sách đo; số module chốt bằng phân bố nhãn đo trên **24** sách (1:5, 2:7, 3:3, 4:4, 5:4, 6:1) chứ không đoán; ba chuỗi
 trọn vẹn Explore → Info → Toc → Content: tab Huyền Huyễn **10** → **963** chương → **2 289 ký tự / 40 dòng**, tab Đô Thị
 **10** → **1 086**, tab Hoàn Thành **9** → sách đầu chỉ **1** chương mà Content vẫn chạy. Harness offline: Node
-**36/36**, Python **46/46**. DB máy sau khi đo: **7** nguồn / **165 162 B**, **0** dòng probe. File **9 623 B**,
-**19** khoá, **6** khối `@js:`, `customOrder` **104**. `experience.md` §36.
+**58/58**, Python **63/63**. DB máy sau khi đo: **7** nguồn / **238 592 B** payload GET, **0** dòng probe
+(xoá **17** dòng `PROBE-DELETE` bằng `POST /deleteBookSources` với mảng object đầy đủ). File **45 398 B**,
+**19** khoá, **7** khối `@js:`, `exploreUrl` **32 060 B**, `customOrder` **104**. `experience.md` §36.
 
 ## Aggregate
 

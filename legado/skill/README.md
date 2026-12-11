@@ -9,13 +9,13 @@ sau `eac542e88`): **9** tệp `references/01`–`08` và `references/11`, `templ
 `experience.md` (bản gốc đánh số §24–§25) kèm hai dòng mục lục, và §6 của hub viết lại theo số đo mới. Có **4** chỗ cố ý
 không đụng vì là chữ riêng của repo này: `references/09`, `references/10`, `creation/`, `devtools/`.
 
-**27 file / 392 649 B** (đo `git ls-files` + `wc -c`, 09-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
+**27 file / 400 736 B** (đo `git ls-files` + `wc -c`, 09-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
 
 | Phần | File | Byte | Dùng khi |
 |---|---:|---:|---|
-| `SKILL.md` | 1 | 13 117 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
-| `experience.md` | 1 | 195 905 | Nhật ký bài học §1–§36 theo khuôn §0; mục kế tiếp là **§37** |
-| `references/01`–`11` | 11 | 113 276 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
+| `SKILL.md` | 1 | 13 212 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
+| `experience.md` | 1 | 200 748 | Nhật ký bài học §1–§36 theo khuôn §0; mục kế tiếp là **§37** |
+| `references/01`–`11` | 11 | 116 425 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
 | `templates/` | 6 | 10 116 | Khuôn: bảng expectation, `explore-tabs.json`, `harness_rule.py`, 3 khuôn `@js:` |
 | `creation/` | 3 | 31 283 | Cú pháp rule chi tiết: `css` / `xpath` / `json` / `@js:` / `\|\|` / `&&`, các mục trong "Sửa nguồn sách", `reference.md`, `examples.md` |
 | `devtools/` | 4 | 20 996 | Kết nối máy thật: dịch vụ web HTTP `1122`, WebSocket debug `1123`, POST `/saveBookSource`, script `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1` |
@@ -24,7 +24,7 @@ Ngoài folder skill, lượt 09-12 thêm **`legado/fixtures/`** — 4 file / **7
 nối (`wikicv`, `lcread`, `hentaiz`, `damconuong`), chép từ `.qoder/sources/fixtures/` của bản gốc; xem ghi chú ở
 `references/06-device-bridge.md` §F.
 
-Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 332 414 B**; bản gốc ở `novela-md3` là **19
+Riêng phần kit (hub + nhật ký + references + templates) là **19 file / 340 501 B**; bản gốc ở `novela-md3` là **19
 file / ~174 600 B** — lệch nhau vì bản này có bảy mục nhật ký không có ở bản gốc: §24 (audio), §25 (video), §26 (nguồn
 video Hoa), §27–§28 (sắp xếp khi tìm kiếm), §29 (khám phá cho `twkan`), §30 (Việt hoá `alicesw-com`), §31 (form đăng nhập
 + chip trạng thái `sangtacviet`); §32–§33 thì ngược lại, chép từ chính bản gốc; §35 (ba lỗi chỉ máy thật mới lộ, `truyendich`) và §36 (nguồn vòng
@@ -85,7 +85,7 @@ Bảng đối chiếu khi gặp đường dẫn gốc trong chữ:
 | `.qoder/skills/legado-source-kit/` | `legado/skill/` (hub, `experience.md`, `references/`, `templates/`) |
 | `.qoder/skills/legado-source-creation/` | `legado/skill/creation/` |
 | `.qoder/skills/legado-source-devtools/` | `legado/skill/devtools/` |
-| `.qoder/sources/*.json` (book source) | `legado/books/` — **28** JSON / 508 529 B |
+| `.qoder/sources/*.json` (book source) | `legado/books/` — **28** JSON / 544 304 B |
 | `.qoder/sources/*rss*.json`, `sources.json` | `legado/rss/` — **2** JSON + aggregate (4 file / 40 282 B) |
 | `.qoder/sources/fixtures/<nguon>/` | `legado/fixtures/<nguon>/` — **4** file / 7 830 B |
 | `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md`, `api.md`, `app/src/...` | **không copy sang đây** — đọc bản gốc trên GitHub |

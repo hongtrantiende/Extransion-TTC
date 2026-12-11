@@ -571,3 +571,31 @@ This document records the architectural decisions made during development.
   diacritics survive `POST /saveBookSource` intact, so tab labels can be localised while Chinese labels cannot;
   (3) a loopback source inherits the host app's lifecycle, so the app-in-foreground condition has to be written into
   `bookSourceComment` and `checkKeyWord` must stay unset.
+### Decision (follow-up same day): rebuild Explore from the real category route and add relatedBooks
+
+- **Context**: the 12-12 morning pass concluded "no category or ranking endpoint exists at all" from a handful of
+  guessed paths. That conclusion was wrong: `GET /api/v1/category` answers **83 708 B** and `data` carries
+  `down_category` with exactly **194** real categories plus a `rule` block. The screen the user pointed at also
+  showed a related-books block the source did not fill.
+- **Decision**: generate `exploreUrl` from the **194** fetched categories (grouped by `rule.dim` into **4** divider
+  rows of **54/94/25/15/4/2**) instead of hand-picked keywords, and add `ruleBookInfo.relatedBooks` as a **static
+  JSON array of 3 modules** (category / author / tag) whose URLs are built from the `book` binding.
+- **Deliberately not done**: dropped the 4th module (second tag) after measuring the tag-count histogram over 24
+  detail payloads (**1:5, 2:7, 3:3, 4:4, 5:4, 6:1**) - only 12/24 books have a third tag, so a tag2 row is dead more
+  often than not. `/api/v1/books/{id}/related` returned **93 B** (empty) and `rank` / `categories` /
+  `books/category` are **404**, so modules must be synthesised from search.
+- **Outcome**: file **9 623 B** -> **45 398 B**, still **19** keys, `@js:` blocks **6** -> **7**, `exploreUrl`
+  **32 060 B**, **202** entries = **197** tabs + **5** group rows, **202** distinct labels, NFC-stable,
+  **0 bytes outside ASCII**. `relatedBooks` is **718 chars / 729 bytes**. `kind` no longer costs an extra request:
+  it is one pure `@js:` block reading the detail body, measured **8 labels / 62 chars**, **6 / 55**, **5 / 46** on
+  three books. Device measurement: **194/194** tabs x **10** books = **1 940**, and 3 books x 3 modules = **9/9**
+  returns of 10 books with **0** exceptions and **0** relatedBooks errors; Explore chain **29** returns of 10 books,
+  **1** empty, **0** failure. Offline harnesses now Node **58/58** and Python **63/63**. Device DB back to
+  **7 sources / 238 592 B** after deleting **17** probe rows; the `novel-sound` row is **45 307 B**.
+- **Reusable laws**: (1) never conclude a route is missing from a guessed-path probe - list the router's prefix
+  surface first; (2) `relatedBooks` is parsed as an array by Gson, so any string form fails with
+  `Expected BEGIN_ARRAY but was STRING` and dynamic logic has to move into the `{{ }}` of each module URL;
+  (3) inside those URLs `book` and `page` are usable bindings, `result` is null and `baseUrl` is `bookSourceUrl`
+  (`java.get(baseUrl)` therefore fetches the source root, not the detail body); (4) `||` binds looser than `&&`, so
+  `a||b&&@js:` silently skips the JS whenever `a` is truthy; (5) prefer the field that is actually trustworthy
+  (`creation_status` 4/1) over the one that is always constant (`is_platform_ongoing`).

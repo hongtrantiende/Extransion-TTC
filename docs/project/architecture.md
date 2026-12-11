@@ -48,25 +48,29 @@ Legado tách thành `.agents/skills/legado-source-kit|creation|devtools/`. `memo
 nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo file này.
 
 Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
-dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 392 649 B**, `experience.md` đã tới **§35**
+dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 400 736 B**, `experience.md` đã tới **§35**
 (mục kế tiếp **§36**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
-cả lane `legado` = **65 file / 977 319 B**; cả repo = **93 file / 55 808 052 B** (đo `git ls-files` + `wc -c`).
+cả lane `legado` = **65 file / 1 021 288 B**; cả repo = **93 file / 55 894 017 B** (đo `git ls-files` + `wc -c`).
 
 Số đo lại 10-12-2026: thêm lane tài liệu `docs/phim` = **2 file / 63 979 B** (`chong-cao-nguon-phim.md` 10 lớp chống
 cào nguồn phim, `bang-va-hien-trang.md` bảng vá hiện trạng 16 mục đo thụ động phía client); repo có **4** folder trong
-`docs/` (`project/`, `legado/`, `phim/` + `README.md`); `docs/` = **8 file / 179 730 B**; `legado/` không đổi ở
-**65 file / 977 319 B**; cả repo = **93 file / 55 808 052 B**. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
+`docs/` (`project/`, `legado/`, `phim/` + `README.md`); `docs/` = **8 file / 181 774 B**; `legado/` không đổi ở
+**65 file / 1 021 288 B**; cả repo = **93 file / 55 894 017 B**. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
 Số đo lại 11-12-2026: thêm một book source dựng mới `legado/books/truyendich.json` (**12 188 B**, 27 tab khám phá
-theo API JSON, đã đo đủ năm mốc trên máy thật); `legado/books` = **28 file / 508 529 B** JSON, `sources.json` =
+theo API JSON, đã đo đủ năm mốc trên máy thật); `legado/books` = **28 file / 544 304 B** JSON, `sources.json` =
 **27** phần tử, `legado/` = **65 file**, repo = **93 file**; `experience.md` thêm **§35** về ba lỗi chỉ máy thật
 mới lộ. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
-Số đo lại 12-12-2026: thêm book source dựng mới `legado/books/novel-sound.json` (**9 623 B**, **19** khoá, **6** khối
-`@js:`, **27** phần tử Khám phá) — nguồn đầu tiên trong kho không fetch web mà gọi HTTP API vòng trong máy
-`127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, đã đo đủ năm mốc trên máy 11-12 và chuỗi Khám phá hoàn
-chỉnh 12-12; `legado/books` = **28** JSON, `sources.json` = **28** phần tử, `experience.md` thêm **§36**. Cây ở trên
-vẫn không sửa vì ràng buộc glyph khung.
+Số đo lại 12-12-2026: bổ sung vòng hai cho book source `legado/books/novel-sound.json` — file lớn từ **9 623 B**
+lên **45 398 B**, vẫn **19** khoá nhưng **7** khối `@js:` và Khám phá tăng từ **27** phần tử lên **202** phần tử
+(**197** tab + **5** hàng nhóm), dựng từ đúng **194** thể loại mà `GET /api/v1/category` trả về (**83 708 B**, kiểm
+bằng máy: **194/194** tab mỗi tab **10** sách). Màn Chi tiết thêm field `ruleBookInfo.relatedBooks` — mảng JSON tĩnh
+**3** module (**718 ký tự**) vì cầu nối báo `Expected BEGIN_ARRAY but was STRING` khi để chuỗi động, và `kind` đổi sang
+một khối `@js:` đọc thẳng body. Nguồn đầu tiên trong kho không fetch web mà gọi HTTP API vòng trong máy
+`127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, đã đo đủ năm mốc trên máy 11-12 và hai chuỗi Khám phá +
+Chi tiết hoàn chỉnh 12-12; `legado/books` = **28** JSON, `sources.json` = **28** phần tử, `experience.md` thêm **§36**.
+Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
 ## Data flow
 

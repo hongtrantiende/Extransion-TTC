@@ -19,10 +19,17 @@ Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
 - Kiểm tra số đo: mỗi tab phải ra **đúng số thẻ như HTML** (Feixingwen **16** thẻ/tab = 3 `div.book_list_img li`
   + 13 `div.CGsectionTwo-right-content-unit`; 12/12 tab = **192** thẻ, ~6 s).
 - **Site (hoặc app) không có route thể loại / bảng xếp hạng** thì tab vẫn dựng được: cho mỗi tab **gọi lại chính
-  đường tìm kiếm** với một từ khoá cố định, `ruleExplore` chép nguyên `ruleSearch`. Đo `novel-sound` 12-12:
-  **24** tab từ khoá × ~16 KB = mỗi tab **10** sách, phân trang thật; route thật của app
-  (`recommend/homepage`) bị loại vì **296 179-702 352 ký tự**/trang, sách lồng ba tầng và không có cursor.
-  Tab kiểu này **phải** có cả hai: số sách mỗi tab và phép so sánh trang 1 với trang 2.
+  đường tìm kiếm** với một từ khoá cố định, `ruleExplore` chép nguyên `ruleSearch`. Đo `novel-sound` 12-12: vòng đầu
+  tưởng app không có route thể loại nên chỉ đặt **24** từ khoá tự nghĩ; dò lại toàn bộ `api v1` mở trên cổng loopback
+  thì tìm thấy `GET /api/v1/category` (**83 708 B**, `data = down_category + rule`, **194** thể loại, mỗi mục có
+  `id/name/dim/tag`, `rule.dim` chia **4** nhóm chủ đề / vai trò / tình tiết, `rule.tab` chia nam-nữ), nên dựng lại
+  thành **197** tab + **5** hàng nhóm = **202** phần tử, **194/194** tên thể loại đều trả **10** sách (**1 940** sách,
+  0 tab rỗng), payload chỉ ~16 KB/tab. Route `recommend/homepage` vẫn bị loại: **655 929 / 447 352 / 314 299 B** cho
+  mỗi **16** sách và không có `next_offset` ở mức `data`.
+- **Đừng tin "không có route" khi chưa liệt kê hết cổng**: ở đây đúng là không có `/api/v1/rank`,
+  `/api/v1/categories`, `/api/v1/books/category` (đều **404**), nhưng `/api/v1/category` thì có, và router khớp theo
+  **tiền tố** nên `/api/v1/category/books?...` vẫn trả lại đúng cây thể loại - nghĩa là thử một đường rồi kết luận sẽ
+  bỏ sót. Tab kiểu từ khoá **phải** có cả hai số: số sách mỗi tab và phép so sánh trang 1 với trang 2.
 
 ## B. Phân trang
 

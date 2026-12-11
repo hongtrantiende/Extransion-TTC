@@ -47,14 +47,14 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Số hiện tại (đo 10-12, sau lượt thêm `docs/phim/`; nền 09-12: đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách
   `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
   `sayhentai` từ DB máy): `legado/` **65 file /
-  977 319 B**, `docs/` **8 / 179 730 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  11 186 B**, `memory/` **4 / 144 839 B**; cả repo **93 file / 55 808 052 B**
+  1 021 288 B**, `docs/` **8 / 181 774 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  11 519 B**, `memory/` **4 / 150 733 B**; cả repo **93 file / 55 894 017 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
-- Nguồn hiện có: **28** book source = **1050** tab khám phá tĩnh, **880** chỗ `{{page}}` trong
-  `exploreUrl` (toàn file **906**), **292** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
+- Nguồn hiện có: **28** book source = **1225** tab khám phá tĩnh, **880** chỗ `{{page}}` trong
+  `exploreUrl` (toàn file **906**), **295** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
   (định nghĩa
   số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`). `sources.json` root
-  **518 758 B / 28 phần tử**.
+  **552 368 B / 28 phần tử**.
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -62,10 +62,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (65 file / 977 319 B, đo lại 09-12)
-  skill/                     27 file / 392 649 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (65 file / 1 021 288 B, đo lại 09-12)
+  skill/                     27 file / 400 736 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
-  books/                     28 book source <slug>.json + README (508 529 B JSON)
+  books/                     28 book source <slug>.json + README (544 304 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/, phim/)
@@ -102,7 +102,9 @@ Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/
 - Nguồn `novel-sound` là ngoại lệ duy nhất không fetch web: nó gọi HTTP API vòng trong máy `127.0.0.1:18921` của
   app khác đang chạy trên thiết bị, nên chỉ đo được trên máy thật và chỉ sống khi app kia ở tiền canh; từ khoá
   Tìm kiếm và Khám phá phải là chữ Hán nên lưu trong URL ở dạng percent-code (luật chữ cấm vẫn thoả, file 0 byte
-  ngoài ASCII). Xem `legado/skill/experience.md` §36.
+  ngoài ASCII). Danh mục Khám phá lấy từ `GET /api/v1/category` (**194** thể loại, **202** phần tử `exploreUrl`), còn
+  màn chi tiết dùng `ruleBookInfo.relatedBooks` — trường này **phải** là mảng JSON tĩnh vì app GSON-parse nguyên văn
+  văn bản rule, và URL module chỉ nhìn thấy binding `book` + `page`. Xem `legado/skill/experience.md` §36.
 - Sau khi có nguồn: sửa file trong `legado/books/` rồi chạy `python3 scripts/catalog.py build` để sinh
   `sources.json`, validate, test import/tìm kiếm/toc/chap trước khi publish.
 - `sources.json` root là array object, không phải array URL; không sửa tay.

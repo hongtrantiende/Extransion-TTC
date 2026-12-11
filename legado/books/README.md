@@ -17,17 +17,17 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 12-12-2026, sau khi dựng thêm `novel-sound` — nguồn thứ **28** kèm **24** tab Khám phá; trước đó 11-12 `truyendich`, 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
+## Trạng thái hiện tại (đo 12-12-2026, sau khi dựng thêm `novel-sound` — nguồn thứ **28** kèm **197** tab Khám phá (202 phần tử); trước đó 11-12 `truyendich`, 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
 
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **28**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **508 529 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **1050** |
+| Byte JSON trong folder | **544 304 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **1225** |
 | Chỗ `{{page}}` cộng dồn | **906** |
-| Khối `@js:` cộng dồn | **292** |
+| Khối `@js:` cộng dồn | **295** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **22/28** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **518 758 B**, **28** phần tử |
+| `sources.json` root | **552 368 B**, **28** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **4**, `Video 18+` **3**,
@@ -141,7 +141,7 @@ Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31);
 `sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**. Ngày **11-12** thêm file thứ **27**: `truyendich.json` (**12 188 B**), nguồn mới dựng từ đầu, không phải mirror.
-Ngày **12-12** thêm file thứ **28**: `novel-sound.json` (**9 623 B**) — file đầu tiên trong kho **không fetch web**,
+Ngày **12-12** thêm file thứ **28**: `novel-sound.json` (**45 398 B**, `exploreUrl` **32 060 B**, **7** khối `@js:`) — file đầu tiên trong kho **không fetch web**,
 mà gọi HTTP API vòng trong máy của một app đọc truyện khác đang chạy trên chính thiết bị đó.
 
 **`novel-sound` là nguồn vòng trong máy đầu tiên (`127.0.0.1:18921`, 11-12 → 12-12).** Nó không có domain nào cả: `bookSourceUrl` là một cổng loopback, nên mọi khảo sát và đo đều phải chạy trên điện thoại qua cầu nối, và nó mang một **điều kiện sống** mà không nguồn nào khác có: app kia phải đang ở tiền canh. Ba chữ ký cổng đã đo: refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` lúc **4 520 ms** (timeout đặt 9 000) và **20 047 ms** (timeout đặt 40 000) = app bị Android đóng băng khi ở nền; **200** = tiền canh. Bốn đường đọc (`search/fanqie`, `books/{id}`, `books/{id}/directory`, `chapters/{item_id}`) mở cho mọi client vòng trong máy, không cần mã năng lực; mục lục trả **toàn bộ chương trong một request** (đo 1 086 / 3 268 / 4 193 / 3 680) nên `nextTocUrl` để trống; nội dung là văn bản thuần (`crypt_status=2`, `text_type=1`) nên không cần giải mã.
