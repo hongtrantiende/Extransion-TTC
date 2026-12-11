@@ -1,25 +1,25 @@
 # Book source Legado
 
-## Trạng thái (đo 09-12-2026, sau khi mirror `sayhentai` từ DB máy — nguồn thứ **26**)
+## Trạng thái (đo 11-12-2026, sau khi dựng mới `truyendich` — nguồn thứ **27**)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **26** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **486 718 B** |
-| Aggregate `sources.json` (root) | **496 975 B**, **26** phần tử |
+| Book source hợp lệ | **27** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **498 906 B** |
+| Aggregate `sources.json` (root) | **509 425 B**, **27** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn (tĩnh trong file) | **996** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **854** (toàn bộ file JSON: **879**) |
-| Khối `@js:` | **276** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **270**) |
-| Nguồn dùng `exploreUrl` mảng JSON | **20/26** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **1023** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **880** (toàn bộ file JSON: **906**) |
+| Khối `@js:` | **286** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **280**) |
+| Nguồn dùng `exploreUrl` mảng JSON | **21/27** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **996** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+Số **1023** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
 từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
 chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
 đăng nhập). Với hai nguồn này,
@@ -28,7 +28,7 @@ mỗi lần màn Khám phá tải là một lần chạy JS, nên số tab **kh�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (26 file)
+legado/books/<slug>.json     source đang dùng (27 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -38,7 +38,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 
 | Nhóm | Nguồn |
 |---|---|
-| `Tiếng Việt` (7) | damconuong, macthu, nmkl, truyenfull, webtruyenchu, wikicv, xtruyen |
+| `Tiếng Việt` (8) | damconuong, macthu, nmkl, truyenfull, webtruyenchu, wikicv, xtruyen, **truyendich** — `Tiếng Việt; truyendich`, dựng mới 11-12, Khám phá + Mục lục + Nội dung đi qua API JSON (`experience.md` §35) |
 | `Tiếng Trung` (4) | feixingwen, lcread, sto9, talebed |
 | `Video 18+` (3) | hentaiz, hentaivietsub, topxx |
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
@@ -63,7 +63,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 `sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
 (**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**). Ngày **09-12**
 mirror `sayhentai.json` (**5 838 B**, `customOrder` **10**, `bookSourceType` **2**) từ DB máy — nguồn đã chạy trên máy từ
-trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **486 718 B**.
+trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **498 906 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -673,7 +673,57 @@ Ba chỗ phải hiểu trước khi sửa:
 Toc **2**; Content **190** ảnh; Khám phá `Xem nhiều` **40**, `Manhwa` **40**, `Truyện Full` **40** — ba tab
 URL thật là `/?m_orderby=views&page=1`, `/genre/manhwa?page=1`, `/completed?page=1`. Sau khi `git add` file:
 `catalog.py build` in ra **26** book sources, `validate` → `OK: 0 errors, 0 warning(s)`,
-`sources.json` **496 975 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
+`sources.json` **509 425 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
+
+### Dựng nguồn mới từ một site Next.js (`truyendich.me`, 11-12)
+
+Nguồn thứ **27** của lane, làm từ đầu chứ không mirror từ DB máy. Site chạy Next.js App Router sau Cloudflare,
+SSR, **không** có `__NEXT_DATA__` — nên muốn lấy gì phải hoặc đọc HTML, hoặc tìm endpoint mà chính JS của trang gọi.
+
+**Tìm kiếm** đọc HTML: `/tim-kiem?q=<key>&page={{page}}`, thẻ sách là `a.group.flex-col[href^='/doc-truyen/']`
+(**24** thẻ cho `pho la`, phân trang thật). **Khám phá** thì không: `/danh-sach/<x>` và `/the-loai/<x>` **bỏ qua
+`?page`** — đo trực tiếp, trang 1 và trang 2 trả lại đúng cùng 10 thẻ đầu, site nạp tiếp bằng cuộn vô hạn phía
+client. Đọc chunk `app/the-loai/[slug]/page-9a442751c3c23d59.js` thấy hai endpoint nó gọi:
+
+- `/api/lists/<danh-sach>?page={{page}}&size=40` cho 6 bảng (`truyen-hot`, `truyen-moi`, `truyen-full`,
+  `truyen-dich`, `truyen-convert`, `truyen-dich-ai`)
+- `/api/categories/<the-loai>?page={{page}}&size=40` cho 20 thể loại (`tien-hiep` total **2029**, `kiem-hiep`
+  **481**, `dam-my` **245**, `bach-hop` **109**; `size=100` vẫn được tôn trọng)
+
+Mỗi item có `slug/title/author/status/image_url/latest_chapter_number/editions[].description`, nên 26 tab Khám phá
+đổi sang JSON là thẻ danh sách **tự nhiên có** tác giả, trạng thái và giới thiệu — ba thứ card HTML không hề có.
+**Mục lục** cũng buộc phải đi qua API: trang sách chỉ render **56** link chương (6 mới nhất + 50 đầu) cho truyện
+**2454** chương, endpoint `/api/novels/<slug>/chapters?page=N&size=S` với `size` tối đa **200** (500 là `422`),
+và `ruleToc.nextTocUrl` sinh nốt các trang còn lại từ `total`/`size` rồi trả rỗng khi hết.
+
+**Ba chỗ phải trả giá bằng số đo trên máy thật**, offline không lộ:
+
+1. **`kind` là trường nhiều giá trị.** App đưa cả **danh sách** vào `@js:` cho `ruleExplore.kind`, nên
+   `String(result)` ra `[ongoing]` và phép so sánh chuỗi bao giờ cũng sai — tab vẫn ra sách nhưng chip thể loại
+   rỗng. Rule phải lấy phần tử đầu của list trước khi so.
+2. **Giá trị header phải là chuỗi thật.** `java.get(url, headers)` của fork trả **Response** (gọi `.body()`),
+   `java.get(url)` một tham số trả chuỗi; nhưng nếu giá trị header được nối bằng `+` (`B+'/'`) thì Rhino giữ nó
+   là `ConsString` và ném `ClassCastException` khi nhét vào Map. Vì cả hai nhánh rơi đều nằm trong `try/catch`,
+   hậu quả là **im lặng**: chương chưa dịch AI trả "nội dung trống" dù bản Convert có **12 392** ký tự. Sau khi
+   ép `String()` từng giá trị thì đo lại trên máy: chạy đúng.
+3. **`wordCount` chứa dấu phân cách nghìn.** Trang sách in `2,454`, app tách dấu phẩy thành **hai chip** "2" và
+   "454" ngay dưới tên truyện. Vá bằng `##,##` — đúng **3** segment (`rule##match##replacement`), không có cặp
+   `##` cuối, theo `experience.md` §9 mục 5.
+
+**Cửa chống bot, ghi lại để đừng đi đâu mất công:** sau vài chục request từ một IP, chapter API trả
+`trust_challenge=verify_now` kèm `content` rỗng, còn HTML chương thì chèn khối `div.mystic-cipher` (ký tự tượng
+hình cổ Ai Cập hardcode trong bundle) và bỏ trống `#original-content-tab` — đo trên máy ở chương **863**
+`pho-la-chi-chu`: convert **565 B** content rỗng, HTML **70 711 B** nhưng vùng nội dung chỉ còn **29** ký tự.
+Đó là cửa xác thực (Turnstile), nguồn **không** vượt và **không** giải captcha; chỉ giảm tốc
+(`concurrentRate` `1/900`, `enabledCookieJar` true) và để `ruleContent` rơi AI → convert → HTML → trả rỗng.
+Đặc biệt **không** gọi `/api-stream/translate-ai`: đó là endpoint *khởi động* việc dịch theo yêu cầu, tốn tiền,
+có quota `429` và đòi `chapter_token` — nguồn này chỉ đọc.
+
+**Số đo 5 mốc trên máy (11-12, qua cầu nối):** Search `pho la` **24** sách → Info `tu-bao-tien-bon` đủ
+tên/tác giả/thể loại/giới thiệu, **2153 chữ** → Toc **2454** chương qua **13** trang API → Content chương 1
+`co-chan-nhan` bản convert **12 392** ký tự sạch thẻ → Khám phá `kiem-hiep` trang 1 **40** thẻ, trang 2 trả
+`Hỗn Độn Thiên Đế Quyết` (khác hẳn trang 1). File **12 188 B**, **21** khoá, **27** tab, **10** khối `@js:`,
+**0** ký tự cấm; harness offline **43** phép (Node) + **29** phép (Python).
 
 ## Aggregate
 

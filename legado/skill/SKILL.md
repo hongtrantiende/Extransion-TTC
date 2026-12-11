@@ -91,7 +91,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 8. Scan `git diff -U0` (0 CJK, 0 emoji, 0 ký tự vô hình), commit ASCII, push **6 nhánh** của repo app
    (`qoder/general-session-kawwbj` + `upgrade/3.26.31/.32/.33/.33-936e786/.34`), `DeliverArtifacts` file nguồn.
 
-## 6. Con số hiện tại (đo 05-12-2026, cập nhật 09-12-2026 sau lượt sync một chiều từ bản gốc)
+## 6. Con số hiện tại (đo 05-12-2026, cập nhật 09-12-2026 sau lượt sync một chiều từ bản gốc, cập nhật 11-12-2026 sau lượt dựng nguồn mới)
 
 - **23** tệp JSON trong `.qoder/sources/` của repo gốc = **21** `BookSource` (trong đó 1 bản `*.pristine.json` để
   đối chiếu) + **2** `RssSource` — số của repo gốc, còn lane ở repo này lớn hơn, xem bullet cuối.
@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **179 728 B**, **34** heading (`## 0`, `## 0.1`, `## 1`…`## 34`, không có §20–§21) — mục kế
-  tiếp là **§35**, ghi theo khuôn §0.
-- Tổng byte folder: **362 237 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **341 241 B** / **23** file; `references/` **11** file = 101 139 B (đo 09-12 bằng tổng `stat -c %s`
+- `experience.md`: **185 902 B**, **35** heading (`## 0`, `## 0.1`, `## 1`…`## 35`, không có §20–§21) — mục kế
+  tiếp là **§36**, ghi theo khuôn §0.
+- Tổng byte folder: **372 599 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **351 603 B** / **23** file; `references/` **11** file = 104 569 B (đo 09-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,5 +118,11 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **26** JSON / **486 718 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **27** JSON / **498 906 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
+- Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
+  **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,
+  nội dung là chuỗi rơi JSON AI -> `?edition_type=convert` -> HTML. Năm mốc đo trên máy thật: search **24** sách,
+  info **2454 chữ**, toc **2454** chương qua **13** trang API, content **12 392 ký tự**, explore **40** thẻ mỗi tab
+  và phân trang thật. Ba lỗi chỉ máy thật mới lộ đã ghi thành `experience.md` **§35** và ba luật mới vào
+  `references/01` §B, `references/02` §C, `references/05` §B.

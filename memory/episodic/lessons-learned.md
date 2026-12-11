@@ -630,3 +630,27 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
   `POST /deleteBookSources` (17 / 764150 B - byte-identical to the baseline). The delete body must be the **full
   object array** re-fetched from `GET /getBookSource?url=...`; a hand-made short object is not what that endpoint
   expects.
+## 2026-12-11
+### Three silent failures that only a real device exposes when a source is built against a Next.js JSON API
+- **First finding**: inside `@js:` a value that came from a JSON array is a **Java List**, not a string. Device log
+  for `ruleExplore.kind` read `K=[[ongoing]] t=object` while `intro` on the *same* item and same rule shape read
+  `C=[/anh-bia/...] t=string`. Any string comparison against it is false forever, so the genre chip on every
+  explore card was empty with no error anywhere. Fix pattern: `if (result && typeof result.size === 'function')
+  v = String(result.get(0));` before using it.
+- **Second finding**: a fall-through chain wrapped in `try/catch` can die completely silently. `curl` of the convert
+  edition returned 12 392 clean characters, the app returned nothing. The header object built with `+` produced
+  Rhino `ConsString` values, `java.get(url, headers)` threw `ClassCastException` when filling Jsoup's
+  `Map<String,String>`, and the `catch` swallowed it - the visible symptom was "empty content", which we first
+  blamed on the anti-bot gate. Fixes: wrap **every** header value in `String()`, and `java.log('catch ' +
+  String(e))` inside every `catch`. This also re-confirmed §34: `java.get(u, headers)` returns a Jsoup
+  `Connection.Response` (needs `.body()`), `java.get(u)` one-arg returns an empty string.
+- **Third finding**: SSR list pages that ignore `?page` are invisible to an offline harness whose fixture is page 1.
+  Measured: `/danh-sach/*` and `/the-loai/*` returned the identical `bookUrl` set for page 1 and page 2, while
+  `/api/lists/truyen-hot?page=1&size=2` starts with "Tu Bao Tien Bon" and page 2 starts with "Hon Don Thien De
+  Quyet". Tab byte-count is not evidence of pagination; a diff of two pages is.
+- **Small but real**: the site prints the chapter count with a thousands separator (`2,454`), and the app renders
+  that as **two** chips, "2" and "454". One `##,##` filter (three segments, see §16) fixed it; verified on two
+  books (2454 and 2153, both matching the real table of contents length).
+- **Process lesson**: the rule "a source is untested until five milestones are measured on the device" paid for
+  itself again. Every one of the three bugs above survived two offline harnesses (43 Node assertions, 29 Python
+  assertions) and only showed up on the phone bridge.

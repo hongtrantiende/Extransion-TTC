@@ -26,6 +26,11 @@ Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
   để app không tải lặp vô hạn.
 - Site có tổng số trang in trong HTML thì parse con số đó rồi sinh danh sách URL, nối bằng `\n` (một chuỗi).
 - Tab **không phân trang** (danh sách ngắn): đừng nhét `{{page}}` — sẽ request trang 2 trống và app báo nguồn chết (§15).
+- **Phải đo `?page=2` trên chính trang HTML trước khi viết tab.** Site Next.js render SSR nhưng bộ lọc
+  `?page` có thể nằm ở tầng client: gửi trang 2 vẫn trả **cùng tập** `bookUrl` với trang 1 (`truyendich.me`
+  11-12, cả `/danh-sach/*` lẫn `/the-loai/*`). Harness offline không bắt được ca này vì fixture chỉ có trang 1.
+  Cách tìm đường thật: grep chunk JS của trang (`app/the-loai/[slug]/page-*.js`) lấy `baseURL`/`fetch` →
+  `/api/lists/...?page=&size=`, `/api/categories/<slug>?page=&size=`. Tab trỏ vào API, rule explore đổi sang JSON.
 
 ## C. `searchUrl` và `checkKeyWord`
 

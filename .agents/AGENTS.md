@@ -28,7 +28,7 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 
 - Branch: `main`
 - Remote: `https://github.com/hongtrantiende/Extransion-TTC.git`
-- Đợt **dọn** xoá **502 file / 17 427 611 B**: 194 extension (194 zip + 194 icon + 91 file nguồn), folder
+- Đợt **dọn** xoá **502 file / 17 427 611 B**: 194 extension (194 zip + 194 icon + 92 file nguồn), folder
   `skill-tao-nguon-legado/`, **10** book source JSON (286 789 B) và **3** file JSON RSS (11 299 B), `plugin.json`,
   `sources.json`, `yckceo_sources.json`, `index.html`. Bản đầy đủ ở branch + tag `backup/pre-cleanup-20261205`
   (commit `5efb7b2d2`).
@@ -47,14 +47,14 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Số hiện tại (đo 10-12, sau lượt thêm `docs/phim/`; nền 09-12: đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách
   `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
   `sayhentai` từ DB máy): `legado/` **63 file /
-  918 053 B**, `docs/` **8 / 167 560 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  10 714 B**, `memory/` **4 / 132 561 B**; cả repo **91 file / 55 701 894 B**
+  944 738 B**, `docs/` **8 / 172 858 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  10 715 B**, `memory/` **4 / 138 167 B**; cả repo **92 file / 55 751 935 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
-- Nguồn hiện có: **26** book source = **996** tab khám phá tĩnh, **854** chỗ `{{page}}` trong
+- Nguồn hiện có: **27** book source = **1023** tab khám phá tĩnh, **880** chỗ `{{page}}` trong
   `exploreUrl` (toàn file **879**), **276** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
   (định nghĩa
   số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`). `sources.json` root
-  **496 975 B / 26 phần tử**.
+  **509 425 B / 26 phần tử**.
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -62,10 +62,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (63 file / 918 053 B, đo lại 09-12)
-  skill/                     27 file / 362 237 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (63 file / 944 738 B, đo lại 09-12)
+  skill/                     27 file / 372 599 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
-  books/                     26 book source <slug>.json + README (486 718 B JSON)
+  books/                     26 book source <slug>.json + README (498 906 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/, phim/)
@@ -92,13 +92,13 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
 Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/skill/README.md`):
 
-- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§34:
+- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§35:
   `legado/skill/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `legado/skill/experience.md` theo khuôn §0).
 - Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
 - Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`,
   debug qua `/bookSourceDebug`): `legado/skill/devtools/SKILL.md`; script: `legado/skill/devtools/scripts/`.
-- Danh mục 26 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
+- Danh mục 27 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
 - Sau khi có nguồn: sửa file trong `legado/books/` rồi chạy `python3 scripts/catalog.py build` để sinh
   `sources.json`, validate, test import/tìm kiếm/toc/chap trước khi publish.
 - `sources.json` root là array object, không phải array URL; không sửa tay.

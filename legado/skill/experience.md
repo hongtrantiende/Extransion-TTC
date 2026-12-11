@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§34**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§35**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§34)
+## 0.1. Mục lục nhanh (§1–§35)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -61,6 +61,7 @@ Quy ước cứng:
 | 32 | Dựng lại kho nguồn = chép bản đã kiểm chứng + sửa công cụ theo thực hành; fetch trước push; số tự tham chiếu phải thay đẳng byte | `references/09`, `references/10` mục E |
 | 33 | Nguồn từ ứng dụng có HTTP vòng trong máy: phân biệt "cổng chặn im lặng" với "không có dịch vụ", và ba cái bẫy khi dựng probe | `references/06`, `references/11` |
 | 34 | `java.get` đổi kiểu trả theo số tham số: bản một tham số là ô nhớ trả chuỗi rỗng, bản hai và ba mới là HTTP và trả Response Jsoup; non-2xx ném exception | `references/03`, `references/06` |
+| 35 | Ba chỗ chỉ máy thật mới thấy trên nguồn Next.js: giá trị JSON vào `@js:` là List, ConsString trong header làm nhánh rơi chết im, SSR bỏ qua `?page` (`truyendich`) | `references/01`, `references/02`, `references/05` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1547,3 +1548,61 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   probe ngay khi tạo, đo trước/sau, xoá gọn một lượt.
 - **Chắt sang đâu:** `references/03-fields.md` §H mục 5 + mục 8 (bảng overload `java.get`),
   `references/06-device-bridge.md` §G mục 2, và đính chính ngay trong §33.
+## 35. Ba chỗ chỉ máy thật mới thấy trên nguồn Next.js: chip thể loại rỗng, nhánh rơi chết im, và tab không phân trang (case `truyendich.me`, 11-12)
+
+- **Triệu chứng:** nguồn chạy đúng trên offline harness (Node 43/43, Python 29/29) nhưng trên máy thật thì ba
+  chỗ hỏng im lặng: (a) tab Khám phá ra đủ 40 thẻ, tên/tác giả/bìa đều đầy, chỉ **chip thể loại trống rỗng**;
+  (b) chương có bản convert đọc bình thường trong `curl` (12 392 ký tự) nhưng app in ra **nội dung rỗng**;
+  (c) vuốt xuống ở tab danh sách không hiện thêm truyện. Không có dòng lỗi nào trong log cho cả ba.
+- **Số đo:**
+  - `ruleExplore.kind` dạng `@js:` đo trên máy: `K=[[ongoing]] t=object` trong khi `intro` ở cùng item, cùng
+    kiểu rule chuỗi, ra `C=[/anh-bia/...] t=string`. Cùng một binding `result`, hai cấp rule, hai kiểu Java.
+  - Nhánh rơi trong `ruleContent.content`: `curl` bản `?edition_type=convert` trả **12 392 ký tự** sạch; app
+    trả rỗng. Sau khi ép `String()` thì ra đúng 12 392.
+  - `wordCount` in theo nhóm nghìn `2,454` -> app tách thành **hai chip** "2" và "454". Sau `##,##`: **2454
+    chữ** một chip; đo lại truyện khác ra **2153**, khớp số chương trong mục lục.
+  - Trang HTML `/danh-sach/*` và `/the-loai/*`: gửi `?page=2` trả **cùng tập** bookUrl với `?page=1`; endpoint
+    `/api/lists/<x>?page=&size=` và `/api/categories/<slug>?page=&size=` thì khác thật (`truyen-hot`
+    `size=2`: đầu trang 1 "Tụ Bảo Tiên Bồn", đầu trang 2 "Hỗn Độn Thiên Đế Quyết").
+  - File chốt: **12 188 B**, 21 khoá, 27 tab (`{{page}}` ở 26 tab), 10 khối `@js:`. Mục lục **2454** chương qua
+    **13** trang API (`size=200`, `nextTocUrl` sinh đúng các trang còn lại). Tìm kiếm `pho la` -> **24** sách.
+  - Cửa chống bot đo trên máy ở chương 863: bản convert **565 B**, HTML **70 711 B** nhưng vùng
+    `#original-content-tab` chỉ **29** ký tự kèm chuỗi `mystic-cipher`; sandbox hiện **429** trên
+    `/api/novels/<slug>/chapters/<n>`.
+- **Nguyên nhân thật:**
+  1. Explore chạy `ruleExplore` trên **mảng JSON** của `/api/...`, nên giá trị `$.status` là một `java.util.List`
+     do engine chuyển từ mảng JSON sang, không phải chuỗi. So sánh `String(k) == 'ongoing'` với một `ArrayList`
+     cho ra `[ongoing]` -> bao giờ cũng sai. Rule phải `.size()` / `.get(0)` rồi mới `String()`.
+  2. `java.get(u, headers)` nhét `headers` vào `Map<String,String>` của Jsoup; Rhino nối chuỗi bằng `+` sinh
+     **ConsString** (không phải `java.lang.String`) -> `ClassCastException`. Vì toàn bộ nhánh rơi nằm trong
+     `try/catch` (đúng khuôn §11 để không bao giờ trả exception), exception bị nuốt -> app chỉ thấy chuỗi rỗng.
+     Chốt lại chữ ký từ lượt đo này: `java.get(u, headers)` trả `Connection.Response` (phải `.body()`), còn
+     `java.get(u)` một tham số trả chuỗi **rỗng** — khớp bảng đã ghi ở §34.
+  3. Site render SSR cho trang danh sách nhưng **không** đọc `?page`; phân trang thật nằm ở tầng client qua
+     `/api/lists` + `/api/categories` (đọc ra từ chunk `app/the-loai/[slug]/page-9a442751c3c23d59.js`). Mọi tab
+     HTML đều là bẫy.
+- **Đường vòng đã mất:**
+  - Ba lượt đầu viết tab Khám phá theo URL HTML (`/danh-sach/truyen-hot`, `/the-loai/<slug>`); harness Node vẫn
+    xanh vì fixture chỉ là trang 1 -> bug phân trang không thể lộ offline. Chỉ máy thật mới thấy.
+  - Nghi ngờ `trust_challenge` cho lỗi "nội dung rỗng" và suýt viết thêm nhánh WebView; thật ra là ConsString.
+    Mất một vòng debug vì chưa đọc log `java.log` trong nhánh `catch`.
+  - Thử `size=4000` cho mục lục -> vẫn 200 (trần cứng), phải fan-out theo `nextTocUrl` như §12.
+- **Cách sửa (đã chốt trong `legado/books/truyendich.json`):**
+  1. `ruleExplore.kind` = `@js:` đọc `result` dạng List: `var a = (result && result.size) ? result.get(0) : null;`
+     rồi mới ánh xạ `ongoing`/`completed` sang nhãn Việt.
+  2. Helper header trong `ruleContent`: trả **object literal mà mọi giá trị đã bọc `String()`**, và hàm fetch bọc
+     cả Response lẫn chuỗi (`String(r.body ? r.body() : r)`). Không được để `+` lọt vào giá trị header.
+  3. `wordCount` thêm `##,##` (đúng 3 segment, xem §16) để số in theo nhóm nghìn không bị tách chip.
+  4. Toàn bộ 26 tab phân trang trỏ vào `/api/lists/<x>?page={{page}}&size=40` và
+     `/api/categories/<slug>?page={{page}}&size=40`; một hàng `THE LOAI` chỉ để chia nhóm
+     (`layout_wrapBefore`, `url:""` theo §8). Mục lục qua `/api/novels/<slug>/chapters?page=&size=200`.
+  5. `ruleContent.content` là chuỗi rơi có chủ đích: JSON AI -> `?edition_type=convert` -> HTML
+     (chỉ lấy vùng `#original-content-tab`, loại khối `mystic-cipher`) -> trả rỗng. Gặp cửa `verify_now` thì
+     chịu trắng, **không** giải captcha, **không** gọi `/api-stream/translate-ai` (endpoint đó khởi động dịch,
+     tốn tiền và quota của site).
+- **Chắt sang đâu:** ba luật tái sử dụng đã ghi vào `references/01-engine-limits.md` §B (giá trị JSON vào
+  `@js:` có thể là `java.util.List`), `references/02-rule-syntax.md` §C (header map + `try/catch` nuốt lỗi, bắt
+  buộc `java.log` trong `catch`), `references/05-explore-search.md` §B (phải đo `?page=2` trên HTML trước khi
+  viết tab). Phần riêng của site nằm ở `docs/legado/books.md` mục "Dựng nguồn mới từ một site Next.js
+  (`truyendich.me`, 11-12)" và `legado/books/README.md`.
+

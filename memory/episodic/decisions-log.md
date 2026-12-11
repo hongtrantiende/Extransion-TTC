@@ -512,3 +512,31 @@ This document records the architectural decisions made during development.
 - **Guardrail kept**: no write endpoints were called during the survey, so the user's server did no real work on our
   behalf; no credentials or bridge URLs are stored in these docs; the site's public IP appears only inside
   `docs/phim/`, which `docs/README.md` now flags.
+## 2026-12-11
+### Decision: Build the `truyendich.me` source on its JSON API, and treat the device as the only honest tester
+
+- **Context**: The user asked for a new Legado source for `https://truyendich.me` (target book
+  `/doc-truyen/pho-la-chi-chu`). The site is a Next.js app: search results and book pages arrive as SSR HTML, but
+  the list pages (`/danh-sach/*`, `/the-loai/*`) answer `?page=2` with the **same** set of `bookUrl` values as page
+  1, which is exactly the symptom the user reported ("swiping down loads nothing more"). The real pagination lives
+  in the client layer: `/api/lists/<x>?page=&size=` and `/api/categories/<slug>?page=&size=`, read out of
+  `app/the-loai/[slug]/page-9a442751c3c23d59.js`.
+- **Decision**: Keep search and book info on HTML (cheap, correct), move all 26 explore tabs onto the JSON API
+  with a `THE LOAI` divider row, take the table of contents from `/api/novels/<slug>/chapters?page=&size=200`
+  (server ceiling, so fan-out through `nextTocUrl`), and make `ruleContent` an explicit fall-through chain: AI
+  edition JSON -> `?edition_type=convert` -> SSR HTML limited to `#original-content-tab` -> empty.
+- **Deliberately not done**: The site raises a `trust_challenge=verify_now` gate plus a `mystic-cipher` block after
+  a few dozen requests per IP (measured on the phone at chapter 863: convert body 565 B, HTML 70 711 B, text region
+  29 chars), and the sandbox now gets 429 on chapter endpoints. We do not solve captchas, do not rotate to defeat
+  the gate, and never call `/api-stream/translate-ai`, because that endpoint starts a paid translation job on the
+  site's quota. A chapter that hits the gate returns empty and the reader retries later.
+- **Outcome**: `legado/books/truyendich.json` is the 27th book source (12 188 B, 21 keys, 27 tabs, 10 `@js:`
+  blocks). Offline harnesses: Node 43/43, Python 29/29. Device measurement of all five milestones: search `pho la`
+  24 books, info `2454 chu`, toc 2454 chapters over 13 API pages, content 12 392 chars, explore 40 cards per tab
+  with real paging. `sources.json` regenerated to 27 entries and `catalog.py validate` reports 0 errors, 0 warnings.
+- **Reusable laws** (written into `references/`, detail in `experience.md` §35): a JSON value reaching `@js:` can be
+  a `java.util.List` rather than a string; header values built by `+` are `ConsString` and throw
+  `ClassCastException` inside `java.get`, which a `try/catch` around a fall-through chain swallows silently, so every
+  `catch` must `java.log`; and an SSR page that ignores `?page` must be measured, not assumed.
+- **Also on 11-12**: the film-site hardening notes were already committed; a side request to fix the scroll bug on
+  the translation screen was withdrawn by the user ("wrong chat session") and no app code was touched.

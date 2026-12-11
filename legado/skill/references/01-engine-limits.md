@@ -37,6 +37,12 @@ và `app/src/main/java/io/legado/app/model/analyzeRule/`. Đây là lý do một
 | `AnalyzeRule.getStringList` (`nextTocUrl`) | `if (result is String) result = result.split("\n")` | **một chuỗi** nối `\n` | trả List cũng chạy nhưng khó đoán thứ tự |
 | URL chương | `model/webBook/BookChapterList.kt:238` gọi `getString(urlRule)` **không bật** `isUrl` | **URL tuyệt đối** | URL tương đối → chương rỗng |
 
+**Giá trị lấy từ JSON khi vào `@js:` có thể là `java.util.List`, không phải chuỗi.** Khi rule nguồn là dạng JSON
+(`$.status`) và engine đưa `result` vào `@js:`, một mảng JSON sang Rhino là **danh sách Java**: in ra `[ongoing]`,
+`typeof` là `object` (đo trên máy, `truyendich` 11-12 — cùng item đó rule `intro` vẫn trả `string`). Mọi phép so
+sánh chuỗi với nó sai im lặng. Viết `if (result && typeof result.size === 'function') x = String(result.get(0));`
+rồi mới dùng; đừng tin `String(result)` cho mảng một phần tử.
+
 ## C. Thuộc tính tuỳ biến
 
 `AnalyzeByJSoup.getResultLast` (`AnalyzeByJSoup.kt:271`): mọi attribute tuỳ biến rơi vào nhánh `else` (`:312`)

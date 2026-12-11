@@ -17,20 +17,20 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 09-12-2026, sau khi mirror thêm `sayhentai` — nguồn thứ **26**; trước đó 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
+## Trạng thái hiện tại (đo 11-12-2026, sau khi dựng thêm `truyendich` — nguồn thứ **27**; trước đó 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **26**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **486 718 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **996** |
-| Chỗ `{{page}}` cộng dồn | **879** |
-| Khối `@js:` cộng dồn | **276** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **20/26** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **496 975 B**, **26** phần tử |
+| Nguồn hợp lệ (`catalog.py validate`) | **27**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **498 906 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **1023** |
+| Chỗ `{{page}}` cộng dồn | **906** |
+| Khối `@js:` cộng dồn | **286** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **21/27** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **509 425 B**, **27** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
-`Tiếng Việt`): `Tiếng Việt` **9**, `Tiếng Trung` **4**, `Video 18+` **3**,
+`Tiếng Việt`): `Tiếng Việt` **10**, `Tiếng Trung` **4**, `Video 18+` **3**,
 `Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **2** (`manga18fx`,
 `sayhentai`), `Truyện Việt` **1**,
 `Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), `Tự chế` **1**
@@ -98,6 +98,36 @@ trong `jsLib` (110) hoặc dấu câu fullwidth (3), không hiển thị ra UI. 
 nhập và mọi chuỗi rule hiển thị; dấu tick `U+2714` đổi thành `*`. Chi tiết: `../../docs/legado/books.md` và
 `../skill/experience.md` §30.
 
+**`truyendich` là nguồn dựng mới 11-12** (`truyendich.me`, thương hiệu trong `<title>` là TruyenDichAI) —
+web dịch truyện sang tiếng Việt, mỗi truyện có **hai bản** (Dịch AI và Convert) dùng chung một slug, nên
+`bookUrlPattern` nhận cả `/doc-truyen/<slug>` và `/doc-truyen/cv/<slug>`, và `ruleToc.chapterUrl` tự nối
+`?edition_type=convert` khi sách mở từ bản Convert. Site là Next.js App Router + Cloudflare, **không** có
+`__NEXT_DATA__`. Ba phát hiện quyết định hình dáng nguồn:
+
+- **Trang danh sách bỏ qua `?page`.** `/danh-sach/<x>` và `/the-loai/<x>` trả HTML **giống hệt nhau** cho trang 1
+  và trang 2 (đo trực tiếp: cùng 10 thẻ đầu), vì site nạp tiếp bằng cuộn vô hạn phía client. Đọc chunk
+  `app/the-loai/[slug]/page-9a442751c3c23d59.js` thấy hai endpoint nó gọi: `/api/lists/<danh-sach>?page=&size=`
+  và `/api/categories/<the-loai>?page=&size=`, trả `{total,page,size,items}`. 26 tab Khám phá của nguồn đi thẳng
+  vào hai endpoint đó (`size=40`) nên vuốt xuống ra trang khác thật; `tien-hiep` total **2029**, `kiem-hiep`
+  **481**, `dam-my` **245**, `bach-hop` **109**. Item API cũng đủ `author`/`status`/`image_url`/`editions[].description`
+  nên thẻ danh sách có cả tác giả, trạng thái và giới thiệu — thứ mà card HTML không có.
+- **Trường `kind` được app truyền vào `@js:` dưới dạng DANH SÁCH**, không phải chuỗi: `String(result)` ra
+  `[ongoing]`, nên `s=='ongoing'` bao giờ cũng sai và chip thể loại im lặng rỗng trên máy trong khi harness
+  offline báo đúng. Rule phải lấy phần tử đầu của list rồi mới so.
+- **Mỗi giá trị trong header phải qua `String()`.** `java.get(url, headers)` của fork trả **Response** (có
+  `.body()`), còn `java.get(url)` một tham số trả chuỗi; nhưng nếu giá trị header là chuỗi nối (`B+'/'`) thì
+  Rhino giữ kiểu `ConsString` và ném `ClassCastException` ngay lúc nhét vào Map — cú ném nằm trong `try/catch`
+  nên cả nhánh rơi (bản convert, rồi trang HTML) **chết im**, biểu hiện là "nội dung trống" dù API có chữ.
+  Đây là lỗi chỉ máy thật mới lộ: offline cả hai nhánh đều pass vì mock không qua Rhino.
+
+Hai thứ nữa cùng đợt: `wordCount` của trang sách là số chương in theo kiểu nhóm nghìn (`2,454`), app tách dấu
+phẩy thành **hai chip** "2" và "454" → rule chặn dấu phẩy bằng `##,##` (đủ 3 segment, không có cặp `##` cuối).
+Và site có cửa chống bot thật: sau vài chục request từ một IP thì chapter API trả `trust_challenge=verify_now`
+kèm `content` rỗng, HTML chương nhét khối `mystic-cipher` và bỏ trống `#original-content-tab` — nguồn **không**
+vượt cửa đó, chỉ giảm tốc (`concurrentRate` `1/900`, `enabledCookieJar`) và để `ruleContent` rơi AI → convert →
+HTML → trả rỗng. Số đo 5 mốc trên máy và chi tiết rule: `../skill/references/09-source-inventory.md`,
+`../skill/experience.md` §35.
+
 Lịch sử: **10** nguồn cũ (`dualeotruyenkf`, `gongzicp`, `jjwxc`, `mangaball`, `novel-archive`, `novela`,
 `damconuong`, `manga18fx`, `sang-tac-viet`, `wikicv` — 286 789 B) bị xoá ngày 05-12 ở commit `622936d`; đợt dựng lại
 này lấy nguyên file đã kiểm chứng bằng điện thoại trong repo `hongtrantiende/novela-md3` (`.qoder/sources/`), giữ lại
@@ -110,7 +140,7 @@ mà lane **không hề có file** (nó không nằm trong 15 nguồn dựng lạ
 Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31);
-`sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**.
+`sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**. Ngày **11-12** thêm file thứ **27**: `truyendich.json` (**12 188 B**), nguồn mới dựng từ đầu, không phải mirror.
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 
@@ -162,3 +192,4 @@ CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mớ
   (`ruleBookInfo.init` → `r[...]` → `so[...]`) mới chỉ được chứng minh bằng so khớp khoá tĩnh, chưa bằng lượt gửi thật.
   Endpoint `/api/v1/search/hot` trả `404 page not found` trên mọi dòng đã probe, nên cụm tag nóng của Khám phá luôn
   rỗng; đó là bug có sẵn trong nguồn gốc, không phải do dịch.
+- `truyendich.json` (order **103**): mới chuyển Khám phá sang `/api/lists` + `/api/categories` nên mới chỉ mở thử **3** tab (`kiem-hiep` trang 1 + trang 2, `truyen-hot`); **17** tab thể loại và **5** tab danh sách còn lại dùng đúng khuôn URL đã đo nên chưa mở từng tab. Nhánh rơi của `ruleContent` (bản convert rồi trang HTML) mới chứng minh được một lần trên máy — ở chương **1** `co-chan-nhan` gọi thẳng `?edition_type=convert` (**12 392** ký tự); chưa đo được cú rơi tự nhiên vì cả IP máy lẫn IP sandbox đều đang bị `trust_challenge=verify_now` khi thử chương **863** `pho-la-chi-chu` (API trả `content` rỗng, HTML chỉ còn **29** ký tự trong `#original-content-tab` và có `mystic-cipher`).

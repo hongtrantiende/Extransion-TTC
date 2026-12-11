@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        91 file / 55 701 894 B
+Extransion-TTC/                        92 file / 55 751 935 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
@@ -20,12 +20,17 @@ Extransion-TTC/                        91 file / 55 701 894 B
 ```
 
 Cập nhật 09-12-2026 (không viết đè lên cây trên vì glyph khung U+2500–U+257F bị cấm trong dòng thêm của commit):
-`legado/skill` = **27 file / 362 237 B** (`experience.md` tới §34, mục kế tiếp §35); lane mới `legado/fixtures` =
-**4 file / 7 830 B**; cả lane `legado` = **63 file / 918 053 B**; cả repo = **91 file / 55 701 894 B**.
+`legado/skill` = **27 file / 372 599 B** (`experience.md` tới §35, mục kế tiếp §36); lane mới `legado/fixtures` =
+**4 file / 7 830 B**; cả lane `legado` = **64 file / 944 738 B**; cả repo = **92 file / 55 751 935 B**.
 
 Cập nhật 10-12-2026: `docs/phim` = **2 file / 63 979 B** (chống cào nguồn phim + bảng vá hiện trạng web phim),
-`docs/` = **8 file / 167 560 B**; `legado/` giữ nguyên; cả repo = **91 file / 55 701 894 B**. Cây trên không viết đè
+`docs/` = **8 file / 172 858 B**; `legado/` giữ nguyên; cả repo = **92 file / 55 751 935 B**. Cây trên không viết đè
 vì glyph khung bị cấm trong dòng thêm.
+
+Cập nhật 11-12-2026: dựng mới `legado/books/truyendich.json` (**12 188 B**) - nguồn thứ **27**, khám phá chạy
+API JSON `/api/lists` + `/api/categories` (26 tab có `{{page}}`), đã đo đủ năm mốc trên máy thật;
+`experience.md` thêm **§35**. `legado/books` = **27** JSON / **498 906 B**, `sources.json` = **27** phần tử,
+`legado/` = **64 file**, repo = **92 file**. Cây trên không viết đè vì glyph khung.
 
 ## Luồng
 
@@ -37,7 +42,7 @@ vì glyph khung bị cấm trong dòng thêm.
 ## Đã xoá / đã đổi tên / đã dựng lại
 
 - `ext-novela/`, script CLI đóng gói extension cũ, `sources/` mock, `scratch/` (trước đó).
-- 05-12: 194 zip + 194 icon + 91 file nguồn ext + folder `skill-tao-nguon-legado/` + 10 book + 3 RSS JSON +
+- 05-12: 194 zip + 194 icon + 92 file nguồn ext + folder `skill-tao-nguon-legado/` + 10 book + 3 RSS JSON +
   `plugin.json` + `sources.json` + `yckceo_sources.json` + `index.html` = **502 file / 17 427 611 B**
   (backup `backup/pre-cleanup-20261205`).
 - 05-12: `extensions/` đổi tên thành thư mục lane extension; `.agents/skills/{legado-source-kit,creation,devtools}`

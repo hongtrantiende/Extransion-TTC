@@ -43,6 +43,11 @@ trần, phần tử nối tiếp không cần lặp `@css:`. Nguồn cũ còn l�
 ## C. JS nội tuyến — quy tắc sống còn
 
 - Luôn `String(x)` trước khi nối chuỗi; Rhino trả `ConsString` → `ClassCastException` khi đưa vào hàm `java.*`.
+- **Header map là chỗ ConsString nổ đắt nhất.** Giá trị header nối bằng `+` đưa vào `java.get(u, h)` sẽ bị ném
+  ngay lúc app nhét vào `Map<String,String>` của Jsoup. Nếu cú gọi nằm trong `try/catch` của một chuỗi rơi thì
+  **cả nhánh chết im lặng** — UI chỉ báo "nội dung rỗng", không có dấu vết JS (đo trên máy, `truyendich` 11-12:
+  bản convert có 12 392 ký tự nhưng app trả rỗng). Hai luật kèm: bọc `String()` **từng giá trị** trong object
+  header, và `java.log('catch ' + String(e))` trong **mọi** `catch` để lần sau đọc ra ngay.
 - `chapterList` **phải** trả `Packages.java.util.ArrayList`.
 - escaping trong JSON: `\\/` cho dấu `/` trong regex, `'` trong chuỗi JS → `\'` — nên sinh file bằng
   Python `json.dump` (như `/tmp/gen_fxw.py`) thay vì sửa tay.

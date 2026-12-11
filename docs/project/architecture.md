@@ -48,24 +48,29 @@ Legado tách thành `.agents/skills/legado-source-kit|creation|devtools/`. `memo
 nên **giữ nguyên đường dẫn cũ**; kiến trúc hiện tại lấy theo file này.
 
 Số đo lại 09-12-2026 (cây ở trên **không** sửa vì ràng buộc ký tự khi commit: glyph khung U+2500–U+257F bị cấm trong
-dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 362 237 B**, `experience.md` đã tới **§34**
-(mục kế tiếp **§35**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
-cả lane `legado` = **63 file / 918 053 B**; cả repo = **91 file / 55 701 894 B** (đo `git ls-files` + `wc -c`).
+dòng thêm, nên chỉ ghi được thành chữ): `legado/skill` = **27 file / 372 599 B**, `experience.md` đã tới **§35**
+(mục kế tiếp **§36**); lane mới `legado/fixtures` = **4 file / 7 830 B** kết quả đo thật qua cầu nối trên điện thoại;
+cả lane `legado` = **64 file / 944 738 B**; cả repo = **92 file / 55 751 935 B** (đo `git ls-files` + `wc -c`).
 
 Số đo lại 10-12-2026: thêm lane tài liệu `docs/phim` = **2 file / 63 979 B** (`chong-cao-nguon-phim.md` 10 lớp chống
 cào nguồn phim, `bang-va-hien-trang.md` bảng vá hiện trạng 16 mục đo thụ động phía client); repo có **4** folder trong
-`docs/` (`project/`, `legado/`, `phim/` + `README.md`); `docs/` = **8 file / 167 560 B**; `legado/` không đổi ở
-**63 file / 918 053 B**; cả repo = **91 file / 55 701 894 B**. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
+`docs/` (`project/`, `legado/`, `phim/` + `README.md`); `docs/` = **8 file / 172 858 B**; `legado/` không đổi ở
+**63 file / 944 738 B**; cả repo = **92 file / 55 751 935 B**. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
+
+Số đo lại 11-12-2026: thêm một book source dựng mới `legado/books/truyendich.json` (**12 188 B**, 27 tab khám phá
+theo API JSON, đã đo đủ năm mốc trên máy thật); `legado/books` = **27 file / 498 906 B** JSON, `sources.json` =
+**27** phần tử, `legado/` = **64 file**, repo = **92 file**; `experience.md` thêm **§35** về ba lỗi chỉ máy thật
+mới lộ. Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
 ## Data flow
 
 ### Book source Legado (đang chạy thật)
 
 ```text
-legado/books/*.json              (26 file)
+legado/books/*.json              (27 file)
         │ python3 scripts/catalog.py build
         ▼
-sources.json (root, array 26)
+sources.json (root, array 27)
         │ deep link legado://import/importonline?src=<raw URL>/sources.json
         ▼
 Legado / Novela
@@ -95,7 +100,7 @@ Legado / Novela
 
 | File | Kiểu | Ai đọc |
 |---|---|---|
-| `sources.json` | array **24** book source | app Legado/Novela |
+| `sources.json` | array **27** book source | app Legado/Novela |
 | `legado/rss/sources.json` | array **2** RSS source | app Legado/Novela |
 | `legado/books/*.json`, `legado/rss/*.json` | object từng nguồn | người + validator |
 | `dict.zip`, `*.txt`, `novela-ner-model-d10.zip` | dữ liệu từ điển/NLP | app tải từ root |
