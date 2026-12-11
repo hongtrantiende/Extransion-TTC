@@ -70,10 +70,18 @@ Dấu hiệu nhận lớp này: repo là **ứng dụng** chứ không phải kh
 khai một dịch vụ HTTP binds `127.0.0.1:<cổng>` và mời "phần mềm đọc bên ngoài (ví dụ nguồn sách Legado)".
 Ba sự thật phải đo trước khi viết rule (khuôn probe: `references/06` mục G):
 
-- **Cổng có ai nghe không:** timeout dài (3,5–15 s, nối được, zero byte) = có trinh nghe nhưng chặn; refused
-  13–14 ms = vô chủ. Phải có cổng đối chứng trong cùng lượt đo.
-- **Client có tự lấy được chìa không:** nếu mọi đường phải mang `/_session/<mã>/` hoặc `Authorization: Bearer <mã>`
-  mà mã chỉ sinh qua FFI / không in ra UI / bị che log → **nguồn Legado hết đường**, đừng vòng hai.
+- **Cổng có ai nghe không — ba chữ ký, đo 11-12 trên `novel-sound`:** refused sau **3–12 ms** = ứng dụng chưa
+  chạy; **timeout** lúc ~4 520 ms (đặt 9 000) và ~20 047 ms (đặt 40 000) = ứng dụng đang chạy nhưng **bị Android
+  đóng băng ở hậu cảnh** (socket còn mở, không accept, zero byte); 200 = ứng dụng ở **tiền canh**. Không có trạng
+  thái "chặn khách lạ" như kết luận 05-12 đã ghi (đã bác bỏ, xem `experience.md` §33 và §36). Vì vậy luôn ghi rõ
+  app nguồn đang ở tiền canh hay hậu cảnh vào bảng số đo, và vẫn phải có cổng đối chứng chết (`18999`, refused
+  12 ms) trong cùng lượt.
+- **Read route có cần chìa không:** đọc kỹ `DEVELOPMENT.md` của app — nhiều app chia **đường đọc mở cho mọi client
+  vòng trong máy**, chỉ **đường ghi** mới cần mã năng lực mỗi lần khởi động (`DEVELOPMENT.md:721`,
+  `api_service_page.dart:264-268,800,890` copy URL không kèm `/_session/`). Đừng suy từ comment trong client Rust
+  (`api.dart:64-74`) rằng mọi đường đều phải mang mã. Kiểm chứng bằng một phép GET thật khi app ở tiền canh.
+- **Nguồn loại này bao giờ cũng kèm điều kiện sống:** nó chỉ chạy khi ứng dụng kia còn chạy ở tiền canh. Ghi
+  thẳng vào `bookSourceComment`, đừng để người dùng khác đoán; đây là lý do không đặt `checkKeyWord`.
 - **Upstream có chữ ký thiết bị không:** thấy `argus`, `x-ss-stub`, `no device pool key provisioned` trong nhị
   phân, và đo thật trả `invalid client` / 401 sign / 200-rỗng thì **không có đường vòng** — chỉ đúng tiến trình
   của app đó trả được nội dung.

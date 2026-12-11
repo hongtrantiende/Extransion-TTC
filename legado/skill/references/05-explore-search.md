@@ -18,10 +18,18 @@ Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
 - Mục tiêu đề có `url` rỗng: không phải tab, chỉ để ngắt hàng.
 - Kiểm tra số đo: mỗi tab phải ra **đúng số thẻ như HTML** (Feixingwen **16** thẻ/tab = 3 `div.book_list_img li`
   + 13 `div.CGsectionTwo-right-content-unit`; 12/12 tab = **192** thẻ, ~6 s).
+- **Site (hoặc app) không có route thể loại / bảng xếp hạng** thì tab vẫn dựng được: cho mỗi tab **gọi lại chính
+  đường tìm kiếm** với một từ khoá cố định, `ruleExplore` chép nguyên `ruleSearch`. Đo `novel-sound` 12-12:
+  **24** tab từ khoá × ~16 KB = mỗi tab **10** sách, phân trang thật; route thật của app
+  (`recommend/homepage`) bị loại vì **296 179-702 352 ký tự**/trang, sách lồng ba tầng và không có cursor.
+  Tab kiểu này **phải** có cả hai: số sách mỗi tab và phép so sánh trang 1 với trang 2.
 
 ## B. Phân trang
 
 - Trang search/explore: `{{page}}` trong URL; trang mục lục: `ruleToc.nextTocUrl`.
+- URL API dùng offset thì viết thẳng biểu thức trong ngoặc kép nhọn: `?offset={{ (page - 1) * 10 }}`. Bộ phân
+  tích URL chạy cho **cả `searchUrl` lẫn `exploreUrl`** — chứng minh trên máy 12-12 (`novel-sound`): debug một tab
+  explore, log in ra `...&offset=0`, tức biểu thức được tính chứ không bị gửi nguyên văn.
 - `nextTocUrl` nên **tự giới hạn**: chỉ sinh từ trang 1 (đo: trên trang 1 ra `/catalog/2.html`, trên trang 2 trả `""`)
   để app không tải lặp vô hạn.
 - Site có tổng số trang in trong HTML thì parse con số đó rồi sinh danh sách URL, nối bằng `\n` (một chuỗi).
@@ -38,6 +46,11 @@ Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
   rồi mới chọn: Feixingwen `alpha` = **18** thẻ, tên tác giả `dodo77` = **2** thẻ (site đẩy sách tác giả sang khối khác).
 - Từ khoá tiếng Việt / không ASCII: cân nhắc `{{key}}` tự encode; nếu site dùng bảng mã riêng thì encode tay trong
   `@js:` hoặc đặt `charset`.
+- **Từ khoá bắt buộc là chữ Hán** (api chỉ nhận tiếng Trung) thì `exploreUrl` vẫn ghi được mà không phạm luật chữ
+  cấm của repo: lưu từ khoá ở dạng **percent-code** ngay trong URL (`query=%E7%8E%84%E5%B9%BB`), file nguồn giữ
+  **0** byte ngoài ASCII; đổi lại nhãn tab thì viết tiếng Việt có dấu. Cũng đo luôn: `POST /saveBookSource`
+  **giữ nguyên** dấu tiếng Việt trong nhãn tab (khác `bookSourceName` chữ Hán của `twkan` bị thay bằng nhãn suy từ
+  domain), nên bảng tab dịch được mà không sợ DB viết lại.
 - Nhiều endpoint: `searchUrl` có thể nối bằng `&&`.
 
 ## D. Rule explore/search cần gì

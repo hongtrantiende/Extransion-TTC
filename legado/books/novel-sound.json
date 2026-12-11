@@ -1,0 +1,59 @@
+{
+  "bookSourceUrl": "http://127.0.0.1:18921",
+  "bookSourceName": "Novel-Sound Local",
+  "bookSourceGroup": "N\u1ed9i b\u1ed9; novel-sound",
+  "bookSourceType": 0,
+  "bookSourceComment": "Ngu\u1ed3n n\u1ed9i b\u1ed9: g\u1ecdi th\u1eb3ng HTTP API v\u00f2ng trong m\u00e1y c\u1ee7a app Novel-Sound (Th\u1eadp C\u1ea9m Ph\u1ed1) \u1edf 127.0.0.1:18921, \u0111\u01b0\u1eddng d\u1eabn /api/v1/*. \u0110\u1ecdc \u0111\u01b0\u1ee3c c\u1ee7a Novel-Sound m\u00e0 kh\u00f4ng c\u1ea7n m\u00e3 n\u0103ng l\u1ef1c (read route m\u1edf cho m\u1ecdi client v\u00f2ng trong m\u00e1y, theo DEVELOPMENT.md d\u00f2ng 721).\nBU\u1ed8C: app Novel-Sound ph\u1ea3i \u0111ang ch\u1ea1y \u1edf FOREGROUND. \u0110o tr\u00ean m\u00e1y 11-12: app ch\u01b0a b\u1eadt = Failed to connect trong 3-12 ms; app ch\u1ea1y \u1edf n\u1ec1n = SocketTimeoutException l\u00fac 4520 ms (timeout 9000) v\u00e0 20047 ms (timeout 40000), t\u1ee9c g\u1ea7n \u0111\u00fang m\u1ed9t n\u1eeda gi\u00e1 tr\u1ecb \u0111\u1eb7t v\u00e0o; app \u1edf ti\u1ec1n canh = HTTP 200.\nRoute chapters tr\u1ea3 HTTP 500 ng\u1eabu nhi\u00ean kho\u1ea3ng 16% l\u01b0\u1ee3t g\u1ecdi (\u0111o 25 ch\u01b0\u01a1ng: 4 l\u1ed7i; c\u00f9ng m\u1ed9t id g\u1ecdi 8 l\u1ea7n: 6 OK 2 l\u1ed7i; retry l\u1ea7n sau \u0103n ngay). V\u00ec Legado l\u1ea5y chapterUrl TR\u01af\u1edaC khi ch\u1ea1y rule, chapterUrl \u1edf \u0111\u00e2y l\u00e0 /health?cid=<item_id> (lu\u00f4n 200, 27 byte) \u0111\u1ec3 rule content t\u1ef1 g\u1ecdi l\u1ea1i t\u1ed1i \u0111a 5 l\u1ea7n, h\u1ea1 x\u00e1c su\u1ea5t h\u1ecfng xu\u1ed1ng ~0,03%.\nT\u1eeb kh\u00f3a t\u00ecm ki\u1ebfm v\u00e0 Kh\u00e1m ph\u00e1 ph\u1ea3i l\u00e0 ch\u1eef H\u00e1n v\u00ec API h\u1ecfi th\u1eb3ng chang Fanqie; t\u1eeb kh\u00e1c tr\u1ea3 0 k\u1ebft qu\u1ea3. Search ph\u00e2n trang th\u1eadt theo offset (m\u1ed7i trang 10). Directory tr\u1ea3 to\u00e0n b\u1ed9 ch\u01b0\u01a1ng trong M\u1ed8T request (\u0111o 1086 va 4193). Content l\u00e0 v\u0103n b\u1ea3n thu\u1ea7n (crypt_status=2, text_type=1) n\u00ean kh\u00f4ng c\u1ea7n gi\u1ea3i m\u00e3.\nKh\u00e1m ph\u00e1 l\u00e0 27 ph\u1ea7n t\u1eed (24 tab t\u1eeb kh\u00f3a th\u1ec3 lo\u1ea1i + 3 h\u00e0ng chia nh\u00f3m), m\u1ecdi tab g\u1ecdi l\u1ea1i \u0111\u01b0\u1eddng search/fanqie v\u1edbi query \u0111\u00e3 percent-code s\u1eb5n, payload ~16 KB. \u0110o m\u00e1y 12-12: 24/24 tab tr\u1ea3 10 s\u00e1ch (ri\u00eang tab Ho\u00e0n th\u00e0nh tr\u1ea3 9), has_more=true; trang sau kh\u00f4ng tr\u00f9ng trang tr\u01b0\u1edbc (offset=10 v\u00e0 offset=20: same1=false, dup1=false). B\u1ecf \u0111\u01b0\u1eddng /api/v1/recommend/homepage v\u00ec payload 296 179-702 352 k\u00fd t\u1ef1, s\u00e1ch l\u1ed3ng s\u00e2u trong tab_item[7].cell_data, kh\u00f4ng c\u00f3 next_offset \u1edf m\u1ee9c data.",
+  "customOrder": 104,
+  "enabled": true,
+  "enabledCookieJar": false,
+  "enabledExplore": true,
+  "concurrentRate": 0,
+  "lastUpdateTime": 1797010715356,
+  "bookUrlPattern": "http://127\\.0\\.0\\.1:18921/api/v1/books/\\d+",
+  "searchUrl": "http://127.0.0.1:18921/api/v1/search/fanqie?query={{key}}&offset={{ (page - 1) * 10 }}",
+  "exploreUrl": "[{\"title\": \"TH\u1ebe LO\u1ea0I\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Huy\u1ec1n Huy\u1ec5n\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E7%8E%84%E5%B9%BB&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"\u0110\u00f4 Th\u1ecb\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E9%83%BD%E5%B8%82&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Ti\u00ean Hi\u1ec7p\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E4%BB%99%E4%BE%A0&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Khoa Huy\u1ec5n\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E7%A7%91%E5%B9%BB&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Huy\u1ec1n Nghi\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%82%AC%E7%96%91&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"L\u1ecbch S\u1eed\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E5%8E%86%E5%8F%B2&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Tr\u00f2 Ch\u01a1i\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%B8%B8%E6%88%8F&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Ki\u1ebfm Hi\u1ec7p\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%AD%A6%E4%BE%A0&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Ng\u00f4n T\u00ecnh\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E8%A8%80%E6%83%85&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Qu\u00e2n S\u1ef1\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E5%86%9B%E4%BA%8B&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"H\u1ecdc \u0110\u01b0\u1eddng\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%A0%A1%E5%9B%AD&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Kh\u1ee7ng B\u1ed1\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%81%90%E6%80%96&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"CH\u1ee6 \u0110\u1ec0\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Tr\u1ecdng Sinh\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E9%87%8D%E7%94%9F&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Xuy\u00ean Kh\u00f4ng\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E7%A9%BF%E8%B6%8A&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"H\u1ec7 Th\u1ed1ng\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E7%B3%BB%E7%BB%9F&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"V\u00f4 H\u1ea1n L\u01b0u\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%97%A0%E9%99%90%E6%B5%81&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"N\u00e3o \u0110\u1ed9ng\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E8%84%91%E6%B4%9E&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"H\u00e0o M\u00f4n\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E8%B1%AA%E9%97%A8&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"C\u00f4ng S\u1edf\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E8%81%8C%E5%9C%BA&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Gi\u00e1 Kh\u00f4ng\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E6%9E%B6%E7%A9%BA&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"N\u00e2ng C\u1ea5p\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E5%8D%87%E7%BA%A7&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"B\u1ed8 L\u1eccC\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Ho\u00e0n Th\u00e0nh\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E5%AE%8C%E7%BB%93&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"Truy\u1ec7n Ng\u1eafn\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E7%9F%AD%E7%AF%87&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}, {\"title\": \"\u0110i\u1ec3m Cao\", \"url\": \"http://127.0.0.1:18921/api/v1/search/fanqie?query=%E9%AB%98%E5%88%86&offset={{ (page - 1) * 10 }}\", \"type\": \"url\"}]",
+  "ruleSearch": {
+    "bookList": "$.data.ret_data[*]",
+    "name": "title##<[^>]*>##",
+    "bookUrl": "book_id@js:'http://127.0.0.1:18921/api/v1/books/' + String(result)",
+    "author": "author",
+    "kind": "category",
+    "intro": "abstract",
+    "coverUrl": "thumb_url",
+    "wordCount": ""
+  },
+  "ruleExplore": {
+    "bookList": "$.data.ret_data[*]",
+    "name": "title##<[^>]*>##",
+    "bookUrl": "book_id@js:'http://127.0.0.1:18921/api/v1/books/' + String(result)",
+    "author": "author",
+    "kind": "category",
+    "intro": "abstract",
+    "coverUrl": "thumb_url",
+    "wordCount": ""
+  },
+  "ruleBookInfo": {
+    "name": "$.data.book_name##<[^>]*>##",
+    "author": "$.data.author",
+    "kind": "$.data.category",
+    "intro": "$.data.book_abstract_v2",
+    "coverUrl": "$.data.thumb_url",
+    "lastChapter": "$.data.last_chapter_title",
+    "wordCount": "$.data.word_number",
+    "updateTime": "$.data.last_chapter_update_time@js:(function(){var n=parseInt(String(result),10);if(!n)return '';try{return String(new Packages.java.text.SimpleDateFormat('yyyy-MM-dd').format(new Packages.java.util.Date(n*1000)));}catch(e){return '';}})()",
+    "tocUrl": "$.data.book_id@js:'http://127.0.0.1:18921/api/v1/books/' + String(result) + '/directory'"
+  },
+  "ruleToc": {
+    "chapterList": "$.data.item_data_list[*]",
+    "chapterName": "title##<[^>]*>##",
+    "chapterUrl": "item_id@js:'http://127.0.0.1:18921/health?cid=' + String(result)",
+    "isVolume": "",
+    "nextTocUrl": ""
+  },
+  "ruleContent": {
+    "content": "@js:(function(){var id='';try{var m=String(baseUrl).match(/[?&#]cid=(\\d+)/);if(m)id=m[1];}catch(e){}if(!id){try{var m2=String(src).match(/[?&#]cid=(\\d+)/);if(m2)id=m2[1];}catch(e){}}if(!id)return '';for(var i=0;i<5;i++){try{var o=JSON.parse(String(java.get('http://127.0.0.1:18921/api/v1/chapters/'+id,new Packages.java.util.HashMap(),15000).body()));var c=o&&o.data?String(o.data.content||''):'';if(c.length>20)return c;}catch(e){}}return '';})()",
+    "title": "",
+    "replaceRegex": ""
+  }
+}

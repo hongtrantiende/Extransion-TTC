@@ -7,15 +7,15 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§35), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **27** nguồn, **498 906 B** JSON |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§36), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **28** nguồn, **508 529 B** JSON; nguồn mới nhất `novel-sound.json` là nguồn duy nhất không có domain (HTTP vòng trong máy `127.0.0.1:18921`) |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **64 file / 944 738 B** — `skill/` **27 file /
-372 599 B**, `books/` **27 file / 519 735 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 09-12-2026): **65 file / 977 319 B** — `skill/` **27 file /
+392 649 B**, `books/` **29 file / 532 142 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**509 425 B**, **27** phần tử) bằng
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**518 758 B**, **28** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
@@ -24,7 +24,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**509 
 2. Cần viết rule sâu: `skill/creation/SKILL.md`, tra `skill/creation/reference.md`, mẫu ở `skill/creation/examples.md`.
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
-4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (27 nguồn, **1023** tab khám phá tĩnh, **880** chỗ `{{page}}` trong `exploreUrl`).
+4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (28 nguồn, **1050** tab khám phá tĩnh, **880** chỗ `{{page}}` trong `exploreUrl`).
 5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§36**.
 
 ## Kiểm tra

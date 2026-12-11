@@ -654,3 +654,34 @@ Dưới đây là tổng hợp toàn bộ quy chuẩn bắt buộc và kinh nghi
 - **Process lesson**: the rule "a source is untested until five milestones are measured on the device" paid for
   itself again. Every one of the three bugs above survived two offline harnesses (43 Node assertions, 29 Python
   assertions) and only showed up on the phone bridge.
+## 2026-12-12
+### Loopback HTTP source: the host app's lifecycle, flaky 500s, and how to give it an Explore tab
+
+- **Symptom**: one rule set, one port, three different failures in the same session against
+  `127.0.0.1:18921` - `ConnectException` after 3-12 ms, then `SocketTimeoutException`, then plain 200.
+- **Cause**: Android freezes the peer app's process when it goes to background. The listening socket stays open (so
+  no refused) but stops accepting (so no bytes): timeout fired at 4 520 ms of a 9 000 ms budget and at 20 047 ms of a
+  40 000 ms budget. A dead control port (`18999`) still refused in 3-12 ms throughout, which rules out a client-side
+  block.
+- **Resolution**: document "app must be in foreground" in `bookSourceComment`, and do **not** set `checkKeyWord` -
+  the auto-check keyword would have to be Chinese and would mark the source dead whenever the peer app is backgrounded.
+- **Second finding**: `@js:` does not receive a JSON item as a string. `JSON.parse(String(result))` fails inside a
+  `try/catch` and Legado silently falls back to `baseUrl`, which produced one empty book. The fix is to chain rules
+  instead of coercing: `book_id@js:'http://127.0.0.1:18921/api/v1/books/' + String(result)`.
+- **Third finding**: Legado fetches `chapterUrl` **before** running `ruleContent`, and `RuleContent` has no retry
+  field, so an upstream flaky **HTTP 500 (~16% of calls, same id 8 times -> 6 OK / 2 errors)** kills the read before
+  any rule runs. Workaround actually shipped: make `chapterUrl` a stub that always answers 200
+  (`/health?cid=<item_id>`, 27 bytes, still 200 with `?cid=` or `#cid=` appended) and let `ruleContent` call the real
+  endpoint up to 5 times, which drops the failure rate to ~0.03%.
+- **Explore without an explore route**: the peer app exposes no category or ranking endpoint. Its feed route costs
+  296 179-702 352 chars per page and carries no `next_offset` at the `data` level, so Explore was built as **24
+  keyword tabs reusing the search route** (`offset={{ (page - 1) * 10 }}`, ~16 KB per tab, verified non-overlapping
+  pages) plus 3 divider rows. Chinese keywords live in the URL percent-encoded so the repo's CJK ban is satisfied -
+  the source file is still 0 bytes above ASCII.
+- **Counter-intuitive check**: `POST /saveBookSource` keeps Vietnamese diacritics in all 27 Explore tab labels,
+  while the same endpoint replaced the Chinese `bookSourceName` of `twkan` with a domain-derived label. Diacritics in
+  tab names are safe; CJK is not.
+- **Process lesson**: the "five milestones on the device or it is untested" rule caught three things no offline
+  harness could see (background freeze, flaky 500, `@js:` object coercion). The offline harnesses were also the only
+  reason the diacritic fix and the 27-entry array shape stayed verifiable: Node 36/36, Python 46/46, and both must
+  run before the file is pushed to the phone.

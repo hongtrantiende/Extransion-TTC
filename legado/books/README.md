@@ -17,25 +17,25 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 11-12-2026, sau khi dựng thêm `truyendich` — nguồn thứ **27**; trước đó 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
+## Trạng thái hiện tại (đo 12-12-2026, sau khi dựng thêm `novel-sound` — nguồn thứ **28** kèm **24** tab Khám phá; trước đó 11-12 `truyendich`, 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **27**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **498 906 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **1023** |
+| Nguồn hợp lệ (`catalog.py validate`) | **28**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **508 529 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **1050** |
 | Chỗ `{{page}}` cộng dồn | **906** |
-| Khối `@js:` cộng dồn | **286** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **21/27** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **509 425 B**, **27** phần tử |
+| Khối `@js:` cộng dồn | **292** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **22/28** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **518 758 B**, **28** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
-`Tiếng Việt`): `Tiếng Việt` **10**, `Tiếng Trung` **4**, `Video 18+` **3**,
+`Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **4**, `Video 18+` **3**,
 `Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **2** (`manga18fx`,
 `sayhentai`), `Truyện Việt` **1**,
 `Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), `Tự chế` **1**
-(`alicesw-com`, lấy đúng nhãn nhóm của bản trên máy sau khi dịch), và **3** nguồn
-bỏ trống (`alicesw`, `sang-tac-viet`, `sang-tac-viet-cn`).
+(`alicesw-com`, lấy đúng nhãn nhóm của bản trên máy sau khi dịch), `Nội bộ` **1**
+(`novel-sound`), và **3** nguồn bỏ trống (`alicesw`, `sang-tac-viet`, `sang-tac-viet-cn`).
 
 **`sang-tac-viet` là nguồn duy nhất cho chọn kiểu sắp xếp lúc tìm kiếm** — nhưng **không** bằng nhãn `searchUrl`
 (fork chỉ chạy URL đầu tiên, không có UI chọn sub-source) và **không** bằng biến nguồn (`ReferenceError`); mà bằng
@@ -141,6 +141,12 @@ Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31);
 `sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**. Ngày **11-12** thêm file thứ **27**: `truyendich.json` (**12 188 B**), nguồn mới dựng từ đầu, không phải mirror.
+Ngày **12-12** thêm file thứ **28**: `novel-sound.json` (**9 623 B**) — file đầu tiên trong kho **không fetch web**,
+mà gọi HTTP API vòng trong máy của một app đọc truyện khác đang chạy trên chính thiết bị đó.
+
+**`novel-sound` là nguồn vòng trong máy đầu tiên (`127.0.0.1:18921`, 11-12 → 12-12).** Nó không có domain nào cả: `bookSourceUrl` là một cổng loopback, nên mọi khảo sát và đo đều phải chạy trên điện thoại qua cầu nối, và nó mang một **điều kiện sống** mà không nguồn nào khác có: app kia phải đang ở tiền canh. Ba chữ ký cổng đã đo: refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` lúc **4 520 ms** (timeout đặt 9 000) và **20 047 ms** (timeout đặt 40 000) = app bị Android đóng băng khi ở nền; **200** = tiền canh. Bốn đường đọc (`search/fanqie`, `books/{id}`, `books/{id}/directory`, `chapters/{item_id}`) mở cho mọi client vòng trong máy, không cần mã năng lực; mục lục trả **toàn bộ chương trong một request** (đo 1 086 / 3 268 / 4 193 / 3 680) nên `nextTocUrl` để trống; nội dung là văn bản thuần (`crypt_status=2`, `text_type=1`) nên không cần giải mã.
+
+Khám phá **có** nhưng không phải tab danh sách của app: route `recommend/homepage` tồn tại thật (**296 179-702 352 ký tự**/trang, sách lồng ba tầng, không có `next_offset` ở mức `data`) nên bị bỏ; `exploreUrl` là mảng **27** phần tử = **24** tab từ khoá thể loại + **3** hàng chia nhóm, mỗi tab gọi lại `search/fanqie` với `offset={{ (page - 1) * 10 }}`. Điểm đặc biệt so với luật chữ cấm của lane: từ khoá thể loại buộc phải là chữ Hán (api hỏi thẳng trang Fanqie) nên **lưu dưới dạng percent-code** ngay trong URL — file vẫn **0** byte ngoài ASCII; nhãn tab thì viết tiếng Việt có dấu và `/saveBookSource` giữ nguyên cả 27 nhãn (khác `twkan`, nơi chữ Hán bị thay bằng nhãn suy từ domain). Hai bẫy phải trả giá đã ghi thành luật: route chương trả **500 ngẫu nhiên ~16%** ngay trên cùng một id (nên `chapterUrl` là URL mồi luôn 200 `/health?cid=` và `ruleContent` tự gọi lại tối đa 5 lần), và khối `@js:` **không** coi item JSON là chuỗi (nên mọi URL động phải nối rule kiểu `field@js:'<gốc>/...' + String(result)`). Đo máy đủ năm mốc 11-12 và chuỗi Khám phá hoàn chỉnh 12-12; không đặt `checkKeyWord`. `experience.md` §36, `references/09`.
 
 ## Ngoại lệ ký tự (có chủ đích, đừng "làm sạch")
 

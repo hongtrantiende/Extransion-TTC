@@ -540,3 +540,34 @@ This document records the architectural decisions made during development.
   `catch` must `java.log`; and an SSR page that ignores `?page` must be measured, not assumed.
 - **Also on 11-12**: the film-site hardening notes were already committed; a side request to fix the scroll bug on
   the translation screen was withdrawn by the user ("wrong chat session") and no app code was touched.
+## 2026-12-12
+### Decision: Build Explore for the loopback source from keyword tabs, not from the app's own feed route
+
+- **Context**: `legado/books/novel-sound.json` (the 28th book source, added 11-12) reads a Flutter app's
+  in-device HTTP API at `127.0.0.1:18921` instead of a website. It shipped with `enabledExplore: false` because the
+  app advertises only four read routes, and the user then asked for an Explore tab anyway. The app does have a real
+  feed route, `/api/v1/recommend/homepage?tab_type=&offset=&session_id=`, and `DEVELOPMENT.md` also documents
+  `/api/v1/search?query=&tab_type=` plus `books/{id}/detail|related|tones|reviews`, but no category or ranking
+  endpoint exists at all.
+- **Decision**: Keep the app's feed route out of the source and build Explore from **24 keyword tabs** that call the
+  exact same route search already uses - `/api/v1/search/fanqie?query=<pct>&offset={{ (page - 1) * 10 }}` - grouped
+  under **3 divider rows** (three Vietnamese section labels, written with diacritics) using the `style.layout_wrapBefore`
+  + `layout_flexBasisPercent: 1` pattern proven on `truyendich`. `ruleExplore` is a verbatim copy of `ruleSearch`.
+  Keywords are stored **percent-encoded** in the URL and tab titles are **Vietnamese with diacritics**.
+- **Deliberately not done**: `recommend/homepage` measured 296 179-702 352 chars per page, books nested three levels
+  deep at `$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`, `tab_type=5` and `8` returned no `book_data`
+  at all, and `next_offset` / `session_id` are absent at the `data` level, so there is no honest cursor to paginate
+  on. Roughly 300-700 KB per Explore page for a phone-side source is not worth it when the keyword route costs ~16 KB
+  and pages correctly.
+- **Outcome**: `exploreUrl` array of 27 entries, file 9 623 B, 19 keys, 6 `@js:` blocks, 0 bytes outside ASCII.
+  Device measurement 12-12 through the bridge: 24/24 tabs returned 10 books (the "completed" tab returned 9),
+  `has_more=true`, and `offset=10` / `offset=20` did not repeat page 1 (`same1=false, dup1=false`). Three full
+  Explore -> Info -> Toc -> Content chains: 10 books -> 963 chapters -> 2 289 chars / 40 lines; 10 books ->
+  1 086 chapters; 9 books -> first book has exactly 1 chapter and content still resolved. Offline harnesses moved to
+  Node 36/36 and Python 46/46. `sources.json` rebuilt to 28 entries, `catalog.py validate` = 0 errors, 0 warnings.
+  Device DB cleaned back to 7 sources / 165 162 B with 0 probe rows.
+- **Reusable laws**: (1) a repository rule that bans CJK in added lines is not a blocker for a source whose search
+  vocabulary is Chinese - percent-encode the payload and keep the file ASCII; (2) unlike `bookSourceName`, Vietnamese
+  diacritics survive `POST /saveBookSource` intact, so tab labels can be localised while Chinese labels cannot;
+  (3) a loopback source inherits the host app's lifecycle, so the app-in-foreground condition has to be written into
+  `bookSourceComment` and `checkKeyWord` must stay unset.

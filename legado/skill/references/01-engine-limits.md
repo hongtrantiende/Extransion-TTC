@@ -43,6 +43,13 @@ và `app/src/main/java/io/legado/app/model/analyzeRule/`. Đây là lý do một
 sánh chuỗi với nó sai im lặng. Viết `if (result && typeof result.size === 'function') x = String(result.get(0));`
 rồi mới dùng; đừng tin `String(result)` cho mảng một phần tử.
 
+**Item JSON cũng không phải chuỗi JSON.** Khi rule list là JSONPath (`$.data.ret_data[*]`) và rule con viết
+`@js:JSON.parse(String(result)).book_id`, Rhino nhận **object Java** chứ không phải văn bản JSON: parse ném lỗi,
+`try/catch` nuốt, rule trả rỗng — Legado lặng lẽ rơi về `baseUrl` nên `bookUrl` in ra chính URL tìm kiếm
+(đo 11-12, `novel-sound`). Cách đúng là **nối rule**, để bước trích field dùng đường JSONPath đã chứng minh rồi
+mới sang JS: `book_id@js:'<goc>/api/v1/books/' + String(result)`. JS chỉ làm mỗi việc nối chuỗi, không đụng tới
+kiểu dữ liệu của item. Cùng khuôn cho `tocUrl`, `chapterUrl`, `updateTime`.
+
 ## C. Thuộc tính tuỳ biến
 
 `AnalyzeByJSoup.getResultLast` (`AnalyzeByJSoup.kt:271`): mọi attribute tuỳ biến rơi vào nhánh `else` (`:312`)

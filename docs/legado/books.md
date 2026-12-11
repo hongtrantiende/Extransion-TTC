@@ -1,15 +1,15 @@
 # Book source Legado
 
-## Trạng thái (đo 11-12-2026, sau khi dựng mới `truyendich` — nguồn thứ **27**)
+## Trạng thái (đo 12-12-2026, sau khi dựng mới `novel-sound` — nguồn thứ **28**, có **24** tab Khám phá)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **27** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **498 906 B** |
-| Aggregate `sources.json` (root) | **509 425 B**, **27** phần tử |
+| Book source hợp lệ | **28** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **508 529 B** |
+| Aggregate `sources.json` (root) | **518 758 B**, **28** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **1023** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **880** (toàn bộ file JSON: **906**) |
@@ -28,7 +28,7 @@ mỗi lần màn Khám phá tải là một lần chạy JS, nên số tab **kh�
 ## Vị trí
 
 ```text
-legado/books/<slug>.json     source đang dùng (27 file)
+legado/books/<slug>.json     source đang dùng (28 file)
 legado/rss/<slug>.json       RSS source (2 file) + rss/sources.json
 sources.json                 aggregate book source ở root repo
 legado/books/skipped/        nguồn chờ, không đưa vào aggregate
@@ -39,6 +39,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 | Nhóm | Nguồn |
 |---|---|
 | `Tiếng Việt` (8) | damconuong, macthu, nmkl, truyenfull, webtruyenchu, wikicv, xtruyen, **truyendich** — `Tiếng Việt; truyendich`, dựng mới 11-12, Khám phá + Mục lục + Nội dung đi qua API JSON (`experience.md` §35) |
+| `Nội bộ` (1) | **novel-sound** — `Nội bộ; novel-sound`, dựng mới 11-12, thêm tab Khám phá 12-12; nguồn duy nhất không có domain: gọi HTTP API vòng trong máy `127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, sống được là nhờ app đó ở tiền canh (`experience.md` §36) |
 | `Tiếng Trung` (4) | feixingwen, lcread, sto9, talebed |
 | `Video 18+` (3) | hentaiz, hentaivietsub, topxx |
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
@@ -63,7 +64,7 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 `sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
 (**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**). Ngày **09-12**
 mirror `sayhentai.json` (**5 838 B**, `customOrder` **10**, `bookSourceType` **2**) từ DB máy — nguồn đã chạy trên máy từ
-trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **498 906 B**.
+trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **508 529 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -673,7 +674,7 @@ Ba chỗ phải hiểu trước khi sửa:
 Toc **2**; Content **190** ảnh; Khám phá `Xem nhiều` **40**, `Manhwa` **40**, `Truyện Full` **40** — ba tab
 URL thật là `/?m_orderby=views&page=1`, `/genre/manhwa?page=1`, `/completed?page=1`. Sau khi `git add` file:
 `catalog.py build` in ra **26** book sources, `validate` → `OK: 0 errors, 0 warning(s)`,
-`sources.json` **509 425 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
+`sources.json` **518 758 B** / **26** phần tử. Chưa xác nhận: ảnh hiện trên màn hình đọc của người dùng.
 
 ### Dựng nguồn mới từ một site Next.js (`truyendich.me`, 11-12)
 
@@ -724,6 +725,63 @@ tên/tác giả/thể loại/giới thiệu, **2153 chữ** → Toc **2454** ch�
 `co-chan-nhan` bản convert **12 392** ký tự sạch thẻ → Khám phá `kiem-hiep` trang 1 **40** thẻ, trang 2 trả
 `Hỗn Độn Thiên Đế Quyết` (khác hẳn trang 1). File **12 188 B**, **21** khoá, **27** tab, **10** khối `@js:`,
 **0** ký tự cấm; harness offline **43** phép (Node) + **29** phép (Python).
+
+### Dựng nguồn từ HTTP API vòng trong máy (`ch6vip/novel-sound`, 11-12 → 12-12)
+
+Nguồn thứ **28** của lane, và là nguồn duy nhất **không có domain**: `bookSourceUrl` là `http://127.0.0.1:18921` —
+cổng HTTP mà app đọc truyện `ch6vip/novel-sound` mở ngay trên thiết bị. Không có HTML, không có anti-bot, không có
+cookie, không có đăng nhập; rule chỉ là JSONPath trên api v1 của app đó (`/api/v1/search/fanqie`,
+`/api/v1/books/{id}`, `/api/v1/books/{id}/directory`, `/api/v1/chapters/{item_id}`), và `DEVELOPMENT.md` dòng 721 xác
+nhận nhóm đường đọc mở cho mọi client vòng trong máy nên **không cần mã năng lực**.
+
+**Cái giá phải trả là điều kiện sống.** Cùng một rule, cùng một cổng, đo trên máy 11-12 cho ba chữ ký khác hẳn nhau:
+refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` chết lúc **4 520 ms** khi đặt timeout 9 000 và lúc
+**20 047 ms** khi đặt 40 000 = app đang chạy nhưng bị Android đóng băng ở nền (socket còn mở nên không refused,
+nhưng không accept nên không có byte); **200** = app ở tiền canh. Cổng đối chứng `18999` (không có ai nghe) luôn
+refused 3-12 ms trong cả ba trạng thái, nên đây là chuyện tiến trình bị treo, không phải cơ chế chặn client. Hệ quả
+thực dụng: nguồn loopback kiểu này không đặt `checkKeyWord`, vì tự động kiểm sẽ báo nguồn chết mỗi lần app kia bị
+đẩy ra nền.
+
+**Ba chỗ phải đo trên máy mới thấy.** Một: `/api/v1/books/{id}/directory` trả **toàn bộ chương trong một request**
+(319 392 ký tự cho **1 086** chương; ba sách khác: **3 268**, **4 193**, **3 680**) nên `nextTocUrl` để trống. Hai:
+`/api/v1/chapters/{item_id}` trả văn bản thuần (`crypt_status=2`, `text_type=1`, `compress_status=0`),
+`data.content` dài **2 569** khớp `chapter_word_number` **2 514**, tức không có gì để giải mã. Ba: route chương trả
+**HTTP 500 ngẫu nhiên ~16%** — 4/25 và 5/28 mẫu chương, và gọi **cùng một id** 8 lần thì 6 OK 2 lỗi, retry vòng sau
+ăn ngay; histogram `chapter_type` chỉ duy nhất giá trị 0 trên 12 000+ chương nên đây không phải chương VIP.
+
+**Hai hàm số engine rút ra được** (đã ghi vào `references/01` §B và `references/07` §E):
+
+- `AnalyzeRule` giao cho Rhino một **object** chứ không phải chuỗi JSON, nên `@js:JSON.parse(String(result))` hỏng im
+  lặng trong `try/catch` và Legado rơi về `baseUrl`. Cách đúng là **nối rule**: `book_id@js:'<gốc>/api/v1/books/' + String(result)`.
+- Legado fetch `chapterUrl` **trước** khi chạy `ruleContent`, nên một chương 500 làm cả lượt đọc chết trước khi rule
+  kịp chạy, và `RuleContent` không có ô "số lần thử lại". Nên `chapterUrl` trỏ một URL mồi luôn 200 —
+  `/health?cid=<item_id>` (27 byte, vẫn 200 khi dính `?cid=` hay `#cid=`) — rồi chính `ruleContent` gọi lại endpoint
+  thật tối đa **5** lần: với p ≈ 0,18 thì xác suất hỏng sau 5 lần còn ~0,03%.
+
+**Khám phá làm bằng tab từ khoá, không phải tab của app.** App có route khám phá thật (`/api/v1/recommend/homepage`)
+nhưng đo 12-12 thì mỗi trang nặng **296 179-702 352 ký tự**, sách lồng ba tầng
+(`$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`), `tab_type=5` và `8` không có `book_data`, và
+`next_offset` / `session_id` **không tồn tại ở mức `data`** — không có cursor phân trang rõ nên bỏ. Thay vào đó
+`exploreUrl` là mảng **27** phần tử: **24** tab từ khoá thể loại + **3** hàng chia nhóm (`THỂ LOẠI`, `CHỦ ĐỀ`,
+`BỘ LỌC`) theo đúng khuôn `style.layout_wrapBefore` / `layout_flexBasisPercent` của `truyendich`. Mỗi tab gọi lại
+chính đường tìm kiếm `search/fanqie` với `offset={{ (page - 1) * 10 }}`, payload ~16 KB. `ruleExplore` chép nguyên
+`ruleSearch` vì payload hai đường giống hệt nhau.
+
+Hai ràng buộc giao nhau ở đây và chỉ nguồn này mới đụng: thể loại của trang Fanqie là **chữ Hán**, mà luật chữ cấm của
+lane (`legado/skill/references/08-repo-rules.md`) không cho phép ký tự U+3000-U+9FFF trong dòng thêm mới — nên từ khoá
+được lưu trong URL ở dạng **percent-code** (`query=%E7%8E%84%E5%B9%BB`), file nguồn vẫn **0** byte ngoài ASCII. Nhãn
+tab thì ngược lại, viết **tiếng Việt có dấu** (`Huyền Huyễn`, `Xuyên Không`, `Hào Môn`), và POST `/saveBookSource`
+giữ nguyên cả 27 nhãn — khác `twkan`, nơi `bookSourceName` chữ Hán bị DB thay bằng nhãn suy từ domain.
+
+**Số đo trên máy (qua cầu nối, 11-12 và 12-12).** Năm mốc: Search từ khoá `%E9%83%BD%E5%B8%82` → **10** sách;
+Info `6924945008017542158` → đủ tên/tác giả/thể loại/giới thiệu, `wordCount` "302,2 vạn chữ", chương mới nhất 1087;
+Toc **1 086**; Content **2 663 ký tự / 48 dòng**, giống hệt cả ba lần gọi; sách khác `7090084515149810718` →
+Toc **3 268**, Content **3 965 ký tự / 116 dòng**. Khám phá: **24/24** tab trả **10** sách (riêng tab Hoàn Thành
+**9**), `has_more=true`, `offset=10` và `offset=20` không trùng tập trước (`same1=false, dup1=false`); ba chuỗi
+trọn vẹn Explore → Info → Toc → Content: tab Huyền Huyễn **10** → **963** chương → **2 289 ký tự / 40 dòng**, tab Đô Thị
+**10** → **1 086**, tab Hoàn Thành **9** → sách đầu chỉ **1** chương mà Content vẫn chạy. Harness offline: Node
+**36/36**, Python **46/46**. DB máy sau khi đo: **7** nguồn / **165 162 B**, **0** dòng probe. File **9 623 B**,
+**19** khoá, **6** khối `@js:`, `customOrder` **104**. `experience.md` §36.
 
 ## Aggregate
 

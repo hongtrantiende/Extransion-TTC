@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§35**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§37**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§35)
+## 0.1. Mục lục nhanh (§1–§36)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -62,6 +62,7 @@ Quy ước cứng:
 | 33 | Nguồn từ ứng dụng có HTTP vòng trong máy: phân biệt "cổng chặn im lặng" với "không có dịch vụ", và ba cái bẫy khi dựng probe | `references/06`, `references/11` |
 | 34 | `java.get` đổi kiểu trả theo số tham số: bản một tham số là ô nhớ trả chuỗi rỗng, bản hai và ba mới là HTTP và trả Response Jsoup; non-2xx ném exception | `references/03`, `references/06` |
 | 35 | Ba chỗ chỉ máy thật mới thấy trên nguồn Next.js: giá trị JSON vào `@js:` là List, ConsString trong header làm nhánh rơi chết im, SSR bỏ qua `?page` (`truyendich`) | `references/01`, `references/02`, `references/05` |
+| 36 | Nguồn HTTP vòng trong máy: chữ ký refused/timeout/200 phân biệt app chưa bật - đóng băng nền - tiền canh; read route không cần mã năng lực; directory một request cho 1 086 chương; 500 ngẫu nhiên ~16% phải retry trong rule; `@js:` không nhận item JSON thành chuỗi ; Khám phá dựng bằng 24 tab từ khóa percent-code vì app không có route thể loại (`novel-sound`) | `references/01`, `references/07`, `references/11` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1476,6 +1477,15 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Khi agent con bị huỷ giữa lượt:** sản phẩm dở vẫn đọc được (`api-contract.md` 21 920 B, nguồn 6 242 B) nhưng
   bảng kết luận còn ba ô "không đo được". Bài học 6: đừng hỏi lại "xong chưa" — nhìn dấu vết (mtime file cuối,
   không còn tiến trình) rồi **tự đo nốt đúng các ô trống**, và đối chiếu số của mình với số nó ghi.
+- **Đã bác bỏ một phần ngày 11-12, vì đo lại với app ở tiền canh:** ba kết luận của lượt 05-12 không còn đúng.
+  (1) "Timeout dài = có trinh nghe nhưng chặn khách không mã" — **sai**: timeout sinh ra do app Android bị đóng
+  băng khi chạy ở nền, không phải do cơ chế chặn mã năng lực. (2) "Năm mốc chết bằng timeout 60 s" — cùng nguyên
+  nhân. (3) "Mọi đường phải mang `/_session/<mã>` nên nguồn Legado hết đường lấy chìa" — **sai cho đường đọc**:
+  `DEVELOPMENT.md:721` nói rõ read route mở cho mọi client vòng trong máy, chỉ write route cần mã mỗi lần khởi
+  động; `api_service_page.dart:800,890` copy `baseUrl + path` không hề kèm tố `/_session/`. Chuỗi `api.dart:64-74`
+  chỉ đúng cho write route. Nguồn thật đã dựng và đạt năm mốc: `legado/books/novel-sound.json` (xem §36).
+  Bài học tự nó là bài học: **phải ghi trạng thái tiền canh/ hậu cảnh của app vào bảng số đo**, nếu không một cái
+  Doze freeze dễ bị đọc nhầm thành một cơ chế an ninh.
 - **Chắt sang đâu:** `references/06-device-bridge.md` (khuôn probe đa endpoint trong `ruleSearch.bookList`),
   `references/11-hard-sites.md` (mục loopback + capability), số liệu lượt: `docs/dev/operating-knowledge.md`
   §4.73 và hồ sơ kỹ thuật `docs/dev/source-knowledge.md` §4.50.
@@ -1606,3 +1616,70 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   viết tab). Phần riêng của site nằm ở `docs/legado/books.md` mục "Dựng nguồn mới từ một site Next.js
   (`truyendich.me`, 11-12)" và `legado/books/README.md`.
 
+
+## 36. Nguồn HTTP vòng trong máy chỉ sống khi app kia ở tiền canh, và `@js:` không nhận item JSON làm chuỗi (case `ch6vip/novel-sound`, 11-12-2026)
+
+- **Triệu chứng:** cùng một rule, cùng một cổng `127.0.0.1:18921`, ba kiểu chết khác nhau trong cùng một buổi đo:
+  `java.net.ConnectException: Failed to connect` sau 3-12 ms; `SocketTimeoutException: timeout`; rồi HTTP 200
+  bình thường. Lỗi thứ hai xuất hiện muộn hơn và chỉ khi người dùng chuyển sang app khác. Song song, `bookUrl`
+  viết `@js:JSON.parse(String(result)).book_id` trả chuỗi rỗng im lặng -> Legado rơi về `baseUrl` và mục
+  "Lay lien ket trang chi tiết" in ra chính URL tìm kiếm, một book duy nhất, mở ra trang rỗng.
+- **Số đo (chữ ký cổng, cổng đối chứng `18999` chạy cạnh):** app chưa bật = `Failed to connect` 3-10 ms
+  (đối chứng 4 ms); app chạy nhưng ở nền = timeout, chết lúc 4 520-4 539 ms khi đặt 9 000 ms và lúc
+  20 047 ms khi đặt 40 000 ms (đối chứng vẫn refused 12 ms); app ở tiền canh = 200. `/health` trả
+  200 / 27 byte / `application/json`, key `devices,status`, và vẫn 200 / 27 byte khi gắn thêm `?cid=...`
+  hoặc `#cid=...` -> dùng được làm URL mồi. Cắt nghĩa: Android đóng băng tiến trình nền (cached/Doze),
+  socket còn mở nên không refused, nhưng không accept nên không có byte. Không phải cơ chế chặn client.
+- **Số đo (bốn đường đọc, đều không cần mã năng lực):** search 16 291 ký tự cho `data.ret_data` 10 mục với
+  `book_id, title, author, category, abstract, thumb_url, page_url, item_schema_url, score, creation_status`;
+  `offset=10` trả tập khác hẳn (`same=false`) nên phân trang thật. Detail 18 750 ký tự, khoảng 180 trường.
+  Directory **319 392 ký tự cho toàn bộ 1 086 chương trong MỘT request** (không cần `nextTocUrl`); đo thêm ba
+  sách khác: 1 263 168 -> 3 268 chương, 1 214 922 -> 4 193, 1 023 258 -> 3 680. Chapter 15 887 ký tự,
+  `data.content` 2 569 ký tự khớp `chapter_word_number` 2 514, `crypt_status=2`, `text_type=1`,
+  `compress_status=0`, `paragraphs_num=free_para_nums=47` -> văn bản thuần, không phải giải mã. Route
+  `/api/v1/search` (không có ten chang) chi tra `search_tabs, selected_tab_idx, server_ab_params`, khong co
+  ket qua, dung sai mot buoc la chay rong.
+- **Số đo (Khám phá, 12-12):** app **không** có route thể loại hay bảng xếp hạng riêng; route gần nhất là `/api/v1/recommend/homepage?tab_type=&offset=&session_id=` trả **296 179-702 352 ký tự**, sách lồng ba tầng ở `$.data.tab_item[7].cell_data[0].cell_data[0].book_data[1]`, `tab_type=5` và `8` không có `book_data`, và `next_offset` / `session_id` **không tồn tại ở mức `data`** → không có cursor phân trang rõ, phải bỏ. Khám phá vì thế dựng bằng **24 từ khóa thể loại** gọi lại chính đường `search/fanqie`: đo 24/24 tab trả **10** sách (riêng tab Hoàn Thành trả **9**), `has_more=true`, `scorelen=0`; trang sâu `offset=10` và `offset=20` **không trùng** tập trước (`same1=false, dup1=false`) nên phân trang thật. Payload mỗi tab ~16 KB.
+- **Số đo (HTTP 500 ngẫu nhiên):** trong 25 chương lấy mẫu của một sách có 4 lần 500 (~16%), ở mẫu 28 là 5
+  (~18%); gọi **cùng một id** 8 lần liên tiếp -> 6 OK, 2 lỗi; gọi lại 4 id vừa lỗi -> chỉ còn 1 hỏng; retry vòng
+  sau ăn ngay (`tries=1 len=2582`). Đây là lỗi luồng upstream theo request, không liên quan tới VIP hay giá sách:
+  cả 5 sách đo đều `vip_book=0, free_status=0, sale_status=0, in_bookshelf=0`, và histogram `chapter_type`
+  chỉ duy nhất giá trị 0 trên tổng số 1 086 / 3 268 / 4 193 / 3 680 chương.
+- **Nguyên nhân thật:** (1) Với item lấy ra từ JSONPath, `AnalyzeRule` giao object Java cho Rhino chứ không phải
+  chuỗi JSON, nên `JSON.parse(String(result))` hỏng và `try/catch` nuốt lỗi — chính là biến thể khác của §35.
+  (2) Legado fetch `chapterUrl` TRƯỚC khi chạy `ruleContent`, nên một chương hỏng 500 làm cả lượt đọc chết trước
+  khi rule kịp chạy; không có ô "số lần thử lại" nào trong `RuleContent`.
+- **Đường vòng đã mất:** năm lượt probe mới đủ số (ns1 chết vì app chưa bật, ns3 chết vì app bị đưa ra nền, ns5
+  chết giữa vòng cũng vì nền, ns6 mới bóc được `item_data_list`, ns7-9 mới ra tỉ lệ 500). Mất thêm một vòng vì
+  helper Python sinh rule quên `% f`, để lọt nguyên văn `%s` vào file nguồn -> Rhino báo
+  `EvaluatorException: syntax error` ở `bookUrl`. Mất một vòng nữa vì tưởng 500 là chương VIP và định viết
+  nhánh `isVip`; histogram `chapter_type` bác bỏ ngay. Cuối cùng, `tocUrl` đọc `book.bookUrl` vẫn chạy đúng
+  trong chuỗi Search -> Info -> Toc của app nhưng hỏng khi debug goi truc tiep `++URL`
+  (`TocEmptyException`) — phải lấy `book_id` ngay trong body JSON.
+- **Cách sửa (đã chốt trong `legado/books/novel-sound.json`, 9 623 B, 19 khoá, 6 khối `@js:`, 27 phần tử Khám phá):**
+  1. Nối rule thay vì ép `result`: `book_id@js:'<goc>/api/v1/books/' + String(result)` — bước trích field dùng
+     đường đã chứng minh, khối `@js:` chỉ nối chuỗi. Áp dụng cho `bookUrl`, `tocUrl`, `chapterUrl`, `updateTime`.
+  2. `chapterUrl` trỏ URL mồi luôn 200 (`/health?cid=<item_id>`), `ruleContent.content` tự gọi lại tối đa 5 lần;
+     với p=~0,18 thì xác suất hỏng sau 5 lần ~0,03%. Regex `[?&#]cid=(\d+)` chịu được cả `?`, `&`, `#`.
+  3. Không đặt `checkKeyWord`: từ khoá phải là chữ Hán nên auto-check sẽ báo nguồn chết khi app kia không ở tiền canh.
+  4. Khám phá **có**, nhưng là tab từ khóa chứ không phải tab danh sách của app: `exploreUrl` mảng
+     **27** phần tử (**24** tab + **3** hàng chia nhóm kiểu `layout_wrapBefore` / `layout_flexBasisPercent: 1`,
+     khuôn của `truyendich`), mỗi URL mang sẵn `query=<chữ Hán đã percent-code>` + `offset={{ (page - 1) * 10 }}`.
+     **Từ khóa phải lưu dạng `%XX` chứ không lưu chữ Hán**: luật chữ cấm của repo loại mọi ký tự
+     U+3000-U+9FFF khỏi dòng thêm mới, mà đây lại chính là từ khóa tìm kiếm. Nhãn tab thì ngược lại,
+     viết **tiếng Việt có dấu** (`Huyền Huyễn`, `Xuyên Không`, `Hào Môn`); POST `/saveBookSource`
+     **giữ nguyên** cả 27 nhãn đó, khác hẳn §29 (chữ Hán bị thay bằng nhãn suy từ domain).
+     `ruleExplore` chép nguyên `ruleSearch` vì payload hai đường giống hệt nhau; `enabledExplore: true`.
+  5. Năm mốc trên máy 11-12: Search tu khoa Han (ma hoa `%E9%83%BD%E5%B8%82`) -> 10 sach; Info -> ten/tac gia/the
+     loai/gioi thieu + `wordCount` "302,2 van chu" + `lastChapter` chuong 1087; Toc 1 086; Content **2 663 ký tự /
+     48 dòng**, giống hệt cả ba lần gọi; sach khac `7090084515149810718` -> Toc 3 268, Content 3 965 / 116 dòng.
+     DB máy trước 8 nguồn -> xoá nguồn probe -> **7 nguồn / 165 162 B**, 0 dòng probe.
+  6. Chuỗi Khám phá đo đủ ba tab trên máy 12-12 (biểu thức `{{ (page - 1) * 10 }}` được app tính ra
+     `offset=0`, tức khối `exploreUrl` đi đúng bộ phân tích URL như `searchUrl`): tab đầu ra **10** sách → Info
+     → Toc **963** chương → Content **2 289 ký tự / 40 dòng**; tab Đô Thị **10** sách → Toc **1 086**;
+     tab Hoàn Thành **9** sách → sách đầu Toc **1** chương và Content vẫn chạy bình thường, nên rule
+     không giả định số chương lớn.
+- **Chắt sang đâu:** `references/01-engine-limits.md` §B (nối rule `field@js:` thay vì parse `result`),
+  `references/11-hard-sites.md` §F (bảng chữ ký cổng loopback + read route mở, đính chính §33),
+  `references/07-error-codes.md` §E (500 ngẫu nhiên -> URL mồi + retry trong rule), hồ sơ nguồn ở
+  `references/09-source-inventory.md` và `docs/legado/books.md`.

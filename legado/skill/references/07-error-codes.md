@@ -58,6 +58,7 @@ Lấy cảm hứng từ `Narylr350/book-source-creator-skill` (`validator-integr
 | `CONTENT_WATERMARK_DIRTY` | `ruleContent` | còn ký tự vô hình / entity | hàm `cl()` ở **mọi** nhánh return (04 §Lớp 3) |
 | `CONTENT_SPLIT_PAGE` | `ruleContent.nextContentUrl` | chương bị cắt | thêm `nextContentUrl` |
 | `CONTENT_JS_TIMEOUT` | `ruleContent.webJs` | treo ~10 s | bỏ WebJs, giải bằng `Packages.*` |
+| `CONTENT_UPSTREAM_500_FLAKY` | `ruleContent.content` | cùng một id, 8 lần gọi ra 6 OK 2 lỗi (`HttpStatusException: Status=500`), ~16% chương | Legado fetch `chapterUrl` **trước** khi chạy rule nên retry trong rule vô ích nếu chính URL đó hỏng — cho `chapterUrl` trỏ một **URL mồi luôn 200** (`/health?cid=<id>`), rồi `ruleContent.content` tự gọi endpoint thật tối đa 5 lần (`experience.md` §36) |
 
 ## F. Cách ghi vào log/comment cho dễ truy
 
