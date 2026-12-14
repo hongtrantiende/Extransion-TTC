@@ -1,25 +1,26 @@
 # Book source Legado
 
-## Trạng thái (đo 12-12-2026, sau khi dựng mới `novel-sound` — nguồn thứ **28**, có **197** tab Khám phá + khối Sách liên quan)
+## Trạng thái (đo 14-12-2026, sau khi dựng mới `languoduanju` — nguồn thứ **30**, video kiểu **4**, **28** tab
+Khám phá; lượt 13-12 sửa nguồn đã cài `banshanren` lên **41** tab, lượt 12-12 dựng lại `novel-sound` **197** tab + khối Sách liên quan)
 
 Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứng trên điện thoại trong repo
 `hongtrantiende/novela-md3` (thư mục `.qoder/sources/`). Số đo thật:
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **28** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **544 304 B** |
-| Aggregate `sources.json` (root) | **552 368 B**, **28** phần tử |
+| Book source hợp lệ | **30** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **570 753 B** |
+| Aggregate `sources.json` (root) | **577 601 B**, **30** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn (tĩnh trong file) | **1225** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
-| Chỗ `{{page}}` trong `exploreUrl` | **880** (toàn bộ file JSON: **906**) |
-| Khối `@js:` | **295** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
-| Nguồn dùng `exploreUrl` mảng JSON | **22/28** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **1304** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Chỗ `{{page}}` trong `exploreUrl` | **916** (toàn bộ file JSON: **943**) |
+| Khối `@js:` | **304** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
+| Nguồn dùng `exploreUrl` mảng JSON | **24/30** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **1225** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+Số **1304** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
 từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
 chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
 đăng nhập). Với hai nguồn này,
@@ -40,7 +41,7 @@ legado/books/skipped/        nguồn chờ, không đưa vào aggregate
 |---|---|
 | `Tiếng Việt` (8) | damconuong, macthu, nmkl, truyenfull, webtruyenchu, wikicv, xtruyen, **truyendich** — `Tiếng Việt; truyendich`, dựng mới 11-12, Khám phá + Mục lục + Nội dung đi qua API JSON (`experience.md` §35) |
 | `Nội bộ` (1) | **novel-sound** — `Nội bộ; novel-sound`, dựng mới 11-12, mở Khám phá + Chi tiết 12-12; nguồn duy nhất không có domain: gọi HTTP API vòng trong máy `127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, sống được là nhờ app đó ở tiền canh (`experience.md` §36) |
-| `Tiếng Trung` (4) | feixingwen, lcread, sto9, talebed |
+| `Tiếng Trung` (5) | feixingwen, lcread, sto9, talebed, **banshanren** — `Tiếng Trung; banshanren`, nguồn đã cài sẵn trong APK, 13-12 đổi tên sang Latin + mở Khám phá lên **41** tab (`experience.md` §37) |
 | `Video 18+` (3) | hentaiz, hentaivietsub, topxx |
 | `Light Novel` (1) | docln (domain mới `docln.sbs`) |
 | `Tranh 18+, Comic` (2) | manga18fx, **sayhentai** — `bookSourceType: 2` (truyện tranh), gương DB máy 09-12 |
@@ -64,7 +65,13 @@ novel-archive, novela, sang-tac-viet, wikicv) bị xoá ngày 05-12 ở commit `
 `sang-tac-viet-cn.json` (**34 528 B**, `customOrder` **14**, địa chỉ `/zh`) và viết lại `sang-tac-viet.json`
 (**38 085 → 38 004 B**, `ruleContent` **12 327 → 11 997** ký tự) — lane có **25** nguồn (**478 861 B**). Ngày **09-12**
 mirror `sayhentai.json` (**5 838 B**, `customOrder` **10**, `bookSourceType` **2**) từ DB máy — nguồn đã chạy trên máy từ
-trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **544 304 B**.
+trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn, JSON **486 718 B** (đo lại từ
+`git ls-tree -r -l 8d7d710`). Ngày **11-12** thêm `truyendich.json` (**12 188 B**) rồi ngày **12-12** thêm
+`novel-sound.json` (**45 398 B**) — lane có **28** nguồn, JSON **544 304 B**. Ngày **13-12** gương tiếp
+`banshanren.json` từ DB máy (**6 774 B** kéo về -> **13 564 B** sau khi đổi tên/nhóm và mở tab, **13 568 B**
+sau cú sửa escape ngày **14-12**) — lane có **29** nguồn, JSON **557 868 B**. Ngày **14-12** dựng mới
+`languoduanju.json` (**12 881 B**, `bookSourceType` **4**, **28** tab Khám phá + **5** hàng nhóm) — lane có **30**
+nguồn, JSON **570 753 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -793,12 +800,92 @@ trọn vẹn Explore → Info → Toc → Content: tab Huyền Huyễn **10** �
 (xoá **17** dòng `PROBE-DELETE` bằng `POST /deleteBookSources` với mảng object đầy đủ). File **45 398 B**,
 **19** khoá, **7** khối `@js:`, `exploreUrl` **32 060 B**, `customOrder` **104**. `experience.md` §36.
 
+### Sửa đúng hai trường nhãn của một nguồn đã cài sẵn (`banshanren.org`, 13-12)
+
+`banshanren` là trường hợp khác hẳn ba mục trên: nguồn **đã nằm trong app**, rule đã chạy, và người dùng chỉ yêu cầu
+**đổi tên nguồn** + **thêm tab Khám phá**. Việc đúng vì thế là sửa tối thiểu trên bản DB chứ không phải dựng lại:
+`GET /getBookSource?url=https://www.banshanren.org` trả object đang chạy (**6 774 B**, **23** khoá), giữ nguyên
+từng ký tự `ruleSearch` / `ruleExplore` / `ruleBookInfo` / `ruleToc` / `ruleContent` (trong đó **3** khối `<js>` đọc
+`script#chapter-data` cho mục lục, nối trang `_2.html` cho nội dung, và lấy chương mới nhất), chỉ thay
+`bookSourceName` (`Banshanren`), `bookSourceGroup` (`Tiếng Trung; banshanren`), `bookSourceComment`
+(**1 719** ký tự) và `exploreUrl`.
+
+Hai phát hiện quyết định hình tab đều đến từ số đo, không từ phỏng đoán:
+
+1. `order` **chỉ nhận** `update|new|visit|words`. **13** giá trị thử thêm (`hot`, `rank`, `goodnum`, `collect`,
+   `fav`, `date`, `add`, `post`, `top`, `size`, `comment`, `views`, `likes`) trả về **đúng trang
+   của `order=update`**: cùng **40 448 B**, cùng sách đầu `/banshan/5411.html`. Site không báo lỗi mà âm thầm rơi
+   về mặc định, nên Khám phá chỉ có **4** tab sắp xếp.
+2. `/rank/` **bỏ qua `page`**: `board=new&page=2` trả lại nguyên **60** id của trang 1. Năm tab bảng xếp hạng vì thế
+   là URL tĩnh, một lần mở ra hết danh sách; `/list/` thì phân trang thật (**24** thẻ, `page=2` ra tập id khác
+   hẳn). Ngoài ra `monthvisit` và `allvisit` trả **cùng một dãy id** dù chữ số trong thẻ khác nhau.
+
+Từ khoá lọc lấy thẳng từ HTML của trang: **30** `genre` (0-29), **3** `status`, **4** `length`, **5** `board` —
+mỗi tab đều được đo là trả sách trước khi ghi nhãn: `/list/` **24** thẻ, `/rank/` **60** thẻ; tab thưa nhất
+`genre=23` **10**, `genre=21` **13**, `genre=27` **19**, `genre=2` **21**, `genre=8` / `genre=17` / `genre=26`
+**22**; độ sâu bộ lọc `genre=0` **183** trang, `genre=6` **24**, `genre=11` **22**, `genre=24` **17**, `genre=2`
+**1**. Kết quả **46** phần tử = **41** tab + **5** hàng nhãn, `exploreUrl` **6 633** ký tự. Site này là web truyện
+người lớn nên **2** nhóm liên quan trẻ em (`genre=18`, `genre=20`) bị loại khỏi danh mục dù trang lọc có sẵn.
+
+Đo máy 13-12 qua cầu nối: `POST /saveBookSource` **200** `isSuccess:true`; đọc lại `GET /getBookSource?url=` thấy
+`Banshanren` / `Tiếng Trung; banshanren` / **46** phần tử (hàng DB **12 654 B**, cả DB **10** nguồn /
+**270 882 B**). Năm mốc: Search **20** sách; Info + Toc + Content `/banshan/85.html` (**122** chương, Content nối
+`45265_2.html`); Info + Toc + Content `/banshan/4797.html` (**2 048** chương); Khám phá `genre=7` **24** sách và
+`board=goodnum` **60** sách, cả hai chuỗi Explore -> Info -> Toc -> Content thông. Đo lại 14-12 sau cú sửa escape:
+nội dung `/banshan/4797/383844.html` vẫn nối `..._2.html`, **2** trang/chương, hàng DB **12 654 B**. File
+**13 568 B**, **23** khoá, **0** byte ngoài ASCII; **4** chữ Hán duy nhất trong `nextContentUrl` giờ là escape
+Unicode của chính regex JS (xem `references/08-repo-rules.md` mục A), không phải chữ Hán thô trong aggregate,
+`customOrder` **1**. `experience.md` §37.
+
+### Nguồn video thứ ba dựng mới (`sysu.hawtpmjpx.cc`, 14-12)
+
+`languoduanju.json` — **`bookSourceType: 4`** thứ ba trong lane (sau `tutienhoi` và `hongguoduanju`), nhãn
+`Lan Guo Duanju`, nhóm `Video 18+; languo`, `customOrder` **105**. Site chữ Hán, phim ngắn BL + video 18+, không
+API cho danh sách: mọi trang là SSR và thẻ nằm trong `div.llb-cell`, đúng **17** thẻ/trang.
+
+Điểm khác hẳn các nguồn trước là kiểu phân trang. Đường dẫn mang số trang (`/duanju/2/`) nhưng **trang 1 không có
+số**: `/duanju/1/` trả **404** (kiểm cả `gv`, `original`, `hot`, `tags/urban` — 5/5 đều 404), còn query thì bị bỏ
+qua — `/duanju/?page=2` và `/duanju/?p=2` trả đúng ba id đầu của trang 1 (`993109, 993108, 993098`), còn
+`/duanju/2/` trả tập khác (`992926, 992925, 992924`). Khuôn `{{page}}` thô vì thế hỏng ngay lần tải đầu. Cách chốt:
+viết biểu thức JS nội tuyến `BASE + {{page==1?'':page+'/'}}`. Đây là cơ chế mới với repo nên phải xác nhận qua cầu
+nối: debug Khám phá bằng nguyên văn URL còn khối `{{...}}`, log in `Lấy thành công:
+https://sysu.hawtpmjpx.cc/duanju/` — app ĐÃ đánh giá biểu thức trước khi gửi, tab trả **17** sách.
+
+**28** tab / **5** hàng nhãn dựng đúng theo từ vựng thật của site: ba mục chính `duanju` **17** trang, `gv`
+**146** trang, `original` **12** trang; hai kiểu sắp xếp `hot` và `random` cho từng mục (đo độ sâu **17 / 147 /
+11**); **10** thể loại phim ngắn và **9** thể loại GV, độ sâu từng thể loại tìm bằng binary search — dày nhất
+`xiaoxianrou` **71**, `jirounan` **62**, `shuaigeziwei` **32**, mỏng nhất `mystery` **4** thẻ, `xianxia` **7**,
+`rural` **10**. Nhãn nhóm GV giữ nguyên pinyin của slug vì chưa kiểm chứng được nghĩa từng chữ Hán.
+
+Hai quyết định loại có chủ đích: **2** thể loại `xiaoyuan` và `youth` (hàm ý học đường / trẻ tuổi) không lên tab
+dù site có sẵn; ba trang `/ranking/`, `/ranking/week/`, `/ranking/month/` bị bỏ vì thân trang có **0** `div.llb-cell`,
+chỉ **18 / 14 / 11** mục nằm trong khối `ld+json ItemList` nên không dùng chung bộ rule với tab khác được nữa.
+
+Rule: danh sách là CSS thuần (`h3`, `a.ll-card__body@href`, `img@data-src` cắt đuôi `#fb=` bằng `###[\s\S]*###`,
+`.ll-card__tags span`, `.ll-card__ep`). Tên, tác giả, mô tả, bìa, thể loại, số tập và URL video đều lấy từ khối
+`<script id="videoInitialData" type="application/json">` trong trang tập: `epPlaySrcs` là từ điển tập -> m3u8,
+`videoSrc` trùng khớp `epPlaySrcs[tập đang xem]` ở cả ba lần đo (`ep = 1, 2, 3`); tập 2 và tập 3 nằm ở
+`/video/<id>/ep-<n>/`, tập 1 chính là đường dẫn gốc, bộ đếm tập đọc `data-total` trên thẻ `main`. Mục lục sinh
+mảng JSON `Tap 01..NN` trong `<js>`, `ruleContent.content` trả thẳng URL m3u8.
+
+Số liệu kiểm chịu: gọi m3u8 từ sandbox trả **200**, mở đầu `#EXTM3U` kèm `#EXT-X-KEY METHOD=AES-128`; gọi lại đúng
+URL đó sau **496** giây vẫn **200** (`auth_key` của m3u8 đúng bằng giờ sinh trang, delta **0** giây). Ảnh bìa
+**200**, **197 696 B**, `auth_key` tính tới mốc giờ (**+6 542** giây lúc đo). Không cần đăng nhập, không cần cookie.
+
+Đo máy 14-12: `POST /saveBookSource` **200** `isSuccess:true`; Tìm kiếm từ khoá chữ Hán **17** sách rồi Info ->
+Toc **6** chương -> Content m3u8; Info `/video/993109/` -> Toc **3** -> Content m3u8; Khám phá `gv/` **17**,
+`gv/tags/xiaoxianrou/` **17**, và Khám phá của chính tab mang biểu thức `{{page==1?...}}` **17**. Lượt đo lại sau khi
+bỏ `checkKeyWord`: Save **200**, `customOrder` đọc về **105**, hàng DB **11 432 B**, Tìm kiếm **17** -> Toc **6** ->
+m3u8, Khám phá `gv/` **17**. File **12 881 B**, **23** khoá, **6** khối `<js>`, **0** byte ngoài ASCII (**373** escape),
+`bookSourceComment` **2 866** ký tự, `exploreUrl` **3 652** ký tự. Không đặt `checkKeyWord` vì từ khoá khớp buộc là
+chữ Hán (bốn từ khoá ASCII `GV`, `BL`, `18`, `520` trả **0** thẻ). `experience.md` §38.
+
 ## Aggregate
 
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 26 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 30 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

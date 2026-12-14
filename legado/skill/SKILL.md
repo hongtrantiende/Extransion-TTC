@@ -6,7 +6,7 @@ description: Bộ quy trình TRỌN GÓI tạo - sửa - test nguồn truyện c
 # Legado source kit — một folder duy nhất cho việc làm nguồn
 
 Folder này là **bản tổng hợp**, gồm cả **nhật ký kinh nghiệm** (`experience.md`, nhận §1–§18 khi chuyển từ
-`creation/` sang đây, nay đã tới **§22**) — nghĩa là folder này vừa là quy trình, vừa là **nơi ghi kiến thức mới**.
+`creation/` sang đây, nay đã tới **§38**) — nghĩa là folder này vừa là quy trình, vừa là **nơi ghi kiến thức mới**.
 Những chỗ sâu vẫn giữ nguyên và được dẫn chiếu: `creation/` (viết rule + nguồn mẫu),
 `devtools/` (công cụ kết nối máy), `docs/dev/source-knowledge.md` + `docs/dev/operating-knowledge.md`
 (số liệu từng case).
@@ -72,7 +72,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 | Cần bật cầu nối, đẩy nguồn, đọc log, đối chiếu DB | [references/06-device-bridge.md](references/06-device-bridge.md) |
 | Báo cáo lỗi / viết `bookSourceComment` | [references/07-error-codes.md](references/07-error-codes.md) |
 | Trước khi commit, push, giao file cho user | [references/08-repo-rules.md](references/08-repo-rules.md) |
-| Xem kho 28 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
+| Xem kho 30 file nguồn và trạng thái đo | [references/09-source-inventory.md](references/09-source-inventory.md) |
 | Xem skill của dự án khác đáng lấy gì | [references/10-external-skills.md](references/10-external-skills.md) |
 | **Có bài học mới sau một lượt làm nguồn** | **ghi vào [experience.md](experience.md)** — khuôn ở §0 của file đó |
 | Cần khuôn `@js:` mục lục xáo trộn / giải AES / tab khám phá | [templates/](templates/) |
@@ -91,7 +91,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 8. Scan `git diff -U0` (0 CJK, 0 emoji, 0 ký tự vô hình), commit ASCII, push **6 nhánh** của repo app
    (`qoder/general-session-kawwbj` + `upgrade/3.26.31/.32/.33/.33-936e786/.34`), `DeliverArtifacts` file nguồn.
 
-## 6. Con số hiện tại (đo 05-12-2026, cập nhật 09-12-2026 sau lượt sync một chiều từ bản gốc, cập nhật 11-12-2026 sau lượt dựng nguồn mới)
+## 6. Con số hiện tại (đo 05-12-2026, cập nhật 09-12-2026 sau lượt sync một chiều từ bản gốc, cập nhật 11-12-2026 sau lượt dựng nguồn mới, cập nhật 14-12-2026 sau hai lượt thêm nguồn 13-12 và 14-12)
 
 - **23** tệp JSON trong `.qoder/sources/` của repo gốc = **21** `BookSource` (trong đó 1 bản `*.pristine.json` để
   đối chiếu) + **2** `RssSource` — số của repo gốc, còn lane ở repo này lớn hơn, xem bullet cuối.
@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **200 748 B**, **35** heading (`## 0`, `## 0.1`, `## 1`…`## 35`, không có §20–§21) — mục kế
-  tiếp là **§36**, ghi theo khuôn §0.
-- Tổng byte folder: **400 736 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **379 740 B** / **23** file; `references/` **11** file = 116 425 B (đo 09-12 bằng tổng `stat -c %s`
+- `experience.md`: **214 451 B**, **38** heading (`## 0`, `## 0.1`, `## 1`…`## 38`, không có §20–§21) — mục kế
+  tiếp là **§39**, ghi theo khuôn §0.
+- Tổng byte folder: **427 050 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **406 054 B** / **23** file; `references/` **11** file = 126 056 B (đo 14-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,7 +118,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **28** JSON / **544 304 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **30** JSON / **570 753 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
 - Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
   **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,
@@ -137,3 +137,26 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
   vong truoc van dung: khoi `@js:` nhan item JSON dang object chu khong phai chuoi nen URL dong phai noi rule; va
   Legado lay `chapterUrl` truoc khi chay rule nen 500 ngau nhien ~16% phai chong bang URL moi luon 200 + retry trong
   rule. `experience.md` **§36**.
+- Lượt 13-12-2026 sửa nguồn **đã cài sẵn** `banshanren` (`https://www.banshanren.org`, tệp thứ **29**, **13 568 B**, kích thước sau lượt sửa escape 14-12):
+  thay vì dựng lại rule, kéo object đang chạy bằng `GET /getBookSource?url=` (**6 774 B**, **23** khoá) rồi chỉ đổi
+  `bookSourceName` / `bookSourceGroup` / `bookSourceComment` / `exploreUrl`; **5** khối rule giữ nguyên từng ký tự
+  (**3** trong đó là `<js>` đọc `script#chapter-data` và nối trang `_2.html`). Khám phá mở **16** tab -> **46** phần
+  tử (**41** tab + **5** hàng nhãn), mọi giá trị lọc lấy từ chính thanh lọc của trang và mỗi tab được đo trả sách:
+  `/list/` **24** thẻ/trang, `/rank/` **60** sách. Hai bẫy chỉ số đo mới lộ: `order` **thầm lặng rơi về mặc định**
+  với mọi giá trị lạ (**13/13** giá trị đoán thêm ra đúng trang `update`, **40 448 B**), nên chỉ có **4** tab sắp
+  xếp; `/rank/` **bỏ qua `page`** nên tab bảng xếp hạng phải là URL tĩnh, nếu nối `{{page}}` app sẽ vuốt ra trùng
+  mãi. Nhãn tab viết tiếng Việt có dấu, **2** nhóm thể loại liên quan trẻ em bị loại khỏi danh mục. Đo máy đủ năm
+  mốc: save **200**, Search **20** sach, Info -> Toc **122** / **2 048** -> Content noi `_2.html`, Explore
+  `genre=7` **24** sach, Explore `board=goodnum` **60** sach. `experience.md` **§37**.
+- Lượt 14-12-2026 dựng nguồn video mới `languoduanju` (site chữ Hán `sysu.hawtpmjpx.cc`, tệp thứ **30**,
+  **12 881 B**, `bookSourceType` **4**): danh sách SSR `div.llb-cell` **17** thẻ/trang trên cả **28** tab; phân trang
+  đi theo đường dẫn và `/duanju/1/` trả **404** nên tab dùng biểu thức JS nội tuyến `{{page==1?'':page+'/'}}` — cau
+  noi xac nhan app fetch URL **da danh gia** (`/duanju/`, **17** sach), khong phai send nguyen khoi `{ ... }`.
+  `?page=2` va `?p=2` tra **cung tap id** voi trang 1. Ba trang `/ranking/*` co **0** the trong than trang (chi
+  **18/14/11** muc trong `ld+json ItemList`) nen bo. Video lay tu khoi `<script id="videoInitialData">`: `videoSrc`
+  trung `epPlaySrcs[tap dang xem]`, tap o `/video/<id>/ep-<n>/`, tap 1 la duong dan goc, dem tap doc `data-total`.
+  Do may du nam moc (Search **17**, Info -> Toc **6** / **3** -> Content m3u8, Explore **17** x3; luu do `customOrder`
+  **105**, hang DB **11 432 B**). Khong dat `checkKeyWord`: tu khoa khop chuoi tieu de buoc la chu Han, nen
+  de trong de `sources.json` khong nhan them ky tu cam. Cung luot, `banshanren` doi **4** chu Han
+  trong `nextContentUrl` sang escape Unicode cua chinh regex JS - luat moi o `references/08-repo-rules.md` muc A.
+  `experience.md` **§38**.

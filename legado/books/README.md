@@ -17,7 +17,7 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 12-12-2026, sau khi dựng thêm `novel-sound` — nguồn thứ **28** kèm **197** tab Khám phá (202 phần tử); trước đó 11-12 `truyendich`, 09-12 mirror `sayhentai`, 08-12 tách `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán)
+## Trạng thái hiện tại (đo 14-12-2026, sau khi dựng mới `languoduanju` — nguồn thứ **30**, video kiểu **4**, **28** tab Khám phá (33 phần tử); lượt 13-12 đổi tên + mở tab cho `banshanren` lên **41** tab (46 phần tử)
 
 | Chỉ số | Số đo |
 |---|---|
@@ -30,7 +30,7 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | `sources.json` root | **552 368 B**, **28** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
-`Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **4**, `Video 18+` **3**,
+`Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **5** (`banshanren` gia nhập 13-12), `Video 18+` **4** (`languoduanju` gia nhập 14-12),
 `Light Novel;Nước ngoài;docln` **1**, `Video` **1** (`hongguoduanju`), `Tranh 18+,Comic` **2** (`manga18fx`,
 `sayhentai`), `Truyện Việt` **1**,
 `Zi Zhi` (chu Han, nghĩa "tự chế") **1** (`twkan` — giữ nguyên nhãn nhóm của bản đang chạy trên máy), `Tự chế` **1**
@@ -143,6 +143,12 @@ nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo 
 `sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**. Ngày **11-12** thêm file thứ **27**: `truyendich.json` (**12 188 B**), nguồn mới dựng từ đầu, không phải mirror.
 Ngày **12-12** thêm file thứ **28**: `novel-sound.json` (**45 398 B**, `exploreUrl` **32 060 B**, **7** khối `@js:`) — file đầu tiên trong kho **không fetch web**,
 mà gọi HTTP API vòng trong máy của một app đọc truyện khác đang chạy trên chính thiết bị đó.
+Ngày **13-12** thêm file thứ **29**: `banshanren.json` (**13 564 B**, **13 568 B** sau cú sửa escape 14-12, `exploreUrl` **6 633** ký tự = **46** phần tử)
+— lần thứ hai repo lấy nguyên bản từ DB máy (`GET /getBookSource?url=`, **6 774 B**) thay vì tự dựng, và là lần đầu
+phạm vi sửa chỉ là **đổi tên + nhóm sang Latin** cùng **mở tab Khám phá** (**16** tab -> **46** phần tử),
+**5** rule giữ nguyên từng ký tự, trừ `nextContentUrl` được viết lại ở tầng escape ngày 14-12. `experience.md` §37.
+
+Ngày **14-12** thêm file thứ **30**: `languoduanju.json` (**12 881 B**, `bookSourceType` **4**, `customOrder` **105**, `exploreUrl` **3 652** ký tự = **33** phần tử = **28** tab + **5** hàng nhóm). Đây là nguồn đầu tiên có tab phân trang viết theo biểu thức nội tuyến `{{page==1?'':page+'/'}}`: site trả **404** cho `/x/1/` và bỏ qua `?page=`, còn biểu thức thì app chạy thật (đo qua cầu nối 14-12, tab ra **17** sách). `experience.md` §38.
 
 **`novel-sound` là nguồn vòng trong máy đầu tiên (`127.0.0.1:18921`, 11-12 → 12-12).** Nó không có domain nào cả: `bookSourceUrl` là một cổng loopback, nên mọi khảo sát và đo đều phải chạy trên điện thoại qua cầu nối, và nó mang một **điều kiện sống** mà không nguồn nào khác có: app kia phải đang ở tiền canh. Ba chữ ký cổng đã đo: refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` lúc **4 520 ms** (timeout đặt 9 000) và **20 047 ms** (timeout đặt 40 000) = app bị Android đóng băng khi ở nền; **200** = tiền canh. Bốn đường đọc (`search/fanqie`, `books/{id}`, `books/{id}/directory`, `chapters/{item_id}`) mở cho mọi client vòng trong máy, không cần mã năng lực; mục lục trả **toàn bộ chương trong một request** (đo 1 086 / 3 268 / 4 193 / 3 680) nên `nextTocUrl` để trống; nội dung là văn bản thuần (`crypt_status=2`, `text_type=1`) nên không cần giải mã.
 
@@ -166,11 +172,15 @@ phép:
 | `manga18fx.json` | **3** | ba emoji `U+1F525`, `U+1F38C`, `U+1F4DA` trong nhãn tab của `exploreUrl` |
 | `twkan.json` | **28** | `ruleContent.replaceRegex` (26 — các chuỗi watermark tiếng Trung site chèn vào cuối chương), `bookSourceGroup` (2); `bookSourceName` là `Twkan` ASCII vì cầu nối không giữ tên chữ Hán, 25 nhãn tab và `bookSourceComment` cũng Latin nên **0** |
 | `sang-tac-viet.json` + `sang-tac-viet-cn.json` | **0 CJK, 0 emoji** | từ 08-12 hai file này sạch hoàn toàn: `variableComment` bị xoá khi tách nguồn, phần comment từng có 4 chữ Hán đã viết lại, và ba ký tự pictograph (`U+1F004` + cặp cờ `U+1F1FB` `U+1F1F3`) đã gỡ. Còn **12** ký tự `U+2606` (ngôi sao rỗng) quây nhãn tab "Trang chủ" trong `exploreUrl` — lấy nguyên từ bản trên máy, không thuộc vùng cấm |
-| `sources.json` (root, sinh tự động) | **624** | tổng hợp từ các nguồn trên (621 CJK + 3 emoji; nhiều hơn books **16** CJK vì `lcread` + `nmkl` được dump ra ký tự thật) |
+| `sources.json` (root, sinh tự động) | **624** | tổng hợp từ các nguồn trên: **621** CJK + **3** emoji, đúng bằng tổng CJK của các file sách — dump **không** còn thặng dư kể từ 14-12, vì hai nguồn mới nhất không giao chữ Hán cho aggregate |
 
 Hai nguồn khác vẫn giữ nguyên escape `\uXXXX` nên file là ASCII thuần dù giá trị sau parse có chữ Hán:
-`lcread.json` (**13** ký tự), `nmkl.json` (**3**). Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
-CJK/emoji — đó là dữ liệu nguồn, không phải văn bản viết mới.
+`lcread.json` (**13** ký tự) và `nmkl.json` (**3**). Hai file mới nhất thì **0** chữ Hán sau parse:
+`banshanren.json` viết escape Unicode **ngay trong regex JS** của `ruleContent.nextContentUrl` (bốn chữ Hán khớp
+dòng phân trang, hai dấu chéo ngược trong JSON, một dấu sau khi giải mã), còn `languoduanju.json` bỏ hẳn
+`checkKeyWord` vì từ khoá khớp buộc phải là chữ Hán — bốn từ khoá ASCII `GV`, `BL`, `18`, `520` đo 14-12 đều trả
+**0** thẻ. Cả bốn file đều **0** byte ngoài ASCII. Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
+CJK/emoji — đó là dữ liệu nguồn có từ trước, không phải văn bản viết mới.
 
 ## Việc còn nợ trên dữ liệu nguồn
 

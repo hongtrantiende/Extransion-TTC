@@ -19,9 +19,19 @@ print('added',len(add),'CJK',len(cjk),'emoji',len(emo),'invisible',len(inv))
 PY
 ```
 
-  Lượt gần nhất: **114** dòng thêm, 0/0/0. Đã hai lần chữ Hán lọt vào: 5 cụm nhãn tab trong comment của `gen_fxw.py`, và hai chỗ
-  trong docs (`AES` + một động từ giải mã, `thu gian` + `lu vao tu`). Cach xu ly: thay bang mo ta
-  ASCII/tieng Viet roi quat lai, khong dung cach xoa ca dong.
+  Lượt gần nhất (14-12): **731** dòng thêm, 0/0/0. Sau lượt này chữ Hán còn lại trong `sources.json` là **621** ký tự
+  thuộc **7** file mirror cũ, **0** ký tự đến từ hai file mới nhất. Đã hai lần chữ Hán lọt vào: 5 cụm nhãn tab trong
+  comment của `gen_fxw.py`, và hai chỗ trong docs (`AES` + một động từ giải mã, `thu gian` + `lu vao tu`). Cach xu ly:
+  thay bằng mô tả ASCII/tieng Viet roi quat lai, khong dung cach xoa ca dong.
+
+- **Muốn giữ chữ Hán trong rule thì escape ở tầng JS, không escape ở tầng JSON.** `scripts/catalog.py` dump
+  `sources.json` với `ensure_ascii=False`, nên một giá trị lưu `\u672c` trong file nguồn vẫn hiện ra chữ Hán thật
+  trong aggregate và bị cổng ký tự tính là dòng thêm của ta. Viết escape Unicode **ngay trong regex/chuỗi JS** của
+  khối `<js>`: trong file JSON là hai dấu chéo ngược trước chữ `u`, giải mã xong còn một, QuickJS tự dịch ra chữ
+  Hán cần tìm, còn mọi dòng của aggregate thuần ASCII. Đã dùng 14-12 cho **4** chữ Hán trong `nextContentUrl` của
+  `banshanren` (file **13 564 -> 13 568 B**), đo lại trên máy vẫn nối `..._2.html` và **2** trang/chương. Trường hợp
+  không nằm trong khối JS (ví dụ `checkKeyWord` của nguồn video, vốn bắt buộc là chữ Hán vì từ khoá ASCII trả
+  **0** kết quả) thì bỏ hẳn khoá đó thay vì nhét chữ Hán vào repo.
 
 ## B. Nhánh và push
 

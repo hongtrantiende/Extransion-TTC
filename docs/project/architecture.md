@@ -69,7 +69,16 @@ bằng máy: **194/194** tab mỗi tab **10** sách). Màn Chi tiết thêm fiel
 **3** module (**718 ký tự**) vì cầu nối báo `Expected BEGIN_ARRAY but was STRING` khi để chuỗi động, và `kind` đổi sang
 một khối `@js:` đọc thẳng body. Nguồn đầu tiên trong kho không fetch web mà gọi HTTP API vòng trong máy
 `127.0.0.1:18921` của app đọc truyện `ch6vip/novel-sound`, đã đo đủ năm mốc trên máy 11-12 và hai chuỗi Khám phá +
-Chi tiết hoàn chỉnh 12-12; `legado/books` = **28** JSON, `sources.json` = **28** phần tử, `experience.md` thêm **§36**.
+Chi tiết hoàn chỉnh 12-12; `experience.md` thêm **§36** (`legado/books` khi đó **28** JSON).
+Ngày **13-12** sửa nguồn **đã cài sẵn trong app** `banshanren` (`https://www.banshanren.org`): kéo object đang chạy
+bằng `GET /getBookSource?url=` (**6 774 B**), đổi `bookSourceName` / `bookSourceGroup` / `bookSourceComment` /
+`exploreUrl`, giữ nguyên **5** khối rule; Khám phá **16** tab -> **46** phần tử (**41** tab + **5** hàng nhãn), mỗi
+giá trị lọc đo từ HTML của site (`/list/` **24** thẻ/trang, `/rank/` **60** sách, `order` chỉ **4** giá trị hợp lệ,
+`/rank/` bỏ qua `page`), đã đo đủ năm mốc trên máy; `experience.md` thêm **§37**.
+Ngày **14-12** dựng mới nguồn video `legado/books/languoduanju.json` (**12 881 B**, `bookSourceType` **4**,
+**28** tab + **5** hàng nhóm) cho `https://sysu.hawtpmjpx.cc`; đây là lượt tìm ra `exploreUrl` chạy được JS nội
+tuyến nên site có `/x/2/` mà `/x/1/` **404** vẫn làm được tab phân trang (`{{page==1?'':page+'/'}}`), và là lượt
+thêm file thứ **30** vào lane; `experience.md` thêm **§38**.
 Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 
 ## Data flow
@@ -77,7 +86,7 @@ Cây ở trên vẫn không sửa vì ràng buộc glyph khung.
 ### Book source Legado (đang chạy thật)
 
 ```text
-legado/books/*.json              (28 file)
+legado/books/*.json              (30 file)
         │ python3 scripts/catalog.py build
         ▼
 sources.json (root, array 27)

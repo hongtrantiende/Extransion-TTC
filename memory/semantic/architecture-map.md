@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        93 file / 55 894 017 B
+Extransion-TTC/                        95 file / 55 996 052 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
@@ -29,7 +29,7 @@ vì glyph khung bị cấm trong dòng thêm.
 
 Cập nhật 11-12-2026: dựng mới `legado/books/truyendich.json` (**12 188 B**) - nguồn thứ **27**, khám phá chạy
 API JSON `/api/lists` + `/api/categories` (26 tab có `{{page}}`), đã đo đủ năm mốc trên máy thật;
-`experience.md` thêm **§35**. `legado/books` = **27** JSON / **544 304 B**, `sources.json` = **27** phần tử,
+`experience.md` thêm **§35**. `legado/books` = **27** JSON / **498 906 B**, `sources.json` = **27** phần tử,
 `legado/` = **65 file**, repo = **93 file**. Cây trên không viết đè vì glyph khung.
 
 Cập nhật 12-12-2026 (bổ sung): `legado/books/novel-sound.json` (**45 398 B**, **19** khoá, **7** khối `@js:`,
@@ -42,6 +42,24 @@ cầu nối từ chối chuỗi động bằng `Expected BEGIN_ARRAY but was STR
 được trong URL module là `book` và `page`, còn `result` = null và `baseUrl` = `bookSourceUrl`. Đã đo đủ năm mốc 11-12
 và hai chuỗi Khám phá + Chi tiết 12-12 trên máy thật. `experience.md` §36. Cây trên không viết đè vì glyph khung bị
 cấm trong dòng thêm.
+
+Cập nhật 13-12-2026: `legado/books/banshanren.json` (**13 568 B**, **23** khoá, **3** khối `<js>`, **0** byte ngoài
+ASCII) - nguồn **đã cài sẵn trong app** (`https://www.banshanren.org`) được gương về repo qua `GET /getBookSource?url=`
+(**6 774 B**) rồi sửa tối thiểu: `bookSourceName` -> `Banshanren`, `bookSourceGroup` -> `Tiếng Trung; banshanren`,
+`exploreUrl` **16** tab -> **46** phần tử (**41** tab + **5** hàng nhãn, **6 633** ký tự), **5** khối rule giữ
+nguyên. Toàn bộ tham số lọc đo từ HTML: `/list/` **24** thẻ/trang + **30** `genre` + **4** `order` hợp lệ
+(**13** giá trị đoán thêm rơi về `update`), `/rank/` **60** sách/bảng và **bỏ qua `page`** nên để URL tĩnh. Đã đo đủ
+năm mốc trên máy 13-12 (Search **20**, Toc **122** / **2 048**, Content nối `_2.html`, Explore **24** / **60**);
+DB máy **10** nguồn / **270 882 B**. `experience.md` §37.
+
+Cập nhật 14-12-2026: dựng mới nguồn video thứ ba `legado/books/languoduanju.json` (**12 881 B**, `bookSourceType`
+**4**, `customOrder` **105**, **23** khoá, **6** khối `<js>`, `exploreUrl` **3 652** ký tự = **33** phần tử) cho
+`https://sysu.hawtpmjpx.cc`; lane `legado/books` lên **30** nguồn. Hai điều mới của repo từ lượt này: `exploreUrl`
+chạy được **JS nội tuyến** (đo qua cầu nối, tab `/duanju/{{page==1?'':page+'/'}}` fetch ra `/duanju/` và trả **17**
+sách) nên site có `/x/2/` mà `/x/1/` **404** vẫn phân trang được; và `?page=` có thể bị site bỏ qua hoàn toàn
+(**2/2** phép thử trả cùng tập id). Video đọc từ khối `<script id="videoInitialData" type="application/json">`,
+`videoSrc` trùng `epPlaySrcs[tập đang xem]`, mục lục sinh từ `data-total`. Đã đo đủ năm mốc trên máy 14-12.
+`experience.md` §38.
 
 ## Luồng
 

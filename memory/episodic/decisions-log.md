@@ -599,3 +599,97 @@ This document records the architectural decisions made during development.
   (`java.get(baseUrl)` therefore fetches the source root, not the detail body); (4) `||` binds looser than `&&`, so
   `a||b&&@js:` silently skips the JS whenever `a` is truthy; (5) prefer the field that is actually trustworthy
   (`creation_status` 4/1) over the one that is always constant (`is_platform_ongoing`).
+
+## 2026-12-13
+### Decision: Patch the installed `banshanren` source from its DB row instead of rebuilding rules, and take every filter value from the site's own HTML
+
+- **Context**: the user swapped the bridge (new tunnel URL, new password, device now serving **9** sources /
+  **255 956 B**) and then corrected the target site: the live source is `https://www.banshanren.org`, **already
+  installed in the app**, and the ask is exactly "rename the source and add tabs". The DB row is Chinese-labelled
+  (`bookSourceName` 6 chars, `bookSourceGroup` 2 chars) with `exploreUrl` holding only **16** tabs. An earlier
+  survey of the `.com` sibling was discarded: `.com` and `.org` share nothing
+  in markup (`div#rtext` vs `chapter_content_box`, `article.ed-book` vs `ul.novel_list`), so all of that evidence
+  was for the wrong host.
+- **Decision**: pull the running object with `GET /getBookSource?url=https://www.banshanren.org` (**6 774 B**,
+  **23** keys) and touch only `bookSourceName`, `bookSourceGroup`, `bookSourceComment`, `exploreUrl`; keep all five
+  rule blocks byte-identical (they carry **3** `<js>` blocks: `script#chapter-data` TOC, longest-chapter split
+  `..._<n>.html`, last-chapter label). Derive the Explore vocabulary from the pages themselves - the `/list/` filter
+  bar and `/rank/` select options - rather than guessing slugs, and measure one request per tab before writing a
+  label.
+- **Measured facts that shaped the tab set**: `/list/` accepts **30** `genre` values (0-29), **3** `status`,
+  **4** `length`, but only **4** `order` values; **13** guessed `order` values all returned the byte-identical
+  default page (**40 448 B**, same first book), so the sort row has 4 tabs and no more. `/rank/` has **5** boards of
+  **60** books, accepts extra `genre` + `status`, and **ignores `page`** (`board=new&page=2` = same 60 ids), so
+  ranking tabs stay static. Sparsest tabs measured: `genre=23` **10**, `genre=21` **13**, `genre=27` **19**,
+  `genre=2` **21**, `genre=8` / `17` / `26` **22**; deepest filter `genre=0` = **183** pages.
+- **Deliberately not done**: two site categories that sexualise children (`genre=18`, `genre=20`) are excluded from
+  the tab list even though the site publishes them, and the reader-facing labels are Vietnamese rather than the
+  site's Chinese ones, which also keeps every added line inside the repo's character rules.
+- **Outcome**: new file `legado/books/banshanren.json` **13 564 B**, **23** keys, **3** `<js>` blocks,
+  **0** bytes outside ASCII (Vietnamese labels and the only **4** Chinese characters, inside
+  `ruleContent.nextContentUrl`, are stored as `\uXXXX` escapes), `bookSourceComment` **1 719** chars,
+  `exploreUrl` **6 633** chars = **46** entries = **41** tabs + **5** group rows. `catalog.py build` now aggregates
+  **29** sources; `validate` reports **0 errors, 0 warnings**. Device run through the new bridge: save **200**,
+  Search **20** books, Info -> Toc **122** -> Content with `nextContentUrl` `_2.html`, second book Toc **2 048**,
+  Explore `genre=7` **24** books, Explore `board=goodnum` **60** books. Device DB after save: **10** sources /
+  **270 882 B**, this row **12 654 B**.
+- **Reusable laws**: (1) for a source that already runs on the device, the DB row is the input - rebuilding rules
+  from a site survey invents a second, worse source; (2) an "invalid" query value on this CMS class is silent, not
+  an error: compare byte size and first item id against the default page before trusting a guessed parameter;
+  (3) a list endpoint that ignores `page` must be encoded as a static tab, otherwise the reader appends the same
+  cards forever; (4) unlike the `twkan` case, a Latin `bookSourceName` chosen in the file survives
+  `POST /saveBookSource` unchanged, as do Vietnamese labels; (5) two hosts under the same brand can be unrelated
+  software - never carry selectors across a `.com` / `.org` boundary.
+
+## 2026-12-14
+### Decision: Build `languoduanju` as a video source with path-paging JS expressions, and keep every Han character out of the generated aggregate
+
+- **Context**: the user asked for a source for `https://sysu.hawtpmjpx.cc/`. The site is not a novel site: it is an
+  adult short-drama / BL video portal (Chinese UI, `meta rating=adult`, `ll-api-base` pointing at
+  `api1.languotv.com`), so the source had to be `bookSourceType: 4` and modelled on the two existing video sources
+  (`hongguoduanju`, `topxx`). Every selector below comes from cached HTML measured the same day, not from a guess.
+- **Measured facts that shaped the source**: lists are server rendered, `div.llb-cell` gives exactly **17** cards on
+  every one of the **28** tabs (`h3` title, `a.ll-card__body@href`, `img@data-src` with a `#fb=` fallback suffix,
+  `.ll-card__tags span`, `.ll-card__score`, `.ll-card__ep`). Paging is path based: `?page=2` and `?p=2` return the
+  **same** first three ids as page 1 (993109, 993108, 993098) while `/duanju/2/` returns different ones (992926,
+  992925, 992924), and `/duanju/1/` is **404** (5/5 tries). Depth measured by binary search: `duanju` **17** pages,
+  `gv` **146**, `original` **12**. Search is `GET /search/video/<kw>/`, **not** paged (`/2/` = 404) and matches only
+  a literal substring of titles, so the two-Han keyword returned **17** results while every pinyin/ASCII keyword
+  returned **0**. Play pages embed `<script id="videoInitialData" type="application/json">` where `videoSrc` equals
+  `epPlaySrcs[ep]` (checked at ep = 1, 2, 3) and `data-total` on `<main>` counts episodes; `/video/993119/ep-2/` is
+  **404** because that title has one episode. The signed m3u8 answers **200** with `#EXTM3U` +
+  `#EXT-X-KEY METHOD=AES-128` and still **200** when refetched **496** s later (`auth_key` equals the page generation
+  hour, delta **0** s); the cover image is **200** / **197 696 B** with an hour-rounded `auth_key` (**+6 542** s).
+  No cookie, no login.
+- **Decision 1 - inline JS expression for paging**: every tab url is `BASE + {{page==1?'':page+'/'}}`. The device
+  proved the app evaluates the expression (log line fetched `https://sysu.hawtpmjpx.cc/duanju/`, not the literal
+  `{ ... }`, and returned **17** books), which retires the old assumption that a site whose page-1 path 404s cannot
+  have paging tabs. Written into `references/05-explore-search.md` section B.
+- **Decision 2 - content exclusions**: the two slugs `xiaoyuan` and `youth` (school / very young framing) stay out
+  of the tabs even though the site publishes them and they measure **17** cards per page; the GV groups keep their
+  pinyin slugs as labels because the Han meaning of each slug was not verified, and inventing a Vietnamese label
+  would be worse than an honest transliteration.
+- **Decision 3 - drop the three ranking pages**: `/ranking/`, `/ranking/week/`, `/ranking/month/` carry **0**
+  `div.llb-cell` in the body and only **18/14/11** entries inside an `ld+json` `ItemList`, so they cannot share the
+  rule set used by the other tabs.
+- **Decision 4 - Han characters must not reach the aggregate** (taken while clearing the character gate for this
+  commit and the pending `banshanren` one): the repo forbids Han in any added diff line. `scripts/catalog.py` dumps
+  `sources.json` with `ensure_ascii=False`, so a value escaped at the JSON layer (`\u672c`) still appears as real
+  Han in the generated aggregate - **6** such characters were flagged. Fix: `banshanren` rewrites the **4** Han
+  literals of `ruleContent.nextContentUrl` as unicode escapes **inside the JS regex itself** (two backslashes in the
+  file, one after JSON decode, QuickJS resolves them back), and `languoduanju` simply drops `checkKeyWord` because
+  that keyword cannot be ASCII. Re-measured on the device the same day: `banshanren` content page still resolves
+  `.../383844_2.html` with **2** pages per chapter and its DB row stays **12 654 B**; `languoduanju` saves **200**
+  and reads back `customOrder` **105** with a **11 432 B** row, Search **17**, Info -> Toc **6** -> m3u8, Explore
+  `gv/` **17** and the expression tab **17**.
+- **Outcome**: `legado/books/languoduanju.json` **12 881 B**, **23** keys, **6** `<js>` blocks, **0** bytes outside
+  ASCII (**373** escapes), `bookSourceComment` **2 866** chars, `exploreUrl` **3 652** chars = **33** entries =
+  **28** tabs + **5** group rows, `customOrder` **105** (103 was already held by `truyendich`). `banshanren.json`
+  **13 568 B**. Catalog: **30** book sources, `validate` = **0 errors, 0 warnings**, `sources.json` **577 601 B**
+  with **621** Han chars left, **0** of them from the two newest sources. Lane totals re-measured: `legado` **67**
+  files / **1 075 959 B**, repo **95** files / **55 996 052 B**.
+- **Reusable laws**: (1) a paging site can be a path-paging site with a missing page-1 URL - `{{page==1?'':page+'/'}}`
+  is the generic answer once the bridge confirms the expression is evaluated; (2) JSON-layer escapes do not protect
+  generated artifacts, so escape at the layer the consumer parses; (3) a media source is only as good as its signed
+  URL TTL, so measure the refetch delay (**496** s here) before claiming the source works offline; (4) search
+  behaviour decides `checkKeyWord`: if only Han matches, leaving the key out is cheaper than breaking the gate.

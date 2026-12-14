@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§37**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§38**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§36)
+## 0.1. Mục lục nhanh (§1–§38)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -63,6 +63,8 @@ Quy ước cứng:
 | 34 | `java.get` đổi kiểu trả theo số tham số: bản một tham số là ô nhớ trả chuỗi rỗng, bản hai và ba mới là HTTP và trả Response Jsoup; non-2xx ném exception | `references/03`, `references/06` |
 | 35 | Ba chỗ chỉ máy thật mới thấy trên nguồn Next.js: giá trị JSON vào `@js:` là List, ConsString trong header làm nhánh rơi chết im, SSR bỏ qua `?page` (`truyendich`) | `references/01`, `references/02`, `references/05` |
 | 36 | Nguồn HTTP vòng trong máy: chữ ký refused/timeout/200 phân biệt app chưa bật - đóng băng nền - tiền canh; read route không cần mã năng lực; directory một request cho 1 086 chương; 500 ngẫu nhiên ~16% phải retry trong rule; `@js:` không nhận item JSON thành chuỗi ; Khám phá dựng từ 194 thể loại thật của `api v1 category` (202 phan tu) sau khi bo 24 tu keyword tu nghi; `relatedBooks` phai la mang JSON tinh vi GSON khong chay `@js:` (`novel-sound`) | `references/01`, `references/07`, `references/11` |
+| 37 | Nguồn đã cài sẵn trong app thì sửa từ bản `GET /getBookSource?url=`, không dựng lại rule; từ khoá lọc phải lấy từ HTML của chính trang và phải đo từng tab: `order` lạ âm thầm rơi về mặc định (13/13), `/rank/` bỏ qua `page` nên tab xếp hạng để URL tĩnh, `genre=23` chỉ 10 sách vẫn là tab thật (`banshanren.org`) | `references/05`, `references/06`, `references/09` |
+| 38 | `exploreUrl` chạy được JS nội tuyến: trang có `/2/` mà `/1/` bị 404 thì dùng `{{page==1?'':page+'/'}}`, cầu nối xác nhận app fetch URL ĐÃ đánh giá; `?page=` có thể bị bỏ qua hoàn toàn (2/2 phép thử trả cùng tập id); trang chỉ có `ld+json ItemList` mà không có thẻ nào trong thân (`/ranking/` 0 the) thì không ăn chung bộ rule; blob `videoInitialData` có `videoSrc` trùng `epPlaySrcs[tap hien hanh]` (`sysu.hawtpmjpx.cc`) | `references/02`, `references/05`, `references/09` |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1713,3 +1715,117 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   `references/11-hard-sites.md` §F (bảng chữ ký cổng loopback + read route mở, đính chính §33),
   `references/07-error-codes.md` §E (500 ngẫu nhiên -> URL mồi + retry trong rule), hồ sơ nguồn ở
   `references/09-source-inventory.md` và `docs/legado/books.md`.
+
+
+## 37. Nguồn đã cài sẵn trong app: sửa tối thiểu từ bản DB, và lấy từ khoá lọc từ chính HTML thay vì đoán (case `banshanren.org`, 13-12-2026)
+
+- **Bối cảnh:** tên gốc của site là ba chữ Hán (đọc là Ban Sơn Nhân), nguồn đã nằm sẵn trong DB máy với tên nguồn
+  chữ Hán, nhóm chữ Hán và `exploreUrl` chỉ **16** tab. Yêu cầu là đổi tên nguồn sang chữ Latin và thêm tab,
+  không dựng lại rule.
+  Bài học §29 (nguồn `twkan`) cho thấy chiều ngược lại mới tốn công: đẩy tên chữ Hán lên thì DB thay bằng nhãn
+  suy từ domain, nên lần này đặt tên Latin ngay trong file.
+- **Cách lấy bản gốc:** `GET /getBookSource?url=<domain>` trả đúng object đang chạy (**6 774 B**, **23** khoá),
+  không phải đoán từ file repo. Đây là đường duy nhất an toàn để sửa nguồn đã cài: giữ nguyên
+  `ruleSearch` / `ruleExplore` / `ruleBookInfo` / `ruleToc` / `ruleContent` (trong đó **3** khối `<js>`), chỉ
+  thay `bookSourceName`, `bookSourceGroup`, `bookSourceComment`, `exploreUrl`.
+- **Số đo (từ khoá lọc thật, lấy từ HTML của chính trang):**
+  1. `/list/` có **30** giá trị `genre` (0-29) trong thanh lọc, `status` = `all|ongoing|full`,
+     `length` = `all|short|medium|long`. Trang `/list/?view=categories` liệt kê cùng **30** genre, xác nhận
+     không còn giá trị nào ẩn.
+  2. `order` **chỉ nhận 4 giá trị** `update|new|visit|words`. Đã thử **13** giá trị đoán thêm
+     (`hot, rank, goodnum, collect, fav, date, add, post, top, size, comment, views, likes`): **13/13** trả về
+     trang giống hệt `order=update` (**40 448 B**, cùng sách đầu `/banshan/5411.html`), tức site âm thầm rơi về
+     mặc định chứ không báo lỗi.
+  3. `/rank/` có **5** bảng `board` = `new|goodnum|weekvisit|monthvisit|allvisit`, mỗi bảng **60** sách, và form
+     lọc trên trang cho phép nối thêm `genre` + `status` (đo `board=allvisit&genre=7&status=full` vẫn **60** sách).
+     `monthvisit` và `allvisit` trả **cùng một danh sách 60 id** (hash dãy id trùng nhau) dù số liệu trong thẻ khác.
+  4. Phân trang: `/list/` trả **24** thẻ/trang và `page=2` ra tập id khác hẳn; `/rank/` **bỏ qua** tham số
+     `page` (`board=new&page=2` trả đúng 60 id đầu như trang 1) nên tab bảng xếp hạng phải để URL tĩnh.
+  5. Quy tắc chọn tab: đo từng tổ hợp rồi mới ghi nhãn. Số trang đo được: `genre=0` **183**, `genre=6` **24**,
+     `genre=11` **22**, `genre=24` **17**, `genre=2` **1**. Tab thưa nhất: `genre=23` **10** thẻ,
+     `genre=21` **13**, `genre=27` **19**, `genre=2` **21**, `genre=8` / `genre=17` / `genre=26` **22**; **23** tab
+     còn lại đầy **24**.
+  6. Ảnh bìa: `img.cover-art@data-cover-original` là bản gốc `/files/article/image/...jpg`, còn `src` là
+     `/static/banshanren/optimized-covers/...webp` - rule cũ đã chọn đúng bản gốc, không đụng tới.
+- **Kết quả:** file mới `legado/books/banshanren.json` **13 564 B** (lượt 14-12 sửa một điểm nữa -> **13 568 B**,
+  xem thế đằng sau), vẫn **23** khoá, **3** khối `<js>`, **0** byte ngoài ASCII (nhãn tab tiếng Việt và
+  chuỗi trong `<js>` đều nằm ở dạng escape `\uXXXX`),
+  `bookSourceComment` **1 719** ký tự, `exploreUrl` **6 633** ký tự = **46** phần tử = **41** tab + **5** hàng
+  nhãn (`style.layout_wrapBefore` + `layout_flexBasisPercent: 1`). Nhãn tab là tiếng Việt có dấu, không dùng chữ
+  Hán, nên cùng một màn Khám phá đọc được mà không vi phạm ràng buộc chữ của repo.
+- **Đo máy (đủ năm mốc, 13-12):** `POST /saveBookSource` **200** `isSuccess:true`; mở lại `GET /getBookSource?url=`
+  thấy tên **`Banshanren`**, nhóm **`Tiếng Trung; banshanren`**, **46** phần tử Khám phá, hàng DB **12 654 B**;
+  cả DB **10** nguồn / **270 882 B** payload. Tìm kiếm từ khoá chữ Hán (mã hoa `%E9%87%8D%E7%94%9F`) trả **20**
+  sách; Info `/banshan/85.html` ra đủ tên - bìa - mục lục rồi Toc **122** chương, Content nối sang
+  `85/45265_2.html` bằng `nextContentUrl`; `/banshan/4797.html` cùng chuỗi cho Toc **2 048** chương rồi Content
+  cũng nối trang kế tiếp;
+  Khám phá tab `genre=7` trả **24** sách và Khám phá tab `board=goodnum` trả **60** sách, cả hai chuỗi
+  Explore -> Info -> Toc -> Content đều thông.
+- **Quyết định có chủ đích:** loại **2** nhóm thể loại liên quan tới trẻ em (`genre=18`, `genre=20`) ra khỏi danh
+  sách tab dù site có sẵn; site này là web truyện người lớn nên danh mục lọc của nó không phải bộ lọc vô hại.
+- **Chắt sang đâu:** luật "nguồn đã cài thì kéo từ `GET /getBookSource?url=` chứ không tái dựng rule" và luật
+  "mọi tham số lọc phải được đo là thật trước khi làm tab" đã ghi lại ở `references/05-explore-search.md` §B và
+  `references/09-source-inventory.md`; hồ sơ nguồn ở `docs/legado/books.md` và `legado/books/README.md`.
+
+## 38. URL Khám phá chạy được JS nội tuyến, nên trang có số trang nhưng trang đầu không số vẫn làm được tab `{{page}}` (case `sysu.hawtpmjpx.cc`, 14-12-2026)
+
+- **Bối cảnh:** cần thêm nguồn VIDEO (kiểu 4) cho site phim ngắn chữ Hán `sysu.hawtpmjpx.cc`. Site dựng danh
+  sách hoàn toàn phía server nhưng phân trang theo ĐƯỜNG DẪN: trang 1 là `/duanju/`, trang sau là `/duanju/2/`,
+  và `/duanju/1/` trả **404**. Khuôn `{{page}}` thông thường (`.../{{page}}/`) sẽ hỏng ngay ở trang đầu -
+  đây là kiểu URL mà `references/05` chưa từng ghi cách xử lý.
+- **Số đo:**
+  1. `?page=` và `?p=` bị BỎ QUA: `/duanju/?page=2` và `/duanju/?p=2` trả đúng ba id đầu của trang 1
+     (`993109, 993108, 993098`); `/duanju/2/` trả tập khác (`992926, 992925, 992924`).
+  2. `GET /duanju/1/`, `/gv/1/`, `/original/1/`, `/duanju/hot/1/`, `/duanju/tags/urban/1/` đều **404**.
+  3. Thay khuôn cũ bằng biểu thức JS nội tuyến trong `exploreUrl`: `{{page==1?'':page+'/'}}`. Cầu nối
+     (`Nhan::URL` nguyên văn có biểu thức) báo app fetch **`https://sysu.hawtpmjpx.cc/duanju/`** - tức biểu thức
+     được ĐÁNH GIÁ rồi mới gửi request, không gửi nguyên khối `{ ... }` đi. Tab trả **17** sách.
+  4. Danh sách: `div.llb-cell`, đúng **17** thẻ/trang trên CẢ 28 tab (đo bs4: tên, href, bìa khớp 17/17 mọi tab).
+     Độ sâu phân trang tìm bằng binary search: `duanju` **17** trang, `gv` **146**, `original` **12**;
+     `hot`/`random` **17 / 147 / 11**. Thể loại mỏng nhất: `mystery` **4** thẻ, `xianxia` **7**, `rural` **10**.
+  5. Tìm kiếm: `GET /search/video/<kw>/` không phân trang (nối `/2/` thành **404**) và chỉ khớp chuỗi trong tiêu
+     đề; hai từ pinyin của nhãn lọc ra **0** kết quả, từ khoá đúng chữ Hán ra **17** kết quả = 17 thẻ.
+  6. Trang xếp hạng `/ranking/`, `/ranking/week/`, `/ranking/month/` có **0** `div.llb-cell` trong thân trang,
+     chỉ **18 / 14 / 11** mục nằm trong khối `ld+json` `ItemList` -> không dùng chung bộ rule với các tab khác
+     được nữa, nên bỏ, không viết thêm rule riêng.
+  7. Nội dung video: trang xem nhúng `<script id="videoInitialData" type="application/json">` với `epPlaySrcs`
+     là từ điển tap -> m3u8, và `videoSrc` TRÙNG KHỚP với `epPlaySrcs` của tập đang xem trên cả ba trang đo
+     (`ep=1,2,3`). Tập nằm ở `/video/<id>/ep-<n>/`, tập 1 chính là `/video/<id>/`, số tập lấy từ `data-total`
+     trên thẻ `main` (trang một tập: `data-total=1`, gọi `/ep-2/` thành **404**).
+  8. URL media có chữ ký: `auth_key` của m3u8 đúng bằng GIỜ SINH trang (delta **0** giây) và vẫn trả **200**
+     khi gọi lại sau **496** giây; `auth_key` của ảnh bìa tính theo mốc giờ (**+6 542** giây lúc đo).
+     Gọi thẳng m3u8 từ sandbox: **200**, mở đầu `#EXTM3U` kèm `#EXT-X-KEY METHOD=AES-128`; ảnh bìa **200**,
+     **197 696 B**. Không cần cookie, không cần đăng nhập.
+- **Nguyên nhân thật:** `references/02-rule-syntax.md` đã ghi `{{ ... }}` là "JS nội tuyến" nhưng mọi nguồn trong
+  repo chỉ dùng mỗi `{{page}}` và `{{key}}` thô, nên chưa ai thử biểu thức có điều kiện là chạy được. Máy thật xác nhận
+  app thế URL bằng JS, vì vậy các site "trang đầu không số" không còn lý do bỏ trắng tab phân trang.
+- **Đường vòng đã mất:** thử `?page=2` và `?p=2` (site bỏ qua), thử `/duanju/1/` cho khuôn `{{page}}` cũ (404),
+  thử làm tab từ `/ranking/` (thân trang không có thẻ nào), thử tab hai trang `xiaoyuan` và `youth` trước khi loại.
+- **Cách sửa:** chốt khuôn `BASE + {{page==1?'':page+'/'}}` cho mọi tab phân trang theo đường dẫn; file mới
+  `legado/books/languoduanju.json` **12 881 B**, **23** khoá, **6** khối `<js>`, **0** byte ngoài ASCII
+  (**373** escape), `bookSourceComment` **2 866** ký tự, `exploreUrl` **3 652** ký tự = **33** phần tử =
+  **28** tab + **5** hàng nhãn. `coverUrl` cắt phần `#fb=` bằng chuỗi `###[\s\S]*###`.
+- **Quyết định có chủ đích:** loại **2** thể loại `xiaoyuan` và `youth` (hàm ý học đường / trẻ tuổi) khỏi tab dù
+  site có sẵn và đo tới **17** thẻ/trang, **24-25** trang; giữ nguyên nhãn pinyin cho **9** thể loại GV vì chưa
+  kiểm chứng được nghĩa chữ Hán của từng slug, dịch sang tiếng Việt khi chưa chắc còn hại hơn để nguyên.
+- **Đo máy (đủ năm mốc, 14-12):** `POST /saveBookSource` **200** `isSuccess:true` (nguồn chưa cài trước đó,
+  `GET /getBookSource?url=` báo "Không tìm thấy nguồn"); Tìm kiếm từ khoá chữ Hán **17** sách rồi Info ->
+  Toc **6** chương -> Content ra m3u8; Info `/video/993109/` -> Toc **3** -> Content m3u8; Info
+  `/video/993109/ep-2/` resolve ra trang có `data-total=3`; Khám phá `gv/` **17**, khám phá
+  `gv/tags/xiaoxianrou/` **17**, khám phá tab có biểu thức `{{page==1?...}}` **17**.
+  Lượt đo lại sau khi bỏ `checkKeyWord` (14-12): Save **200**, đọc lại `GET /getBookSource?url=` thấy `customOrder`
+  **105**, hàng DB **11 432 B**, **23** khoá, Tìm kiếm **17** sách, Info -> Toc **6** -> Content ra m3u8, Khám phá
+  `gv/` **17**, Khám phá tab mang biểu thức thế `{{page==1?...}}` thành `https://sysu.hawtpmjpx.cc/duanju/` **17**.
+- **Điều bổ sung 14-12 cho hai nguồn mới:** bốn chữ Hán trong regex của `ruleContent.nextContentUrl` nhà `banshanren`
+  ban đầu được lưu bằng escape trong JSON, nhưng `catalog.py build` dump aggregate ra ký tự thật nên `sources.json`
+  vẫn lộ **4** chữ Hán ở dòng thêm. Cách sửa: viết escape Unicode **ngay trong regex JS** — trong file JSON là hai dấu
+  chéo ngược đứng trước chữ `u`, giải mã xong còn một dấu, QuickJS đọc lại thành chữ Hán cần tìm, còn mọi dòng của
+  aggregate thuần ASCII. Đo lại trên máy cùng ngày: Save **200**, Content `/banshan/4797/383844.html` vẫn nối
+  `..._2.html` với tổng số trang của chương **2**, hàng DB đọc lại vẫn **12 654 B**, file thành **13 568 B**. Cùng lượt
+  đó `languoduanju` bỏ hẳn `checkKeyWord`: giá trị đặt thử là hai chữ Hán mà buộc phải là chữ Hán, vì bốn từ khoá
+  ASCII `GV`, `BL`, `18`, `520` đo ngày 14-12 đều trả **0** thẻ `div.llb-cell`. Sau hai sửa đổi, `sources.json` còn
+  **621** chữ Hán và **0** trong số đó đến từ hai nguồn mới; **621** còn lại thuộc **7** file cũ (`alicesw` **430**,
+  `alicesw-com` **113**, `sto9` **30**, `twkan` **28**, `lcread` **13**, `talebed` **4**, `nmkl` **3**).
+- **Chắt sang đâu:** luật "URL trang đầu không số thì dùng `{{page==1?'':page+'/'}}`, đã kiểm chứng bằng cầu
+  nối" thêm vào `references/05-explore-search.md` mục B; luật "escape Unicode viết ngay trong regex JS giữ được chữ Hán mà vẫn qua cổng ký tự" thêm vào `references/08-repo-rules.md` mục A; hồ sơ nguồn ở `references/09-source-inventory.md`,
+  `docs/legado/books.md`, `legado/books/README.md`.
