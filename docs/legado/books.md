@@ -9,12 +9,12 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **30** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **570 753 B** |
-| Aggregate `sources.json` (root) | **577 601 B**, **30** phần tử |
+| Byte JSON `legado/books/*.json` | **576 730 B** |
+| Aggregate `sources.json` (root) | **584 868 B**, **30** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **1304** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **916** (toàn bộ file JSON: **943**) |
-| Khối `@js:` | **304** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
+| Khối `@js:` | **306** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
 | Nguồn dùng `exploreUrl` mảng JSON | **24/30** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
@@ -70,8 +70,8 @@ trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn
 `novel-sound.json` (**45 398 B**) — lane có **28** nguồn, JSON **544 304 B**. Ngày **13-12** gương tiếp
 `banshanren.json` từ DB máy (**6 774 B** kéo về -> **13 564 B** sau khi đổi tên/nhóm và mở tab, **13 568 B**
 sau cú sửa escape ngày **14-12**) — lane có **29** nguồn, JSON **557 868 B**. Ngày **14-12** dựng mới
-`languoduanju.json` (**12 881 B**, `bookSourceType` **4**, **28** tab Khám phá + **5** hàng nhóm) — lane có **30**
-nguồn, JSON **570 753 B**.
+`languoduanju.json` (**18 858 B**, `bookSourceType` **4**, **28** tab Khám phá + **5** hàng nhóm) — lane có **30**
+nguồn, JSON **576 730 B**.
 
 ## Hợp đồng dữ liệu
 
@@ -861,24 +861,26 @@ Hai quyết định loại có chủ đích: **2** thể loại `xiaoyuan` và `
 dù site có sẵn; ba trang `/ranking/`, `/ranking/week/`, `/ranking/month/` bị bỏ vì thân trang có **0** `div.llb-cell`,
 chỉ **18 / 14 / 11** mục nằm trong khối `ld+json ItemList` nên không dùng chung bộ rule với tab khác được nữa.
 
-Rule: danh sách là CSS thuần (`h3`, `a.ll-card__body@href`, `img@data-src` cắt đuôi `#fb=` bằng `###[\s\S]*###`,
-`.ll-card__tags span`, `.ll-card__ep`). Tên, tác giả, mô tả, bìa, thể loại, số tập và URL video đều lấy từ khối
+Rule: danh sách là CSS thuần (`h3`, `a.ll-card__body@href`, `.ll-card__tags span`, `.ll-card__ep`); `img@data-src` phải
+đi qua khối `<js>` giải mã ảnh — xem mục BÌA bên dưới. Tên, tác giả, mô tả, bìa, thể loại, số tập và URL video đều lấy từ khối
 `<script id="videoInitialData" type="application/json">` trong trang tập: `epPlaySrcs` là từ điển tập -> m3u8,
 `videoSrc` trùng khớp `epPlaySrcs[tập đang xem]` ở cả ba lần đo (`ep = 1, 2, 3`); tập 2 và tập 3 nằm ở
 `/video/<id>/ep-<n>/`, tập 1 chính là đường dẫn gốc, bộ đếm tập đọc `data-total` trên thẻ `main`. Mục lục sinh
 mảng JSON `Tap 01..NN` trong `<js>`, `ruleContent.content` trả thẳng URL m3u8.
 
 Số liệu kiểm chịu: gọi m3u8 từ sandbox trả **200**, mở đầu `#EXTM3U` kèm `#EXT-X-KEY METHOD=AES-128`; gọi lại đúng
-URL đó sau **496** giây vẫn **200** (`auth_key` của m3u8 đúng bằng giờ sinh trang, delta **0** giây). Ảnh bìa
-**200**, **197 696 B**, `auth_key` tính tới mốc giờ (**+6 542** giây lúc đo). Không cần đăng nhập, không cần cookie.
+URL đó sau **496** giây vẫn **200** (`auth_key` của m3u8 đúng bằng giờ sinh trang, delta **0** giây). Không cần đăng
+nhập, không cần cookie; nhưng ảnh bìa thì có lớp mã hoá riêng, xem mục BÌA.
 
 Đo máy 14-12: `POST /saveBookSource` **200** `isSuccess:true`; Tìm kiếm từ khoá chữ Hán **17** sách rồi Info ->
 Toc **6** chương -> Content m3u8; Info `/video/993109/` -> Toc **3** -> Content m3u8; Khám phá `gv/` **17**,
 `gv/tags/xiaoxianrou/` **17**, và Khám phá của chính tab mang biểu thức `{{page==1?...}}` **17**. Lượt đo lại sau khi
 bỏ `checkKeyWord`: Save **200**, `customOrder` đọc về **105**, hàng DB **11 432 B**, Tìm kiếm **17** -> Toc **6** ->
-m3u8, Khám phá `gv/` **17**. File **12 881 B**, **23** khoá, **6** khối `<js>`, **0** byte ngoài ASCII (**373** escape),
-`bookSourceComment` **2 866** ký tự, `exploreUrl` **3 652** ký tự. Không đặt `checkKeyWord` vì từ khoá khớp buộc là
+m3u8, Khám phá `gv/` **17**. File **18 858 B**, **23** khoá, **8** khối `<js>`, **1 584** byte ngoài ASCII (toàn bộ
+là dấu tiếng Việt, **0** chữ Hán), `bookSourceComment` **4 929** ký tự, `exploreUrl` **3 652** ký tự. Không đặt `checkKeyWord` vì từ khoá khớp buộc là
 chữ Hán (bốn từ khoá ASCII `GV`, `BL`, `18`, `520` trả **0** thẻ). `experience.md` §38.
+
+**BÌA (sửa 14-12, `experience.md` §39).** User báo các tab không có bìa. Rule không sai — log cầu nối in đúng URL trong `data-src`; lỗi ở chỗ `pic.hfdqcn.cn` trả ảnh **đã mã hoá AES-128-CBC**: HTTP 200 nhưng `binary/octet-stream`, byte đầu `fa749cc2`, `auth_key` không bị chặn (key hết hạn vẫn trả cùng từng byte). Site tự giải trong `static/web/js/plugins/crypto-worker.js` (**194 317 B**) bằng key `f5d965df75336270` và iv `97b60394abc2fbe1`. Bốn biến thể request — bỏ header, `Accept: image/*`, thêm `Referer`, `Range: bytes=0-63` (máy chủ trả **206**) — **đều ra cùng ciphertext**, nên không có đường nào khác là tự giải. `coverUrl` của Khám phá, Tìm kiếm và Chi tiết cùng gọi một hàm `L()`: tải byte thô, `AES/CBC/PKCS5Padding`, xét magic để chọn `image/webp` / `image/jpeg` / `image/png`, trả `data:` URI, cache theo đường dẫn không tham số 86 400 s; nếu bytes không ra ảnh thì trả lại URL gốc. Hai ràng buộc chỉ máy thật mới báo: Response của Jsoup **không có** `byteBody` (`typeof` ra `undefined`), và `Packages.java.lang.reflect.Array.newInstance` không gọi được trong Rhino (`It is not a function, it is "object"`) — cửa duy nhất là `Packages.okhttp3.OkHttpClient` + `body().bytes()`. Số đo lạnh: 39/50/69 ms một ảnh (min/avg/max), tab `/gv/` 18 lời gọi **900 ms** / **363 456 B** / **484 886** ký tự URI (bản lớn nhất **183 643**), tab `/gv/tags/xiaoxianrou/` **1 142 ms** / **325 360 B**; cache nóng 18 lời **0,40 s**; cả tab Khám phá từ `Kích thước danh sách:17` đến `Tổng số sách:17` hết **2,50 s**, lời gọi ở màn chi tiết trúng cache còn **15 ms**. Byte kiểm chứng ngược từ log máy: webp 34 555 ký tự → 25 898 B `RIFF`+`VP8 `, jpeg 263 603 ký tự → 197 684 B `ffd8ffe0`. Video không bị mã hoá (`videoSrc` trên host khác trả `#EXTM3U`) nên việc phát không liên quan gì tới lỗi này.
 
 ## Aggregate
 

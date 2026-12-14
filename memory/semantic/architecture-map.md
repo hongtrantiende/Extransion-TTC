@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        95 file / 55 996 052 B
+Extransion-TTC/                        95 file / 56 029 429 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
@@ -52,8 +52,8 @@ nguyên. Toàn bộ tham số lọc đo từ HTML: `/list/` **24** thẻ/trang +
 năm mốc trên máy 13-12 (Search **20**, Toc **122** / **2 048**, Content nối `_2.html`, Explore **24** / **60**);
 DB máy **10** nguồn / **270 882 B**. `experience.md` §37.
 
-Cập nhật 14-12-2026: dựng mới nguồn video thứ ba `legado/books/languoduanju.json` (**12 881 B**, `bookSourceType`
-**4**, `customOrder` **105**, **23** khoá, **6** khối `<js>`, `exploreUrl` **3 652** ký tự = **33** phần tử) cho
+Cập nhật 14-12-2026: dựng mới nguồn video thứ ba `legado/books/languoduanju.json` (**18 858 B** sau lượt sửa bìa,
+`bookSourceType` **4**, `customOrder` **105**, **23** khoá, **8** khối `<js>`, `exploreUrl` **3 652** ký tự = **33** phần tử) cho
 `https://sysu.hawtpmjpx.cc`; lane `legado/books` lên **30** nguồn. Hai điều mới của repo từ lượt này: `exploreUrl`
 chạy được **JS nội tuyến** (đo qua cầu nối, tab `/duanju/{{page==1?'':page+'/'}}` fetch ra `/duanju/` và trả **17**
 sách) nên site có `/x/2/` mà `/x/1/` **404** vẫn phân trang được; và `?page=` có thể bị site bỏ qua hoàn toàn

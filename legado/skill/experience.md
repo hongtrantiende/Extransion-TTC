@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§38)
+## 0.1. Mục lục nhanh (§1–§39)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -65,6 +65,8 @@ Quy ước cứng:
 | 36 | Nguồn HTTP vòng trong máy: chữ ký refused/timeout/200 phân biệt app chưa bật - đóng băng nền - tiền canh; read route không cần mã năng lực; directory một request cho 1 086 chương; 500 ngẫu nhiên ~16% phải retry trong rule; `@js:` không nhận item JSON thành chuỗi ; Khám phá dựng từ 194 thể loại thật của `api v1 category` (202 phan tu) sau khi bo 24 tu keyword tu nghi; `relatedBooks` phai la mang JSON tinh vi GSON khong chay `@js:` (`novel-sound`) | `references/01`, `references/07`, `references/11` |
 | 37 | Nguồn đã cài sẵn trong app thì sửa từ bản `GET /getBookSource?url=`, không dựng lại rule; từ khoá lọc phải lấy từ HTML của chính trang và phải đo từng tab: `order` lạ âm thầm rơi về mặc định (13/13), `/rank/` bỏ qua `page` nên tab xếp hạng để URL tĩnh, `genre=23` chỉ 10 sách vẫn là tab thật (`banshanren.org`) | `references/05`, `references/06`, `references/09` |
 | 38 | `exploreUrl` chạy được JS nội tuyến: trang có `/2/` mà `/1/` bị 404 thì dùng `{{page==1?'':page+'/'}}`, cầu nối xác nhận app fetch URL ĐÃ đánh giá; `?page=` có thể bị bỏ qua hoàn toàn (2/2 phép thử trả cùng tập id); trang chỉ có `ld+json ItemList` mà không có thẻ nào trong thân (`/ranking/` 0 the) thì không ăn chung bộ rule; blob `videoInitialData` có `videoSrc` trùng `epPlaySrcs[tap hien hanh]` (`sysu.hawtpmjpx.cc`) | `references/02`, `references/05`, `references/09` |
+| 39 | Ảnh bìa bị CDN mã hoá AES bằng khoá tĩnh — `data:` URI sinh trong rule, và okhttp3 là cửa duy nhất
+     lấy byte thô trên máy (`sysu.hawtpmjpx.cc`) | `references/03` §H mục 12, `references/04` Lớp 8, `references/05` mục E |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
 1. **Đảo ngược endpoint trước, viết rule sau.** Mở DevTools (F12 → Network) trên trang thật, tìm API mà chính web gọi: tìm kiếm, danh mục, chi tiết, danh sách chương, nội dung. Ghi lại URL + tham số + header cần thiết.
@@ -1804,7 +1806,8 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Cách sửa:** chốt khuôn `BASE + {{page==1?'':page+'/'}}` cho mọi tab phân trang theo đường dẫn; file mới
   `legado/books/languoduanju.json` **12 881 B**, **23** khoá, **6** khối `<js>`, **0** byte ngoài ASCII
   (**373** escape), `bookSourceComment` **2 866** ký tự, `exploreUrl` **3 652** ký tự = **33** phần tử =
-  **28** tab + **5** hàng nhãn. `coverUrl` cắt phần `#fb=` bằng chuỗi `###[\s\S]*###`.
+  **28** tab + **5** hàng nhãn. `coverUrl` cắt phần `#fb=` bằng chuỗi `###[\s\S]*###` — **mục này đã bị thay ngày 14-12**, xem §39: bìa giờ do
+  rule tự tải và giải mã AES vì CDN trả ciphertext.
 - **Quyết định có chủ đích:** loại **2** thể loại `xiaoyuan` và `youth` (hàm ý học đường / trẻ tuổi) khỏi tab dù
   site có sẵn và đo tới **17** thẻ/trang, **24-25** trang; giữ nguyên nhãn pinyin cho **9** thể loại GV vì chưa
   kiểm chứng được nghĩa chữ Hán của từng slug, dịch sang tiếng Việt khi chưa chắc còn hại hơn để nguyên.
@@ -1829,3 +1832,54 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Chắt sang đâu:** luật "URL trang đầu không số thì dùng `{{page==1?'':page+'/'}}`, đã kiểm chứng bằng cầu
   nối" thêm vào `references/05-explore-search.md` mục B; luật "escape Unicode viết ngay trong regex JS giữ được chữ Hán mà vẫn qua cổng ký tự" thêm vào `references/08-repo-rules.md` mục A; hồ sơ nguồn ở `references/09-source-inventory.md`,
   `docs/legado/books.md`, `legado/books/README.md`.
+
+## 39. Ảnh bìa có thể bị chính CDN mã hoá bằng khoá tĩnh: `data:` URI sinh trong rule là đường duy nhất, và ba cửa lấy byte thô trên máy chỉ còn một cửa mở (case `sysu.hawtpmjpx.cc`, 14-12-2026)
+
+- **Trigger:** user báo nguồn `languoduanju` "các tab không có bìa". Việc đầu tiên là loại rule khỏi danh sách nghi can:
+  log cầu nối in `Lấy liên kết ảnh bìa` rồi **đúng URL** trong `data-src`, tức selector và `exploreUrl` đều sống.
+- **Nguyên nhân:** `pic.hfdqcn.cn` trả HTTP 200 nhưng `Content-Type: binary/octet-stream` và byte đầu mở đầu bằng
+  `fa749cc2` — không phải `RIFF`, không phải JPEG, không phải PNG. Site tự giải mã trong trình duyệt qua
+  `static/web/js/plugins/crypto-worker.js` (194 317 B) bằng AES-128-CBC, key `f5d965df75336270` và iv
+  `97b60394abc2fbe1` nằm nguyên văn trong worker. `auth_key` không bị chặn (key đã hết hạn vẫn trả cùng từng byte),
+  và **bốn biến thể request** (bỏ header, `Accept: image/*`, thêm `Referer`, `Range: bytes=0-63` → 206) **đều ra cùng
+  ciphertext**, nên không tồn tại đường lấy plaintext. Ảnh ở màn chi tiết (`coverSrc`) cũng chung số phận: tab không có
+  bìa thì chi tiết cũng trống, chỉ khác là không ai gọi nó ra.
+- **Ba cửa lấy byte thô, đo trên máy với một URL 20 656 B:**
+  1. `java.get(u, h, 20000)` → Response Jsoup thật, nhưng `typeof r.byteBody` ra **undefined** — bản Jsoup app
+     mang không hở API byte, mà `String(r.body())` thì Jsoup đã giải mã sang ký tự nên byte gốc mất hẳn.
+  2. `new Packages.java.net.URL(u).openConnection()` → sống, `getResponseCode()` **200**, `getContentLength()`
+     **20 656**, `getContentType()` `binary/octet-stream`; chết ở bước dựng mảng đệm:
+     `Packages.java.lang.reflect.Array.newInstance` ném `TypeError: Cannot call property newInstance in object
+     [JavaPackage java.lang.reflect.Array]. It is not a function, it is "object"` — Rhino của app không cho gọi
+     static method này qua `Packages`.
+  3. `Packages.okhttp3.OkHttpClient` + `Request.Builder` → **cửa duy nhất mở**: `newCall(req).execute().body().bytes()`
+     trả đúng 20 656 byte, `Packages.javax.crypto.Cipher` giải ra `RIFF`, `Packages.android.util.Base64.encodeToString(p, 2)`
+     đóng gói thành `data:image/webp;base64,...`. Luật rút ra: **muốn byte thô trong rule thì đi okhttp3, đừng đi Jsoup**.
+- **Số đo lạnh trên máy cho bản ship** (mỗi lần gọi = 1 ảnh tải + AES + base64, cache đã tắt đọc để đo):
+  tab `/gv/` 18 lời gọi (17 thẻ + 1 trang chi tiết) 39/50/69 ms min/avg/max, tổng **900 ms**, **363 456 B** ciphertext,
+  **484 886** ký tự data URI, bản lớn nhất 183 643 ký tự; tab `/gv/tags/xiaoxianrou/` 18 lời, 40/63/162 ms,
+  tổng **1 142 ms**, 325 360 B, 434 082 ký tự. Cache nóng thì 18 lời chỉ hết **0,40 s**. Chạy lại đúng file trong repo:
+  từ `Kích thước danh sách:17` đến `Tổng số sách:17` hết **2,50 s** cho cả tab, thẻ đầu tiên 169 ms, lời gọi ảnh ở
+  màn chi tiết trúng cache nên chỉ **15 ms**. Không một dòng exception nào.
+- **Byte kiểm chứng ngược từ log máy:** `data:image/webp` 34 555 ký tự giải ra 25 898 B mở đầu `RIFF` + `VP8 `;
+  `data:image/jpeg` 263 603 ký tự ra 197 684 B mở đầu `ffd8ffe0`; hai bản khác trong log cùng lượt là 27 815 → 20 844 B
+  (`RIFF`) và 183 643 → 137 715 B (`ffd8ffe0`). Nghĩa là chuỗi rule trả ra **là ảnh thật**, không phải garbage.
+- **Tiền lệ cũ hoá ra không phải tiền lệ:** từng ghi `ocua-vu` chứng minh `data:` URI chạy được trên máy. Đọc lại file
+  thì ô cache của nó cất **URL `https://` thường** lấy từ Supabase, không hề có `data:image` nào. Đừng dựa vào "tiền lệ
+  trong repo" khi chưa mở đúng trường ra đọc — kiểm chứng bằng byte, không bằng trí nhớ.
+- **Hai cái bẫy nhỏ trả giá bằng một lượt đo:** (1) ghép khối `<js>` bằng script Python rất dễ escape thừa — regex
+  `id=\"videoInitialData\"` bị nhân đôi thành `\\"` khiến Rhino báo `invalid flag 'c' after regular expression`; cách
+  an toàn là cắt khối có sẵn trong file ra rồi nối đuôi, không gõ lại. (2) Chuỗi JS trong Rhino chỉ có `.length` chứ
+  không có `.length()` — gọi kiểu Java sẽ ném `TypeError: Cannot call property length in object https://…` ngay ở
+  dòng log, kéo cả rule bìa chết theo dù phần giải mã đã chạy xong.
+- **Hình thái rule chốt lại:** `@css:img@data-src<js>` rồi gọi hàm `L()` — cắt phần `#fb=`, bù `https:` cho URL mở đầu
+  bằng `//`, cache theo **đường dẫn không tham số** (86 400 s) để `auth_key` quay vòng không làm mất cache, giải AES,
+  xét magic chọn `image/webp` / `image/jpeg` / `image/png`, và **nếu bytes không ra ảnh thì trả lại URL gốc** — nhờ
+  vậy ngày site bỏ mã hoá thì nguồn tự chạy đúng mà không phải sửa gì. Cùng `L()` lắp vào `ruleExplore`, `ruleSearch`
+  và `ruleBookInfo`. Sau khi sửa: file **18 858 B**, vẫn **23** khoá, **8** khối `<js>` (tăng 2), `bookSourceComment`
+  **4 929** ký tự, `sources.json` **584 868 B**.
+- **Đánh đổi đã báo trước khi làm:** mỗi tab Khám phá phải tải và giải mã khoảng 325–365 KB ảnh rồi giữ 17 chuỗi
+  base64 trong bộ nhớ, đổi lại là có bìa. Người dùng chọn hướng này sau khi đã xem số đo.
+- **Chắt sang đâu:** cửa byte-thô và luật okhttp3 vào `references/03-fields.md`; khuôn "ảnh mã hoá AES tĩnh → data URI"
+  vào `references/04-anti-scraping.md`; việc coverUrl dạng `data:` dùng được ở Khám phá vào `references/05-explore-search.md`;
+  hồ sơ nguồn ở `references/09-source-inventory.md`, `docs/legado/books.md`, `legado/books/README.md`.

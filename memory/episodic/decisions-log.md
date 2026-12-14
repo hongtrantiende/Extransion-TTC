@@ -685,11 +685,58 @@ This document records the architectural decisions made during development.
 - **Outcome**: `legado/books/languoduanju.json` **12 881 B**, **23** keys, **6** `<js>` blocks, **0** bytes outside
   ASCII (**373** escapes), `bookSourceComment` **2 866** chars, `exploreUrl` **3 652** chars = **33** entries =
   **28** tabs + **5** group rows, `customOrder` **105** (103 was already held by `truyendich`). `banshanren.json`
-  **13 568 B**. Catalog: **30** book sources, `validate` = **0 errors, 0 warnings**, `sources.json` **577 601 B**
+  **13 568 B**. Catalog: **30** book sources, `validate` = **0 errors, 0 warnings**, `sources.json` **584 868 B**
   with **621** Han chars left, **0** of them from the two newest sources. Lane totals re-measured: `legado` **67**
-  files / **1 075 959 B**, repo **95** files / **55 996 052 B**.
+  files / **1 095 008 B**, repo **95** files / **56 029 429 B**.
 - **Reusable laws**: (1) a paging site can be a path-paging site with a missing page-1 URL - `{{page==1?'':page+'/'}}`
   is the generic answer once the bridge confirms the expression is evaluated; (2) JSON-layer escapes do not protect
   generated artifacts, so escape at the layer the consumer parses; (3) a media source is only as good as its signed
   URL TTL, so measure the refetch delay (**496** s here) before claiming the source works offline; (4) search
   behaviour decides `checkKeyWord`: if only Han matches, leaving the key out is cheaper than breaking the gate.
+
+### Decision (follow-up same day): decrypt the CDN covers inside `coverUrl` instead of leaving the shelf empty
+- **Context**: after `languoduanju` shipped, the user reported every Explore tab rendering without artwork.
+  The bridge log proved the rule itself was fine - the app printed the real `data-src` URL - so the fault was
+  downstream: `pic.hfdqcn.cn` answers 200 with `Content-Type: binary/octet-stream` and leading bytes
+  `fa749cc2`, i.e. an AES-128-CBC ciphertext. The site decrypts in the browser through
+  `static/web/js/plugins/crypto-worker.js` (**194 317 B**) using the static key `f5d965df75336270` and iv
+  `97b60394abc2fbe1`; `auth_key` is decorative (an expired key returns byte-identical bodies).
+- **Options weighed**: (a) decrypt in JS and hand Legado a `data:` URI, paying a fetch plus AES for every card;
+  (b) leave covers blank and document it. The user chose (a) after seeing the cost figures.
+- **Evidence before writing the rule**: four request variants (no headers, `Accept: image/*`, `Referer`,
+  `Range: bytes=0-63` which answers **206**) all returned the same ciphertext, so no plaintext path exists.
+  Sandbox decryption of the cached list page gave **17/17** valid `RIFF` WebP, **457 456 B**, **4.7 s**.
+  Video is unaffected - `videoSrc` on another host returns a plain `#EXTM3U`.
+- **Device probes that decided the implementation**: `java.get(u, h, 20000)` returns a Jsoup
+  `HttpConnection$Response` whose `typeof r.byteBody` is **undefined**; `new Packages.java.net.URL(u)
+  .openConnection()` works (**200**, `getContentLength()` **20 656**) but building a byte buffer is impossible
+  because `Packages.java.lang.reflect.Array.newInstance` throws `TypeError: ... It is not a function, it is
+  "object"` in the app Rhino. Only `Packages.okhttp3.OkHttpClient` + `body().bytes()` yields raw bytes
+  (**57 ms** for a 20 656 B image). Two smaller traps: splicing a `<js>` block with a script doubled the regex
+  escaping and Rhino reported `invalid flag 'c' after regular expression`, and calling `.length()` on a JS
+  string threw `TypeError: Cannot call property length in object https://...` after the decryption had already
+  succeeded. The claimed in-repo precedent was wrong too - `ocua-vu` caches plain `https://` URLs, not data URIs.
+- **Outcome**: one `L()` helper wired into `ruleExplore.coverUrl`, `ruleSearch.coverUrl` and
+  `ruleBookInfo.coverUrl` - strip `#fb=`, absolutise `//`, cache the data URI under the path without the query
+  for **86 400 s**, `AES/CBC/PKCS5Padding`, pick `image/webp` / `image/jpeg` / `image/png` from the magic, and
+  fall back to the original URL when the bytes are not an image so the source heals if the site stops encrypting.
+  File **12 881 -> 18 858 B** (+5 977), still **23** keys, `<js>` blocks **6 -> 8**, `bookSourceComment`
+  **2 866 -> 4 929** chars, **1 584** non-ASCII bytes that are all Vietnamese diacritics and **0** Han.
+  Catalog: **30** sources, `validate` = **0 errors, 0 warnings**, `sources.json` **584 868 -> 584 868 B** with
+  **621** Han chars left, **0** of them from this source (the seven old mirrors keep **alicesw.tw 430 /
+  alicesw.com 113 / sto9 30 / twkan 28 / lcread 13 / talebed 4 / nmkl 3**).
+- **Device re-measure of the shipped file**: DB row **18 699 B**, `customOrder` **105**, **23** keys, all three
+  `coverUrl` rules byte-identical to the repo file; `ruleContent` differs only by the `themeAware: false` field
+  the app injects. Cold decode 39/50/69 ms per image (min/avg/max); tab `/gv/` 18 calls = **900 ms**,
+  **363 456 B** ciphertext, **484 886** data-URI chars (largest **183 643**); tab `/gv/tags/xiaoxianrou/` =
+  **1 142 ms**, **325 360 B**, **434 082** chars; warm cache **18 calls in 0.40 s**; whole Explore tab from
+  `Kích thước danh sách:17` to `Tổng số sách:17` = **2.50 s**, first card **169 ms**, detail cover on a cache hit
+  **15 ms**, **0** exceptions. Decoding the values printed in the device log proves they are real images:
+  webp 34 555 chars -> 25 898 B `RIFF`+`VP8 `, jpeg 263 603 -> 197 684 B `ffd8ffe0`, plus 27 815 -> 20 844 B and
+  183 643 -> 137 715 B and 372 347 -> 279 243 B in the earlier run.
+- **Reusable laws**: (1) a 200 response with an image-looking URL and `binary/octet-stream` plus a foreign magic
+  means the CDN encrypts artwork - check the site's own worker for a static key before blaming the selector;
+  (2) raw bytes in a rule require okhttp3 on this build, Jsoup exposes no byte API; (3) a `data:` URI in
+  `coverUrl` survives analysis and lands in the device log intact, and caching it under the query-less path
+  makes signed-URL rotation free; (4) never trust a remembered "precedent" - reopen the file, the `ocua-vu`
+  cache holds ordinary URLs.

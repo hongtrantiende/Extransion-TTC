@@ -75,7 +75,7 @@ bằng `GET /getBookSource?url=` (**6 774 B**), đổi `bookSourceName` / `bookS
 `exploreUrl`, giữ nguyên **5** khối rule; Khám phá **16** tab -> **46** phần tử (**41** tab + **5** hàng nhãn), mỗi
 giá trị lọc đo từ HTML của site (`/list/` **24** thẻ/trang, `/rank/` **60** sách, `order` chỉ **4** giá trị hợp lệ,
 `/rank/` bỏ qua `page`), đã đo đủ năm mốc trên máy; `experience.md` thêm **§37**.
-Ngày **14-12** dựng mới nguồn video `legado/books/languoduanju.json` (**12 881 B**, `bookSourceType` **4**,
+Ngày **14-12** dựng mới nguồn video `legado/books/languoduanju.json` (**18 858 B** sau lượt sửa bìa, `bookSourceType` **4**,
 **28** tab + **5** hàng nhóm) cho `https://sysu.hawtpmjpx.cc`; đây là lượt tìm ra `exploreUrl` chạy được JS nội
 tuyến nên site có `/x/2/` mà `/x/1/` **404** vẫn làm được tab phân trang (`{{page==1?'':page+'/'}}`), và là lượt
 thêm file thứ **30** vào lane; `experience.md` thêm **§38**.

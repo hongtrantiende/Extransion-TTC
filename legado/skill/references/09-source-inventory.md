@@ -1,4 +1,4 @@
-# 09 — Kho nguồn Legado: **28** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12, tách `sangtacviet` thành nguồn Việt + nguồn chữ Hán 08-12, mirror `sayhentai` từ DB máy 09-12, dựng mới `truyendich` 11-12, dựng mới `novel-sound` 11-12 và thêm tab Khám phá 12-12, sửa nguồn đã cài `banshanren` 13-12, dựng mới video `languoduanju` 14-12)
+# 09 — Kho nguồn Legado: **30** book source + **2** RSS source (đo thật 05-12-2026, audio + video 06-12, sắp xếp khi tìm kiếm + khám phá `twkan` 07-12, Việt hoá `alicesw-com` + form đăng nhập `sangtacviet` 08-12, tách `sangtacviet` thành nguồn Việt + nguồn chữ Hán 08-12, mirror `sayhentai` từ DB máy 09-12, dựng mới `truyendich` 11-12, dựng mới `novel-sound` 11-12 và thêm tab Khám phá 12-12, sửa nguồn đã cài `banshanren` 13-12, dựng mới video `languoduanju` 14-12)
 
 Kho nằm ở lane `legado/` của repo này (`legado/books/` + `legado/rss/`), được **dựng lại toàn bộ** ngày 05-12-2026
 lấy từ bản gốc đã kiểm chứng trên điện thoại trong repo `hongtrantiende/novela-md3`, thư mục `.qoder/sources/`.
@@ -9,12 +9,12 @@ Số đo của lane sau khi dựng lại (`os.walk`, không tính `README.md`):
 
 | Đường dẫn | File | Byte |
 |---|---:|---:|
-| `legado/books/*.json` | **30** | **570 753** |
+| `legado/books/*.json` | **30** | **576 730** |
 | `legado/rss/` (2 nguồn + `sources.json`) | **3** | **38 125** |
-| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **577 601** |
+| `sources.json` (aggregate root, sinh bằng `catalog.py build`) | 1 | **584 868** |
 
 Đo trong nội dung JSON: **1304** tab khám phá **tĩnh**, **943** chỗ `{{page}}` (toàn file; **916** nếu chỉ tính trong
-`exploreUrl`), **304** khối `@js:` (đếm cả thẻ `<js>`; riêng `@js:` là **289**). Định nghĩa đo chốt lại 09-12 vì bản 08-12 ghi "không tính `<js>`" nhưng con số
+`exploreUrl`), **306** khối `@js:` (đếm cả thẻ `<js>`; riêng `@js:` là **289**). Định nghĩa đo chốt lại 09-12 vì bản 08-12 ghi "không tính `<js>`" nhưng con số
 **273** khi đó đúng ra là có tính: đếm **cả** chuỗi `@js:` **cả** thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra
 **270** (11-12 là **280**, 12-12 là **289**); **24/30** nguồn đặt `exploreUrl` dạng mảng JSON (khuôn tab linh hoạt), `damconuong`, `wikicv` và
 `sayhentai` dùng khuôn chuỗi `Tên::URL`, còn **ba** nguồn sinh tab bằng `@js:` nên **0** tab tĩnh: `alicesw-com` (chạy thật ra
@@ -215,9 +215,11 @@ khoá tiếng Việt trả **0**; `checkKeyWord` lưu dạng escape, đo ra **17
 `<script id="videoInitialData" type="application/json">`: `videoSrc` trùng `epPlaySrcs[tập đang xem]` trên cả ba
 trang đo, tập nằm ở `/video/<id>/ep-<n>/` (tập 1 là đường dẫn gốc), số tập đọc `data-total` trên thẻ `main`. URL media
 có chữ ký: `auth_key` của m3u8 đúng bằng giờ sinh trang và vẫn **200** sau **496** giây, `auth_key` của bìa tính theo
-mốc giờ (**+6 542** giây). Không cookie, không đăng nhập. File **12 881 B**, **23** khoá, **6** khối `<js>`, **0** byte
-ngoài ASCII (**373** escape), `bookSourceComment` **2 866** ký tự, `exploreUrl` **3 652** ký tự = **33** phần tử.
+mốc giờ (**+6 542** giây). Không cookie, không đăng nhập. File **18 858 B**, **23** khoá, **8** khối `<js>`, **1 584** byte
+ngoài ASCII (toàn bộ là dấu tiếng Việt, **0** chữ Hán), `bookSourceComment` **4 929** ký tự, `exploreUrl` **3 652** ký tự = **33** phần tử.
 Không đặt `checkKeyWord`: từ khoá khớp buộc là chữ Hán (bốn từ khoá ASCII `GV`, `BL`, `18`, `520` đo 14-12 đều
 trả **0** thẻ), để chữ Hán thì aggregate lộ ký tự cấm. Năm mốc đo trên máy 14-12, đo lại sau khi bỏ `checkKeyWord`
 vẫn đủ: Save **200**, `customOrder` đọc về **105**, hàng DB **11 432 B**, Tìm kiếm **17**, Info -> Toc **6** -> m3u8,
 Khám phá `gv/` **17**, Khám phá tab biểu thức **17**. Xem `experience.md` §38.
+
+**Bìa (sửa 14-12).** User báo các tab không có bìa; nguyên nhân không nằm ở rule mà ở chỗ `pic.hfdqcn.cn` trả ảnh **đã mã hoá AES-128-CBC** (200, `binary/octet-stream`, byte đầu `fa749cc2`, `auth_key` không bị chặn), site tự giải trong `plugins/crypto-worker.js` **194 317 B** với key `f5d965df75336270` và iv `97b60394abc2fbe1`. Bốn biến thể request (bỏ header, `Accept: image/*`, `Referer`, `Range: bytes=0-63` → 206) đều ra cùng ciphertext nên rule phải tự tải byte thô bằng okhttp3, giải mã rồi trả `data:` URI — Jsoup trên máy không có `byteBody`. Cùng một hàm `L()` lắp vào `ruleExplore`, `ruleSearch`, `ruleBookInfo`, cache theo đường dẫn không tham số 86 400 s. Đo lại trên máy với đúng file này: hàng DB đọc về **18 699 B** (từ **11 432 B**), `customOrder` **105**, **23** khoá, ba `coverUrl` khớp từng byte với file repo, `ruleContent` chỉ hơn mỗi trường `themeAware: false` do app tự thêm. Đo lạnh: một ảnh lạnh 39/50/69 ms, tab `/gv/` 18 lời gọi **900 ms** / **363 456 B** / **484 886** ký tự URI, tab `/gv/tags/xiaoxianrou/` **1 142 ms** / **325 360 B**, cache nóng 18 lời **0,40 s**; cả tab Khám phá từ lúc có 17 thẻ đến lúc ra sách hết **2,50 s**. Đã giải ngược byte từ log máy: webp 34 555 ký tự → 25 898 B `RIFF`+`VP8 `, jpeg 263 603 ký tự → 197 684 B `ffd8ffe0`. Xem `experience.md` §39 và `references/04` Lớp 8.

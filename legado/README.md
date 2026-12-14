@@ -7,16 +7,16 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§38), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **30** nguồn, **570 753 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**12 881 B**)
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§39), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **30** nguồn, **576 730 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**18 858 B**)
   là nguồn video `bookSourceType` **4** dựng mới ngày 14-12 với **28** tab, còn `novel-sound.json` (**197** tab) là nguồn duy nhất không có domain (HTTP vòng trong máy `127.0.0.1:18921`) |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **67 file / 1 075 959 B** — `skill/` **27 file /
-427 050 B**, `books/` **31 file / 596 161 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **67 file / 1 095 008 B** — `skill/` **27 file /
+438 797 B**, `books/` **31 file / 603 463 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**577 601 B**, **30** phần tử) bằng
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**584 868 B**, **30** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề

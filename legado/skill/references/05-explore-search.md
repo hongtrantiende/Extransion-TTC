@@ -79,3 +79,8 @@ giữa các nguồn để cùng một harness đo được hết.
 - Nếu site trả ảnh đệm chung: chặn đúng URL đó để app tự vẽ bìa mặc định (`##^https://<cdn>/book-image\.jpg$##`).
 - Muốn bìa nét hơn: đổi path ảnh (ca macthu `/covers-nho/240/` → `/480/`) **bắt buộc** chuyển `coverUrl` sang `@js:`
   vì chuỗi rule thuần không thay được một phần của URL — việc này vẫn còn treo.
+
+- Nếu **CDN ảnh trả ciphertext** (200 nhưng `binary/octet-stream`, magic sai hết) thì không có cách nào qua selector:
+  `coverUrl` phải là `<js>` tự tải byte thô bằng okhttp3, giải AES rồi trả `data:` URI, cache theo đường dẫn không
+  tham số — khuôn và số đo ở 04 Lớp 8. Đo trên máy `languoduanju` 14-12: 17 thẻ một tab hết **900–1 142 ms** lạnh,
+  **0,40 s** khi cache nóng, và **app nhận `data:image/webp;base64,…`** trong `coverUrl` của Khám phá lẫn Tìm kiếm.

@@ -64,3 +64,26 @@ thật). HTTP vẫn làm bằng `java.get`/`java.post` (**không CORS**, gọi �
 Jsoup vẫn soi ra cả `org.jsoup.*` lẫn `java.net.SocketTimeoutException`, nên đừng chắc là một engine duy nhất —
 và nhớ `java.get` chỉ gọi HTTP từ **hai** tham số, xem 03 §H mục 5); chỉ đẩy phần `eval` sang WebView.
 Đây là ngoại lệ **có chủ đích**, không phải mặc định — xem 01 §E để biết khi nào WebView **không** giúp.
+
+## Lớp 8 — Ảnh bìa bị CDN mã hoá bằng khoá tĩnh (case Lan Guo Duanju `sysu.hawtpmjpx.cc`, 14-12-2026)
+
+Dấu hiệu nhận: ảnh trả **HTTP 200** nhưng `Content-Type: binary/octet-stream` và magic byte đầu không phải
+`RIFF`/`FFD8FF`/`89504E47` (ca này là `fa749cc2`), nên Glide/Coil vẽ ra ô trống. Site không hề hỏng — nó tự giải mã
+trong trình duyệt bằng worker riêng (`static/web/js/plugins/crypto-worker.js`, **194 317 B**), key `f5d965df75336270`
+và iv `97b60394abc2fbe1` chép nguyên văn trong worker, AES-128-CBC. `auth_key` chỉ là chữ ký trang trí: key hết hạn
+vẫn trả **200** với đúng từng byte.
+
+Trước khi viết rule, phải loại khả năng "có biến thể plaintext": bốn phép thử **bỏ hẳn header**, **`Accept: image/*`**,
+**thêm `Referer`**, **`Range: bytes=0-63`** (máy chủ trả **206**) cho ra **cùng một ciphertext** ⇒ không đường nào khác.
+Chính video mới là thứ không bị mã hoá (`videoSrc` trên host khác trả `#EXTM3U` rõ), nên triệu chứng dễ bị đọc nhầm
+thành "nguồn chỉ có danh sách mà không có bìa".
+
+Khuôn sửa: `coverUrl` = selector lấy URL + `<js>` gọi hàm `L()` — `Packages.okhttp3.OkHttpClient` đọc `body().bytes()`
+(**Jsoup không có `byteBody` trên máy**, xem 03 §H mục 12), `Packages.javax.crypto.Cipher` `AES/CBC/PKCS5Padding`,
+xét magic để chọn `image/webp` / `image/jpeg` / `image/png`, đóng `data:` URI bằng
+`Packages.android.util.Base64.encodeToString(p, 2)`, và `cache.put` theo **đường dẫn không tham số** trong 86 400 s.
+Nếu bytes không ra ảnh thì **trả lại URL gốc**, để ngày site bỏ mã hoá nguồn tự chạy đúng.
+
+Giá phải trả (đo trên máy, cache tắt để đo lạnh): mỗi thẻ một lời gọi tải + giải mã, tab `/gv/` 18 lời **900 ms** cho
+**363 456 B** và **484 886** ký tự data URI; tab `/gv/tags/xiaoxianrou/` **1 142 ms**, **325 360 B**, **434 082** ký tự.
+Cache nóng: 18 lời **0,40 s**. Số chi tiết và hai cái bẫy Rhino nằm ở `experience.md` §39.

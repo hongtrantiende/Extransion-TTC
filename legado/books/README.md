@@ -21,13 +21,13 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **28**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **544 304 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **1225** |
-| Chỗ `{{page}}` cộng dồn | **906** |
-| Khối `@js:` cộng dồn | **295** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **22/28** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **552 368 B**, **28** phần tử |
+| Nguồn hợp lệ (`catalog.py validate`) | **30**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **576 730 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **1304** |
+| Chỗ `{{page}}` cộng dồn | **916** |
+| Khối `@js:` cộng dồn | **306** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **24/30** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **584 868 B**, **30** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **5** (`banshanren` gia nhập 13-12), `Video 18+` **4** (`languoduanju` gia nhập 14-12),
@@ -148,7 +148,7 @@ Ngày **13-12** thêm file thứ **29**: `banshanren.json` (**13 564 B**, **13 5
 phạm vi sửa chỉ là **đổi tên + nhóm sang Latin** cùng **mở tab Khám phá** (**16** tab -> **46** phần tử),
 **5** rule giữ nguyên từng ký tự, trừ `nextContentUrl` được viết lại ở tầng escape ngày 14-12. `experience.md` §37.
 
-Ngày **14-12** thêm file thứ **30**: `languoduanju.json` (**12 881 B**, `bookSourceType` **4**, `customOrder` **105**, `exploreUrl` **3 652** ký tự = **33** phần tử = **28** tab + **5** hàng nhóm). Đây là nguồn đầu tiên có tab phân trang viết theo biểu thức nội tuyến `{{page==1?'':page+'/'}}`: site trả **404** cho `/x/1/` và bỏ qua `?page=`, còn biểu thức thì app chạy thật (đo qua cầu nối 14-12, tab ra **17** sách). `experience.md` §38.
+Ngày **14-12** thêm file thứ **30**: `languoduanju.json` (**18 858 B**, `bookSourceType` **4**, `customOrder` **105**, `exploreUrl` **3 652** ký tự = **33** phần tử = **28** tab + **5** hàng nhóm). Đây là nguồn đầu tiên có tab phân trang viết theo biểu thức nội tuyến `{{page==1?'':page+'/'}}`: site trả **404** cho `/x/1/` và bỏ qua `?page=`, còn biểu thức thì app chạy thật (đo qua cầu nối 14-12, tab ra **17** sách). `experience.md` §38.
 
 **`novel-sound` là nguồn vòng trong máy đầu tiên (`127.0.0.1:18921`, 11-12 → 12-12).** Nó không có domain nào cả: `bookSourceUrl` là một cổng loopback, nên mọi khảo sát và đo đều phải chạy trên điện thoại qua cầu nối, và nó mang một **điều kiện sống** mà không nguồn nào khác có: app kia phải đang ở tiền canh. Ba chữ ký cổng đã đo: refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` lúc **4 520 ms** (timeout đặt 9 000) và **20 047 ms** (timeout đặt 40 000) = app bị Android đóng băng khi ở nền; **200** = tiền canh. Bốn đường đọc (`search/fanqie`, `books/{id}`, `books/{id}/directory`, `chapters/{item_id}`) mở cho mọi client vòng trong máy, không cần mã năng lực; mục lục trả **toàn bộ chương trong một request** (đo 1 086 / 3 268 / 4 193 / 3 680) nên `nextTocUrl` để trống; nội dung là văn bản thuần (`crypt_status=2`, `text_type=1`) nên không cần giải mã.
 
@@ -179,9 +179,11 @@ Hai nguồn khác vẫn giữ nguyên escape `\uXXXX` nên file là ASCII thuầ
 `banshanren.json` viết escape Unicode **ngay trong regex JS** của `ruleContent.nextContentUrl` (bốn chữ Hán khớp
 dòng phân trang, hai dấu chéo ngược trong JSON, một dấu sau khi giải mã), còn `languoduanju.json` bỏ hẳn
 `checkKeyWord` vì từ khoá khớp buộc phải là chữ Hán — bốn từ khoá ASCII `GV`, `BL`, `18`, `520` đo 14-12 đều trả
-**0** thẻ. Cả bốn file đều **0** byte ngoài ASCII. Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
+**0** thẻ. Ba file trong số đó **0** byte ngoài ASCII; `languoduanju.json` từ lượt sửa bìa có **1 584** byte ngoài ASCII nhưng toàn bộ là dấu tiếng Việt — **0** chữ Hán, **0** emoji, vẫn qua cổng ký tự. Hệ quả thực tế: khi quét diff, **7** file JSON là nơi duy nhất báo
 CJK/emoji — đó là dữ liệu nguồn có từ trước, không phải văn bản viết mới.
 
+
+**Sửa bìa `languoduanju` (14-12).** Tab không có bìa không phải lỗi rule: `pic.hfdqcn.cn` trả ảnh đã mã hoá AES-128-CBC (200, `binary/octet-stream`, byte đầu `fa749cc2`), site tự giải bằng `plugins/crypto-worker.js` **194 317 B** với key `f5d965df75336270` và iv `97b60394abc2fbe1`. Rule mới cho `coverUrl` ở cả Khám phá, Tìm kiếm, Chi tiết tự tải byte thô qua `Packages.okhttp3` (Jsoup trên máy **không có** `byteBody`), giải mã, xét magic rồi trả `data:` URI và cache theo đường dẫn không tham số 86 400 s. Số đo trên máy: một ảnh lạnh 39/50/69 ms (min/avg/max), tab `/gv/` 18 lời gọi **900 ms** / **363 456 B** / **484 886** ký tự URI, tab `/gv/tags/xiaoxianrou/` **1 142 ms**, cache nóng 18 lời **0,40 s**; cả tab từ lúc đếm được 17 thẻ đến lúc ra sách **2,50 s**. Đã giải ngược byte ghi trong log máy: webp 34 555 ký tự → 25 898 B `RIFF`+`VP8 `, jpeg 263 603 ký tự → 197 684 B `ffd8ffe0`, 0 exception. File tăng **12 881 → 18 858 B**, `<js>` **6 → 8**, `bookSourceComment` **2 866 → 4 929** ký tự.
 ## Việc còn nợ trên dữ liệu nguồn
 
 - `hentaiz.json` + `hentaivietsub.json`: vẫn còn chuỗi `@css:` lặp ở nhánh sau của `||` (Legado đưa nguyên cụm cho

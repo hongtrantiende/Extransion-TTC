@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **214 451 B**, **38** heading (`## 0`, `## 0.1`, `## 1`…`## 38`, không có §20–§21) — mục kế
-  tiếp là **§39**, ghi theo khuôn §0.
-- Tổng byte folder: **427 050 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **406 054 B** / **23** file; `references/` **11** file = 126 056 B (đo 14-12 bằng tổng `stat -c %s`
+- `experience.md`: **220 756 B**, **39** heading (`## 0`, `## 0.1`, `## 1`…`## 39`, không có §20–§21) — mục kế
+tiếp là **§40**, ghi theo khuôn §0.
+- Tổng byte folder: **438 797 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **417 801 B** / **23** file; `references/` **11** file = 131 316 B (đo 14-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,7 +118,7 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **30** JSON / **570 753 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **30** JSON / **576 730 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
 - Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
   **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,
@@ -149,11 +149,11 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
   mốc: save **200**, Search **20** sach, Info -> Toc **122** / **2 048** -> Content noi `_2.html`, Explore
   `genre=7` **24** sach, Explore `board=goodnum` **60** sach. `experience.md` **§37**.
 - Lượt 14-12-2026 dựng nguồn video mới `languoduanju` (site chữ Hán `sysu.hawtpmjpx.cc`, tệp thứ **30**,
-  **12 881 B**, `bookSourceType` **4**): danh sách SSR `div.llb-cell` **17** thẻ/trang trên cả **28** tab; phân trang
+  **18 858 B**, `bookSourceType` **4**, **8** khoi `<js>`): danh sách SSR `div.llb-cell` **17** thẻ/trang trên cả **28** tab; phân trang
   đi theo đường dẫn và `/duanju/1/` trả **404** nên tab dùng biểu thức JS nội tuyến `{{page==1?'':page+'/'}}` — cau
   noi xac nhan app fetch URL **da danh gia** (`/duanju/`, **17** sach), khong phai send nguyen khoi `{ ... }`.
   `?page=2` va `?p=2` tra **cung tap id** voi trang 1. Ba trang `/ranking/*` co **0** the trong than trang (chi
-  **18/14/11** muc trong `ld+json ItemList`) nen bo. Video lay tu khoi `<script id="videoInitialData">`: `videoSrc`
+  **18/14/11** muc trong `ld+json ItemList`) nen bo. Anh bia bi CDN ma hoa AES-128-CBC nen `coverUrl` ca ba (kham pha / tim kiem / chi tiet) phai tu tai byte tho bang okhttp3 va tra `data:` URI - xem 04 Lop 8, §39. Video lay tu khoi `<script id="videoInitialData">`: `videoSrc`
   trung `epPlaySrcs[tap dang xem]`, tap o `/video/<id>/ep-<n>/`, tap 1 la duong dan goc, dem tap doc `data-total`.
   Do may du nam moc (Search **17**, Info -> Toc **6** / **3** -> Content m3u8, Explore **17** x3; luu do `customOrder`
   **105**, hang DB **11 432 B**). Khong dat `checkKeyWord`: tu khoa khop chuoi tieu de buoc la chu Han, nen

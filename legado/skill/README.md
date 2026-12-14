@@ -9,13 +9,13 @@ sau `eac542e88`): **9** tệp `references/01`–`08` và `references/11`, `templ
 `experience.md` (bản gốc đánh số §24–§25) kèm hai dòng mục lục, và §6 của hub viết lại theo số đo mới. Có **4** chỗ cố ý
 không đụng vì là chữ riêng của repo này: `references/09`, `references/10`, `creation/`, `devtools/`.
 
-**27 file / 427 050 B** (đo `git ls-files` + `wc -c`, 14-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
+**27 file / 438 797 B** (đo `git ls-files` + `wc -c`, 14-12, đã trừ phần byte rút gọn khi sửa link nội bộ).
 
 | Phần | File | Byte | Dùng khi |
 |---|---:|---:|---|
-| `SKILL.md` | 1 | 16 067 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
-| `experience.md` | 1 | 214 451 | Nhật ký bài học §1–§38 theo khuôn §0; mục kế tiếp là **§39** |
-| `references/01`–`11` | 11 | 126 056 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
+| `SKILL.md` | 1 | 16 249 | Hub — ba luật sắt, vòng 8 bước, bảng "tình huống → file cần đọc" |
+| `experience.md` | 1 | 220 756 | Nhật ký bài học §1–§39 theo khuôn §0; mục kế tiếp là **§40** |
+| `references/01`–`11` | 11 | 131 316 | Từng chuyên đề: giới hạn engine, cú pháp rule, các trường, chống scraping, khám phá/search, cầu nối máy, mã lỗi, luật repo, kiểm kê nguồn, skill ngoài, site khó |
 | `templates/` | 6 | 10 116 | Khuôn: bảng expectation, `explore-tabs.json`, `harness_rule.py`, 3 khuôn `@js:` |
 | `creation/` | 3 | 31 283 | Cú pháp rule chi tiết: `css` / `xpath` / `json` / `@js:` / `\|\|` / `&&`, các mục trong "Sửa nguồn sách", `reference.md`, `examples.md` |
 | `devtools/` | 4 | 20 996 | Kết nối máy thật: dịch vụ web HTTP `1122`, WebSocket debug `1123`, POST `/saveBookSource`, script `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1` |
@@ -86,7 +86,7 @@ Bảng đối chiếu khi gặp đường dẫn gốc trong chữ:
 | `.qoder/skills/legado-source-kit/` | `legado/skill/` (hub, `experience.md`, `references/`, `templates/`) |
 | `.qoder/skills/legado-source-creation/` | `legado/skill/creation/` |
 | `.qoder/skills/legado-source-devtools/` | `legado/skill/devtools/` |
-| `.qoder/sources/*.json` (book source) | `legado/books/` — **30** JSON / 570 753 B |
+| `.qoder/sources/*.json` (book source) | `legado/books/` — **30** JSON / 576 730 B |
 | `.qoder/sources/*rss*.json`, `sources.json` | `legado/rss/` — **2** JSON + aggregate (4 file / 40 282 B) |
 | `.qoder/sources/fixtures/<nguon>/` | `legado/fixtures/<nguon>/` — **4** file / 7 830 B |
 | `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md`, `api.md`, `app/src/...` | **không copy sang đây** — đọc bản gốc trên GitHub |

@@ -172,3 +172,14 @@ hoặc thử thẳng `?ajax=logout` rồi xem response. Mẹo đọc thêm: sau 
 nhập".
 
 Số đo và ca hỏng thật: `experience.md` §30 (`alicesw.com`), §31 (`sangtacviet` — form, captcha, logout, chip).
+
+12. **Muốn byte thô trong rule thì chỉ okhttp3 sống.** Đo 14-12 trên `sysu.hawtpmjpx.cc` với một ảnh 20 656 B:
+    `java.get(u, h, 20000)` trả `org.jsoup.helper.HttpConnection$Response` nhưng `typeof r.byteBody` là **undefined**
+    (bản Jsoup app mang không hở API byte), còn `String(r.body())` thì Jsoup đã giải mã sang ký tự nên mất byte gốc;
+    `new Packages.java.net.URL(u).openConnection()` gọi được (`getResponseCode()` **200**, `getContentLength()`
+    **20 656**) nhưng không dựng được mảng đệm vì `Packages.java.lang.reflect.Array.newInstance` ném
+    `TypeError: Cannot call property newInstance in object [JavaPackage java.lang.reflect.Array]. It is not a
+    function, it is "object"`; duy nhất `new Packages.okhttp3.OkHttpClient.Builder()…build().newCall(req).execute()
+    .body().bytes()` trả đủ byte, rồi `Packages.javax.crypto.Cipher` + `Packages.android.util.Base64.encodeToString(p, 2)`
+    là đóng được `data:` URI. Lưu ý kiểu Rhino: chuỗi JS dùng `.length` chứ **không** có `.length()` — gọi nhầm là
+    `TypeError` làm chết cả rule ngay dòng log. Số đo: 39/50/69 ms cho một ảnh (min/avg/max), 18 ảnh một tab **900 ms**.
