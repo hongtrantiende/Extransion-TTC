@@ -14,7 +14,7 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
 Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **68 file / 1 115 448 B** — `skill/` **27 file /
-449 908 B**, `books/` **32 file / 612 495 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+450 330 B**, `books/` **32 file / 612 495 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
 Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**593 287 B**, **31** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.

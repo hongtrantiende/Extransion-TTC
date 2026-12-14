@@ -19,7 +19,7 @@ print('added',len(add),'CJK',len(cjk),'emoji',len(emo),'invisible',len(inv))
 PY
 ```
 
-  Lượt gần nhất (14-12): **327** dòng thêm, 0/0/0. Sau lượt này chữ Hán còn lại trong `sources.json` là **621** ký tự
+  Lượt gần nhất (14-12): **19** dòng thêm, 0/0/0. Sau lượt này chữ Hán còn lại trong `sources.json` là **621** ký tự
   thuộc **7** file mirror cũ, **0** ký tự đến từ ba file mới nhất. Đã hai lần chữ Hán lọt vào: 5 cụm nhãn tab trong
   comment của `gen_fxw.py`, và hai chỗ trong docs (`AES` + một động từ giải mã, `thu gian` + `lu vao tu`). Cach xu ly:
   thay bằng mô tả ASCII/tieng Viet roi quat lai, khong dung cach xoa ca dong.

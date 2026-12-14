@@ -1925,3 +1925,6 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   (**8** tab + **2** hàng nhóm), **604** byte ngoài ASCII (toàn dấu tiếng Việt, **0** chữ Hán). Ảnh bìa suy theo id đo
   **9/9** trả `200 image/jpeg`; **4/9** dài đúng bằng tệp placeholder **10 457 B** — site tự phát ảnh mặc định nên
   không có trường hợp 404.
+- **Hai chỗ chưa đo:** biểu thức `{{page>1?'-p'+page:''}}` mới xác nhận trong sandbox (đo `/kind-ls-p2/` **200** /
+  **88 446 B**, tập id khác trang 1), **chưa đo** app vuốt ra trang 2 thật; và **chưa đo** container văn bản thật của
+  trang chương vì chưa lần nào lấy được trang không bị thử thách — rule nội dung vì thế chỉ chắc chắn ở nhánh báo lỗi.

@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        96 file / 56 064 644 B
+Extransion-TTC/                        96 file / 56 065 066 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
