@@ -71,6 +71,14 @@ nhánh `^(?:...)` trong cặp `##` duy nhất.
 - `java.evalWebView(url, js)` → `BackstageWebView` `loadDataWithBaseURL(url, html = <empty>)`: nạp **trang trắng**,
   script nội bộ của site không chạy ⇒ không với tới `CryptoJS` của site.
 - `Mode.WebJs` (`@webJs:`) nạp đủ body và chạy script site nhưng **timeout 10 s** và vẫn phải viết JS ngoài.
+- Đo 14-12 trên `m.baiduo.net`: `ruleContent.content` bắt đầu `@webJs:` **có** chạy trong WebView thật của app và
+  trả chuỗi thẳng vào `Nội dung` - bốn chương đo được hoàn tất sau **1,56 s / 2,39 s / 2,82 s**, **không** chạm trần
+  10 s, **không** exception. Cùng một rule vì thế vừa lấy chữ vừa báo được trạng thái ("trang đang bị chặn").
+- `baseUrl` khi rule `@js:` chạy ở tầng `ruleBookInfo` là **URL sách** (đo `len=34`), còn `result` là **toàn văn HTML**
+  (đo `20 202` ký tự) ⇒ muốn suy đường dẫn theo id của chính cuốn đang mở thì đọc `baseUrl`, đừng đọc `result`.
+- Khối `<js>` **không** cho phép `return` ở cấp ngoài cùng: Rhino ném `EvaluatorException: invalid return
+  (<Unknown Source>#6)`, biểu hiện ra log là bước mục lục chết dù `chapterList` đã đúng. Dùng
+  `@js:(function(){…})()` thay cho khuôn `<js>… return …</js>`.
 - Rhino **không** có `Array.prototype.flat`, `String.prototype.matchAll` hạn chế; `new Packages...getInstance(...)` là
   lỗi điển hình (static factory không dùng `new`). Quên unescape `\/` trong base64 là lỗi kinh điển thứ hai.
 

@@ -7,16 +7,16 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§39), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **30** nguồn, **576 730 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**18 858 B**)
-  là nguồn video `bookSourceType` **4** dựng mới ngày 14-12 với **28** tab, còn `novel-sound.json` (**197** tab) là nguồn duy nhất không có domain (HTTP vòng trong máy `127.0.0.1:18921`) |
+| `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§40), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **31** nguồn, **584 728 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**18 858 B**)
+  là nguồn video `bookSourceType` **4** dựng mới ngày 14-12 với **28** tab, `baiduo.json` (**7 998 B**) cũng dựng mới ngày 14-12 cho `https://m.baiduo.net` với **8** tab Khám phá + **2** hàng nhóm — ba tầng danh sách/mục lục/bìa đo thật đủ, riêng trang chương bị Cloudflare khoá theo đường dẫn nên nguồn có `loginUi` **2** nút, còn `novel-sound.json` (**197** tab) là nguồn duy nhất không có domain (HTTP vòng trong máy `127.0.0.1:18921`) |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
 
-Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **67 file / 1 095 008 B** — `skill/` **27 file /
-438 797 B**, `books/` **31 file / 603 463 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
+Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **68 file / 1 115 448 B** — `skill/` **27 file /
+449 908 B**, `books/` **32 file / 612 495 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**584 868 B**, **30** phần tử) bằng
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**593 287 B**, **31** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
@@ -25,7 +25,7 @@ Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**584 
 2. Cần viết rule sâu: `skill/creation/SKILL.md`, tra `skill/creation/reference.md`, mẫu ở `skill/creation/examples.md`.
 3. Cần cài/test trên máy thật: `skill/devtools/SKILL.md` + `skill/devtools/scripts/`
    (dịch vụ web `1122`, WebSocket debug `1123`, `bridge_debug.py`, `source_roundtrip.mjs`, `ws_debug.ps1`).
-4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (30 nguồn, **1304** tab khám phá tĩnh, **916** chỗ `{{page}}` trong `exploreUrl`).
+4. Tra kho nguồn hiện có: `skill/references/09-source-inventory.md` (31 nguồn, **1314** tab khám phá tĩnh, **916** chỗ `{{page}}` trong `exploreUrl`).
 5. Bài học mới ghi vào `skill/experience.md` theo khuôn §0 — mục kế tiếp là **§38**.
 
 ## Kiểm tra

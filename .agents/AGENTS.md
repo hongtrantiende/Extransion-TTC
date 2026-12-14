@@ -46,15 +46,15 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
   docs, không đụng lane Legado nên số nguồn/tab/khối `@js:` giữ nguyên.
 - Số hiện tại (đo 14-12, sau hai lượt thêm nguồn 13-12 và 14-12; nền 09-12: đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách
   `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
-  `sayhentai` từ DB máy): `legado/` **67 file /
-  1 095 008 B**, `docs/` **8 / 193 820 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  11 538 B**, `memory/` **4 / 166 630 B**; cả repo **95 file / 56 029 429 B**
+  `sayhentai` từ DB máy): `legado/` **68 file /
+  1 115 448 B**, `docs/` **8 / 194 235 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  11 538 B**, `memory/` **4 / 171 844 B**; cả repo **96 file / 56 064 644 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
-- Nguồn hiện có: **30** book source = **1304** tab khám phá tĩnh, **916** chỗ `{{page}}` trong
-  `exploreUrl` (toàn file **943**), **306** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
+- Nguồn hiện có: **31** book source = **1314** tab khám phá tĩnh, **916** chỗ `{{page}}` trong
+  `exploreUrl` (toàn file **943**), **312** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
   (định nghĩa
   số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`). `sources.json` root
-  **584 868 B / 30 phần tử**.
+  **593 287 B / 31 phần tử**.
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -62,10 +62,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (67 file / 1 095 008 B, đo lại 14-12)
-  skill/                     27 file / 426 908 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
+legado/                      LANE 1 — nguồn Legado (68 file / 1 115 448 B, đo lại 14-12)
+  skill/                     27 file / 449 908 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
-  books/                     30 book source <slug>.json + README (576 730 B JSON)
+  books/                     31 book source <slug>.json + README (584 728 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/, phim/)
@@ -92,13 +92,13 @@ Không di chuyển `dict.zip`, `VietPhrase.txt`, `LacViet.txt`, `LuatNhan.txt`, 
 Tạo hoặc sửa nguồn sách Legado: bắt buộc đọc skill trước khi làm, không suy đoán rule từ kinh nghiệm chung.
 Skill nằm trong **một** folder `legado/skill/` (bảng phân mục: `legado/skill/README.md`):
 
-- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§39:
+- Quy trình đầy đủ một lượt làm nguồn + 11 tài liệu tham chiếu + 6 khuôn mẫu + nhật ký kinh nghiệm §1–§40:
   `legado/skill/SKILL.md` (đọc trước, nó là hub; bài học mới ghi vào `legado/skill/experience.md` theo khuôn §0).
 - Viết rule chi tiết (css/xpath/json/regex, `@`, `||`, `&&`, các mục trong "Sửa nguồn sách"):
   `legado/skill/creation/SKILL.md`, tra `reference.md`, mẫu trong `examples.md`.
 - Kết nối máy thật để push/test nguồn (Dịch vụ web HTTP `1122`, WebSocket `1123`, POST `/saveBookSource`,
   debug qua `/bookSourceDebug`): `legado/skill/devtools/SKILL.md`; script: `legado/skill/devtools/scripts/`.
-- Danh mục 30 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
+- Danh mục 31 nguồn đang có + bẫy từng nguồn: `legado/skill/references/09-source-inventory.md`.
 - Nguồn `novel-sound` là ngoại lệ duy nhất không fetch web: nó gọi HTTP API vòng trong máy `127.0.0.1:18921` của
   app khác đang chạy trên thiết bị, nên chỉ đo được trên máy thật và chỉ sống khi app kia ở tiền canh; từ khoá
   Tìm kiếm và Khám phá phải là chữ Hán nên lưu trong URL ở dạng percent-code (luật chữ cấm vẫn thoả, file 0 byte

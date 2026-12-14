@@ -31,6 +31,7 @@ Bảng này chỉ liệt kê những ca **đã xảy ra thật** trong kho 22 fi
 | `200` nhưng thân trang rỗng | Trang chỉ là vỏ, dữ liệu ở API JSON | Moi API: `lcread` dùng JSONP + `,{"charset":"gbk"}`; `webtruyenchu` gọi thẳng endpoint Next.js; `talebed` lấy `GET /api/tags` (1 000 nhãn + `count`) |
 | Chậm dần rồi lỗi sau N request | Chống tần suất | Đặt `concurrentRate` (`BookSource.kt:61`), giảm fan-out, cache theo URL (`references/04` Lớp 1) |
 | Trang trả về là ô xác minh người | **CAPTCHA** | Xem §D. Không có đường rule nào cho lớp này |
+| `403` **chỉ trên đường dẫn trang chương**, trong khi trang chủ / danh sách / mục lục / ảnh vẫn `200` (`m.baiduo.net`, 14-12) | Cloudflare đặt luật **theo path**, không chặn cả miền | Đừng đoán mirror: đếm sitemap và thử 15 kiểu URL (case này tất cả đều `404 0 B`). `@webJs:` trên máy **vẫn** nhận trang thử thách (đo `dom=43 895`, hai lượt cách nhau 1 phút) ⇒ không có đường tự động; chỉ đọc được chương khi WebView của người dùng đã vượt thử thách, nên nguồn đi theo §C2 (nút mở web trong màn Đăng nhập) và trả lời rõ khi chưa qua |
 | Nội dung về đúng **117 byte** (`lcread` chương VIP) | Khoá nội dung theo tài khoản | Đây là **chính sách của site**, không phải bug rule. Nếu site có tài khoản thì dùng đường §C2 |
 
 ## C. Ba đường còn lại khi site chặn, theo thứ tự ưu tiên

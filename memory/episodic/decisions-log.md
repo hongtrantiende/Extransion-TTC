@@ -740,3 +740,44 @@ This document records the architectural decisions made during development.
   `coverUrl` survives analysis and lands in the device log intact, and caching it under the query-less path
   makes signed-URL rotation free; (4) never trust a remembered "precedent" - reopen the file, the `ocua-vu`
   cache holds ordinary URLs.
+
+### Decision: Ship `baiduo` with three verified layers and a two-button login UI instead of faking the Cloudflare challenge
+
+- **Context**: the user asked for a source for `https://m.baiduo.net` and told me to follow the skill and rebuild it
+  properly rather than ask which way to go. The site is a server-rendered Han catalogue with no API, no embedded
+  JSON and no mirror; the bridge was alive (**338 909-342 950 B** from `GET /getBookSources`, and the same call
+  proved `/saveBookSource` is an **upsert keyed by `bookSourceUrl`**, not a full DB rewrite - the device kept **14**
+  sources).
+- **Measured facts that shaped the source**: home **75 229 B** with **77** `/story-N/` links and **6** `/kind-*/`;
+  `/story-134639/` **22 121 B** with `og:type=novel` + `og:novel:author|category|status`; `/story-N/list/` **11 251 B**
+  with **28** anchors; `/kind-ls/` reports "page 1 / 50, 19229 books"; `/kind-ls-p2/` **200 / 88 446 B** with a
+  different id set; `/hot/` **42 482 B** -> **31** books; `/hot-allvisit/` **167 067 B** -> **100**; search `Harry`
+  **16 023 B** -> **6** books while `?page=2` and `?p=2` return the **same** ids; `sitemap.xml` -> **19** children and
+  `sitemap_1.xml` **819 002 B** / **5 000** entries. Covers: `/covers/<id>.jpg` measured **9/9** ids -> `200
+  image/jpeg`, **4/9** exactly the placeholder length **10 457 B**, real art **6 166-29 624 B** starting `ffd8ff`.
+  Chapter pages are locked: `/story-134639-1.html` -> **403 / 5 269 B** with `_cf_chl_opt` `cType: 'managed'`,
+  **15** alternative URL shapes -> **404 0 B**, `?amp=1` / `?mp=1` -> 403, Googlebot **5 175 B** and Baiduspider
+  **5 239 B** -> still 403, `www` -> 403, `/wp-json` -> 404.
+- **Decision 1 - keep all three working layers, state the fourth honestly**: Explore **50** / **31** / **100** books,
+  Search **6** books and Toc **119** chapters over 2 pages plus **279** over 3 pages, **85**, **27** all measured on
+  the device with **0** exceptions; `ruleContent.content` returns a Vietnamese sentence explaining that the chapter
+  is behind the challenge instead of pretending to work.
+- **Decision 2 - `@webJs:` stays as the content rule even though it cannot pass the challenge**: the app really runs
+  it (measured **1,56 / 2,39 / 2,82 s**, never near the 10 s ceiling, **0** exceptions) and the WebView receives the
+  challenge document (`dom=4 945` first pass, `dom=43 891-43 896` later, `blk=true` both times, still blocked after a
+  minute). Rejected: `evalWebView` (loads a blank page), `java.get` (throws `HttpStatusException` 403 at 85/76/58 ms),
+  `java.ajax` (returns the "Just a mom" string in 59 ms, cookie jar stays empty `jar_m=0` / `jar_zone=0`) and any
+  fingerprint or captcha bypass, which `references/11` §D forbids.
+- **Decision 3 - `loginUrl` + `loginUi` with two buttons**: `@js:` defines `BD_browser()` / `BD_check()` and calls
+  `java.startBrowser` so the user can solve the challenge once in the app's own web view, then re-test. This is the
+  §C2 shape for sites that gate only the chapter path.
+- **Outcome**: `legado/books/baiduo.json` **7 998 B**, **25** keys, **6** JS blocks, `exploreUrl` **10** entries
+  (**8** tabs + **2** group rows), **604** bytes outside ASCII and **0** Han characters. `catalog.py build` ->
+  `sources.json` **593 287 B** / **31** elements, `validate` -> **OK: 0 errors, 0 warnings**.
+- **Reusable laws**: (1) a `<js>` block with `return` at the outer level kills the whole step with
+  `EvaluatorException: invalid return (<Unknown Source>#6)` - write the value as the last expression; (2) on the Info
+  layer `baseUrl` is the book URL (**len=34** in this case) while `result` is the HTML (**20 202** chars), so a next
+  page must be derived from `baseUrl`; (3) a list-tag selector reused on the detail page picks up the "related
+  stories" block (measured id **3177** for book **134639**); (4) a comma-joined selector is legitimate when one site
+  ships two markup families for two list kinds; (5) Cloudflare can gate by path, so measure the whole funnel before
+  concluding a domain is unreadable.

@@ -5,7 +5,7 @@ Bản đồ nhanh. Nguồn chuẩn đầy đủ: `docs/project/architecture.md`.
 ## Cấu trúc hiện tại (08-12-2026, lane extension đã gỡ hẳn, chỉ còn nguồn Legado)
 
 ```text
-Extransion-TTC/                        95 file / 56 029 429 B
+Extransion-TTC/                        96 file / 56 064 644 B
 ├── sources.json                       array 25 book source — sinh bằng catalog.py build (490 691 B)
 ├── legado/                            LANE 1: 58 file / 849 443 B
 │   ├── skill/                         MỘT folder skill Legado: 27 file / 308 739 B
@@ -60,6 +60,16 @@ sách) nên site có `/x/2/` mà `/x/1/` **404** vẫn phân trang được; và
 (**2/2** phép thử trả cùng tập id). Video đọc từ khối `<script id="videoInitialData" type="application/json">`,
 `videoSrc` trùng `epPlaySrcs[tập đang xem]`, mục lục sinh từ `data-total`. Đã đo đủ năm mốc trên máy 14-12.
 `experience.md` §38.
+
+Cập nhật 14-12-2026 (lượt sau): dựng mới `legado/books/baiduo.json` (**7 998 B**, **25** khoá, **6** khối JS, **0**
+chữ Hán trong **604** byte ngoài ASCII) cho `https://m.baiduo.net`; lane `legado/books` lên **31** nguồn,
+`sources.json` lên **31** phần tử. Hai điều mới của repo từ lượt này: `bookList` có thể là **bộ chọn gộp dấu phẩy**
+khi một site dùng hai họ markup cho hai loại danh sách (`li.rbm-booklist__item` cho thể loại, `li.rbm-lines__item`
+cho bảng xếp hạng), và `ruleContent.content` bắt đầu bằng `@webJs:` **chạy thật** trong WebView của app (**1,56-2,82
+s**, không chạm trần 10 s) nhưng không tự qua được thử thách Cloudflare `managed`. Cloudflare ở đây khoá **theo
+đường dẫn**: mọi `/story-<id>-<n>.html` trả 403 trong khi trang chủ, thể loại, bảng xếp hạng, mục lục, tìm kiếm và
+ảnh bìa vẫn `200`, nên nguồn ship ba tầng đã đo (Explore **50** / **31** / **100**, Search **6**, Toc **119** /
+**279**, bìa **9/9**) cùng `loginUrl` + `loginUi` **2** nút. `experience.md` §40.
 
 ## Luồng
 

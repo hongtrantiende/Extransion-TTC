@@ -17,17 +17,17 @@ Hai loại file backup bị `.gitignore`: `*.orig.json` và `*.V*-device-backup.
 Cách viết rule: đọc `../skill/creation/SKILL.md`. Kinh nghiệm thực chiến: `../skill/experience.md`.
 Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-source-inventory.md`.
 
-## Trạng thái hiện tại (đo 14-12-2026, sau khi dựng mới `languoduanju` — nguồn thứ **30**, video kiểu **4**, **28** tab Khám phá (33 phần tử); lượt 13-12 đổi tên + mở tab cho `banshanren` lên **41** tab (46 phần tử)
+## Trạng thái hiện tại (đo 14-12-2026, sau khi dựng mới `languoduanju` (nguồn thứ **30**) và `baiduo` (nguồn thứ **31**), video kiểu **4**, **28** tab Khám phá (33 phần tử); lượt 13-12 đổi tên + mở tab cho `banshanren` lên **41** tab (46 phần tử)
 
 | Chỉ số | Số đo |
 |---|---|
-| Nguồn hợp lệ (`catalog.py validate`) | **30**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **576 730 B** |
-| Tab khám phá cộng dồn (tab tĩnh trong file) | **1304** |
+| Nguồn hợp lệ (`catalog.py validate`) | **31**, `OK: 0 errors, 0 warning(s)` |
+| Byte JSON trong folder | **584 728 B** |
+| Tab khám phá cộng dồn (tab tĩnh trong file) | **1314** |
 | Chỗ `{{page}}` cộng dồn | **916** |
-| Khối `@js:` cộng dồn | **306** |
-| Nguồn dùng `exploreUrl` dạng mảng JSON | **24/30** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **584 868 B**, **30** phần tử |
+| Khối `@js:` cộng dồn | **312** |
+| Nguồn dùng `exploreUrl` dạng mảng JSON | **25/31** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
+| `sources.json` root | **593 287 B**, **31** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **5** (`banshanren` gia nhập 13-12), `Video 18+` **4** (`languoduanju` gia nhập 14-12),
@@ -149,6 +149,8 @@ phạm vi sửa chỉ là **đổi tên + nhóm sang Latin** cùng **mở tab Kh
 **5** rule giữ nguyên từng ký tự, trừ `nextContentUrl` được viết lại ở tầng escape ngày 14-12. `experience.md` §37.
 
 Ngày **14-12** thêm file thứ **30**: `languoduanju.json` (**18 858 B**, `bookSourceType` **4**, `customOrder` **105**, `exploreUrl` **3 652** ký tự = **33** phần tử = **28** tab + **5** hàng nhóm). Đây là nguồn đầu tiên có tab phân trang viết theo biểu thức nội tuyến `{{page==1?'':page+'/'}}`: site trả **404** cho `/x/1/` và bỏ qua `?page=`, còn biểu thức thì app chạy thật (đo qua cầu nối 14-12, tab ra **17** sách). `experience.md` §38.
+
+Ngày **14-12** thêm file thứ **31**: `baiduo.json` (**7 998 B**, **25** khoá, **6** khối JS, `exploreUrl` **10** phần tử = **8** tab + **2** hàng nhóm) cho `https://m.baiduo.net`. Đây là nguồn đầu tiên của lane ship mà tầng Nội dung **không** lấy được văn bản: Cloudflare đặt luật **theo đường dẫn** — mọi `/story-<id>-<n>.html` trả **403** với `cType: managed`, còn trang chủ, thể loại, bảng xếp hạng, mục lục và ảnh bìa vẫn mở `200`. Ba tầng còn lại đều đã đo trên máy (Explore **50** / **31** / **100** sách, Search **6** sách, Toc **119** chương / 2 trang và **279** / 3 trang rồi **85**, **27**; bìa theo id **9/9** `200 image/jpeg`), vì vậy nguồn đi theo khuôn `references/11` §C2: `loginUrl` chạy `java.startBrowser` + `loginUi` **2** nút mở web và kiểm tra lại, `ruleContent` trả câu báo tiếng Việt khi WebView chưa vượt thử thách. `experience.md` §40.
 
 **`novel-sound` là nguồn vòng trong máy đầu tiên (`127.0.0.1:18921`, 11-12 → 12-12).** Nó không có domain nào cả: `bookSourceUrl` là một cổng loopback, nên mọi khảo sát và đo đều phải chạy trên điện thoại qua cầu nối, và nó mang một **điều kiện sống** mà không nguồn nào khác có: app kia phải đang ở tiền canh. Ba chữ ký cổng đã đo: refused sau **3-12 ms** = app chưa bật; `SocketTimeoutException` lúc **4 520 ms** (timeout đặt 9 000) và **20 047 ms** (timeout đặt 40 000) = app bị Android đóng băng khi ở nền; **200** = tiền canh. Bốn đường đọc (`search/fanqie`, `books/{id}`, `books/{id}/directory`, `chapters/{item_id}`) mở cho mọi client vòng trong máy, không cần mã năng lực; mục lục trả **toàn bộ chương trong một request** (đo 1 086 / 3 268 / 4 193 / 3 680) nên `nextTocUrl` để trống; nội dung là văn bản thuần (`crypt_status=2`, `text_type=1`) nên không cần giải mã.
 

@@ -46,6 +46,12 @@ Khuôn an toàn (Feixingwen: **15** phần tử = 3 tiêu đề nhóm + 12 tab):
   11-12, cả `/danh-sach/*` lẫn `/the-loai/*`). Harness offline không bắt được ca này vì fixture chỉ có trang 1.
   Cách tìm đường thật: grep chunk JS của trang (`app/the-loai/[slug]/page-*.js`) lấy `baseURL`/`fetch` →
   `/api/lists/...?page=&size=`, `/api/categories/<slug>?page=&size=`. Tab trỏ vào API, rule explore đổi sang JSON.
+- Một site có thể dùng **hai họ markup khác nhau** cho hai loại danh sách. `m.baiduo.net` (đo 14-12) đặt thẻ sách thể
+  loại trong `li.rbm-booklist__item` nhưng đặt bảng xếp hạng trong `li.rbm-lines__item`; Jsoup nhận bộ chọn gộp dấu
+  phẩy `li.rbm-booklist__item, li.rbm-lines__item`, nên một bộ rule chạy cho cả ba tab: **50 / 31 / 100** sách.
+- Phân trang **theo đường dẫn** mà trang đầu không mang số thì viết biểu thức nội tuyến trong `exploreUrl`:
+  `https://m.baiduo.net/kind-ls{{page>1?'-p'+page:''}}/` (đo `/kind-ls-p2/` 200 / 88 446 B, 50 thẻ khác tập trang 1;
+  `?page=2` và `?p=2` trả **cùng tập id** nên bị loại).
 - **Trang 1 không có số trong đường dẫn** (`/x/` nhưng `/x/2/` tồn tại, còn `/x/1/` **404**) thì ĐỪNG bỏ tab phân
   trang: `exploreUrl` được app chạy như **JS nội tuyến**, viết `BASE + {{page==1?'':page+'/'}}` là đủ. Chứng minh
   trên máy 14-12 (`sysu.hawtpmjpx.cc`): đưa nguyên văn URL còn khối `{{...}}` vào debug Khám phá, log in ra

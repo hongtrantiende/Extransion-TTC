@@ -15,23 +15,29 @@ tab lên **46** phần tử (**41** tab + **5** hàng nhãn) theo đúng từ kh
 để `sources.json` không nhận thêm ký tự cấm. `experience.md` §37. Ngày **14-12** dựng mới `legado/books/languoduanju.json` (**18 858 B** sau lượt sửa bìa vì CDN trả ảnh mã hoá AES-128-CBC — `coverUrl` giờ tự tải byte thô bằng okhttp3 và trả `data:` URI, xem `experience.md` §39),
 `bookSourceType` **4**) cho `https://sysu.hawtpmjpx.cc`: **28** tab Khám phá + **5** hàng nhóm, danh sách SSR
 `div.llb-cell` đúng **17** thẻ/trang, phân trang theo đường dẫn viết `{{page==1?'':page+'/'}}` vì `/x/1/` trả **404**
-và `?page=` bị bỏ qua; đã đo đủ năm mốc trên máy. Lane hiện có **30** nguồn. `experience.md` §38.
+và `?page=` bị bỏ qua; đã đo đủ năm mốc trên máy. `experience.md` §38.
+Cũng ngày **14-12** dựng mới `legado/books/baiduo.json` (**7 998 B**, **25** khoá, **6** khối JS) cho
+`https://m.baiduo.net`: **8** tab Khám phá + **2** hàng nhóm dùng **hai họ markup** khác nhau, phân trang theo đường
+dẫn `{{page>1?'-p'+page:''}}`, đo máy Explore **50** / **31** / **100** sách, Search **6** sách, mục lục **119**
+chương / 2 trang và **279** / 3 trang, bìa theo id **9/9** `200 image/jpeg`. Trang chương bị Cloudflare khoá **theo
+đường dẫn** (`/story-N-M.html` → 403 `cType: managed`, **15** kiểu URL thay thế đều 404), nên tầng Nội dung trả câu
+báo tiếng Việt và nguồn ship kèm `loginUrl` + `loginUi` **2** nút. `experience.md` §40. Lane hiện có **31** nguồn.
 
 ## Cấu trúc
 
 ```text
 legado/
-  skill/                     MỘT thư mục skill Legado (27 file / 438 797 B): hub, experience.md,
+  skill/                     MỘT thư mục skill Legado (27 file / 449 908 B): hub, experience.md,
                              references/01-11, templates/, creation/, devtools/
-  books/                     30 book source <slug>.json       (576 730 B) + README
+  books/                     31 book source <slug>.json       (584 728 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
   fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
-docs/                        kien thuc du an: legado/, project/, phim/  (8 file / 193 820 B)
-memory/                      log lich su agent (4 file / 166 630 B, khong phai nguon chuan)
+docs/                        kien thuc du an: legado/, project/, phim/  (8 file / 194 235 B)
+memory/                      log lich su agent (4 file / 171 844 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 11 538 B  — tổng cả repo: 95 file / 56 029 429 B
-sources.json                 aggregate book source ở root — 30 phần tử / 584 868 B, sinh bằng `catalog.py build`
+.agents/                       2 file / 11 538 B  — tổng cả repo: 96 file / 56 064 644 B
+sources.json                 aggregate book source ở root — 31 phần tử / 593 287 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
 ```
@@ -41,10 +47,10 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Việc | Mở |
 |---|---|
 | Làm một nguồn Legado mới từ đầu | `legado/skill/SKILL.md` |
-| Tra kho nguồn đang có (30 nguồn, 1304 tab tĩnh, 916 chỗ `{{page}}` trong `exploreUrl`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
+| Tra kho nguồn đang có (31 nguồn, 1314 tab tĩnh, 916 chỗ `{{page}}` trong `exploreUrl`, bẫy từng nguồn) | `legado/skill/references/09-source-inventory.md` |
 | Tra cú pháp rule (`css`/`xpath`/`json`/`@js:`/`\|\|`/`&&`) | `legado/skill/creation/SKILL.md` |
 | Test nguồn trên máy thật qua dịch vụ web | `legado/skill/devtools/SKILL.md` |
-| Bài học các lượt trước (§1–§39) | `legado/skill/experience.md` |
+| Bài học các lượt trước (§1–§40) | `legado/skill/experience.md` |
 | Hiểu/sửa book source đang có | `docs/legado/books.md` |
 | Hiểu/sửa RSS source | `docs/legado/rss.md` |
 | Web khó: 403/challenge, TLS chết, captcha, chương VIP | `legado/skill/references/11-hard-sites.md` |

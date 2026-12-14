@@ -1,0 +1,61 @@
+{
+  "bookSourceUrl": "https://m.baiduo.net",
+  "bookSourceName": "Baiduo",
+  "bookSourceGroup": "Tiếng Trung; baiduo",
+  "bookSourceType": 0,
+  "bookSourceComment": "Baiduo (lưu trữ kiểu chỉ mục, giao diện server-render).\nSố đo ngày 14-12-2026. Trang chủ 200 / 75 229 B với 77 liên kết /story-N/; sáu mục /kind-*/ mỗi trang 50 thẻ (li.rbm-booklist__item), phân trang thật theo /kind-ls-p2/ (đo: /kind-ls-p2/ 200 / 88 446 B, 50 thẻ khác tập trang 1); /hot/ 42 482 B nhưng dùng markup li.rbm-lines__item (31 sách), /hot-allvisit/ 167 067 B với 100 thẻ chuẩn. Tìm kiếm /search?q= đo 6 kết quả cho từ Harry; ?page=2 bị bỏ qua nên không viết tham số trang.\nẢnh bìa: /covers/<id>.jpg đo 9/9 id trả 200 image/jpeg, 5 trong 9 là ảnh thật (6 166 - 16 119 B), còn lại trả đúng tệp placeholder 10 457 B; thẻ trong danh sách thường gắn noimg.jpg nên rule suy bìa theo id thay vì đọc img.\nMục lục: ul.rbm-chapters--full a[href$='.html'] + nextTocUrl theo /story-N/list-<i>/; đo trên máy 119 chương / 2 trang, 279 chương / 3 trang, 85 chương / 1 trang, 6 chương / 1 trang.\nNỘI DUNG BỊ KHOÁ: mọi /story-N-M.html trả 403 kèm trang thử thách Cloudflare (cType managed, cTplV 5), cả từ máy chủ trung gian lẫn WebView của app (đo @webJs: dom=43 895, blk=true, hai lượt cách nhau 1 phút). Không có đường dẫn thay thế: 15 kiểu URL khác đều 404, không API, không mirror (baiduo.cc trỏ sang chứng chỉ của zmhuaxia.cn). Đọc được chương khi WebView của app đã vượt thử thách, nên nguồn kèm hai nút ở màn Đăng nhập: một nút mở web, một nút kiểm tra trạng thái chặn.",
+  "bookUrlPattern": "^https?://m\\.baiduo\\.net/story-\\d+/$",
+  "customOrder": 0,
+  "customButton": false,
+  "enabled": true,
+  "enabledCookieJar": true,
+  "enabledExplore": true,
+  "eventListener": false,
+  "weight": 0,
+  "respondTime": 180000,
+  "lastUpdateTime": 1797258639386,
+  "header": "{\"User-Agent\": \"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\", \"Accept-Language\": \"zh-CN,zh;q=0.9\"}",
+  "loginUrl": "@js:\nvar BD_HOME = 'https://m.baiduo.net/';\nvar BD_TEST = 'https://m.baiduo.net/story-134639-1.html';\nfunction BD_T(s) { try { java.toast(String(s)); } catch (e) {} }\nfunction BD_browser() {\n    BD_T('Mở web, chờ qua màn kiểm tra của Cloudflare, rồi quay lại app mở lại chương.');\n    try { java.startBrowser(BD_HOME, 'Baiduo'); } catch (e) { BD_T('Không mở được web'); }\n}\nfunction BD_check() {\n    var ck = ''; try { ck = String(java.getCookie('m.baiduo.net') || ''); } catch (e) { ck = ''; }\n    var t = ''; try { t = String(java.ajax(BD_TEST) || ''); } catch (e) { t = 'loi'; }\n    var blocked = (t.indexOf('Just a moment') >= 0 || t.indexOf('cf_chl_opt') >= 0 || t == 'loi');\n    BD_T('Cookie: ' + ck.length + ' ký tự. Trang thử: ' + t.length + ' ký tự. ' + (blocked ? 'Vẫn bị chặn.' : 'Đã qua được.')));\n}\nBD_browser();",
+  "loginUi": "[{\"name\": \"cf\", \"type\": \"button\", \"viewName\": \"'Mở web để vượt kiểm tra'\", \"action\": \"BD_browser()\", \"style\": {\"layout_flexBasisPercent\": 1, \"layout_wrapBefore\": true}}, {\"name\": \"check\", \"type\": \"button\", \"viewName\": \"'Kiểm tra trang'\", \"action\": \"BD_check()\", \"style\": {\"layout_flexBasisPercent\": 1, \"layout_wrapBefore\": true}}]",
+  "searchUrl": "https://m.baiduo.net/search?q={{key}}",
+  "exploreUrl": "[{\"title\": \"THỂ LOẠI\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Lịch sử giả tưởng\", \"url\": \"https://m.baiduo.net/kind-ls{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Kỳ ảo\", \"url\": \"https://m.baiduo.net/kind-qh{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Đô thị ký sự\", \"url\": \"https://m.baiduo.net/kind-js{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Xuyên không nhanh\", \"url\": \"https://m.baiduo.net/kind-kc{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Đồng nhân\", \"url\": \"https://m.baiduo.net/kind-cy{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Thể loại khác\", \"url\": \"https://m.baiduo.net/kind-qt{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"BẢNG XẾP HẠNG\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Nóng hôm nay\", \"url\": \"https://m.baiduo.net/hot/\", \"type\": \"url\"}, {\"title\": \"Xem nhiều tất cả\", \"url\": \"https://m.baiduo.net/hot-allvisit/\", \"type\": \"url\"}]",
+  "ruleSearch": {
+    "bookList": "@css:li.rbm-booklist__item, li.rbm-lines__item",
+    "name": "@css:.rbm-cardbook__title, .rbm-line__t@text",
+    "bookUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href",
+    "author": "@css:.rbm-cardbook__meta, .rbm-line__s@text##([\\s\\S]*?)\\s*·[\\s\\S]*$##$1",
+    "kind": "@css:.rbm-cardbook__meta@text##^[^·]*·\\s*([\\s\\S]*)$##$1",
+    "intro": "@css:.rbm-cardbook__intro@text",
+    "coverUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href@js:(function(){var s=String(result||'');var m=s.match(/story-(\\d+)/);return m?'https://m.baiduo.net/covers/'+m[1]+'.jpg':'';})()",
+    "checkKeyWord": "Harry"
+  },
+  "ruleExplore": {
+    "bookList": "@css:li.rbm-booklist__item, li.rbm-lines__item",
+    "name": "@css:.rbm-cardbook__title, .rbm-line__t@text",
+    "bookUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href",
+    "author": "@css:.rbm-cardbook__meta, .rbm-line__s@text##([\\s\\S]*?)\\s*·[\\s\\S]*$##$1",
+    "kind": "@css:.rbm-cardbook__meta@text##^[^·]*·\\s*([\\s\\S]*)$##$1",
+    "intro": "@css:.rbm-cardbook__intro@text",
+    "coverUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href@js:(function(){var s=String(result||'');var m=s.match(/story-(\\d+)/);return m?'https://m.baiduo.net/covers/'+m[1]+'.jpg':'';})()"
+  },
+  "ruleBookInfo": {
+    "init": "",
+    "name": "@css:h1@text",
+    "author": "@css:meta[property='og:novel:author']@content",
+    "intro": "@css:meta[property='og:description']@content",
+    "kind": "@css:meta[property='og:novel:category']@content",
+    "lastChapter": "@css:a.rbm-chapters__link@text",
+    "coverUrl": "@css:meta[property='og:url']@content@js:(function(){var m=String(result||'').match(/story-(\\d+)/);return m?'https://m.baiduo.net/covers/'+m[1]+'.jpg':'';})()",
+    "status": "@js:(function(){var h=String(result||'');var m=h.match(/property=[\"']og:novel:status[\"'][^>]*content=[\"']([^\"']*)[\"']/);var v=m?m[1]:'';return v.indexOf('\\u5b8c\\u7ed3')>=0?'1':'0';})()",
+    "tocUrl": "@css:a.rbm-btn[href$='/list/']@href"
+  },
+  "ruleToc": {
+    "chapterList": "@css:ul.rbm-chapters--full a[href$='.html']",
+    "chapterName": "@text",
+    "chapterUrl": "@href",
+    "nextTocUrl": "@js:(function(){var u=String(baseUrl||'');var h=String(result||'');var m=u.match(/list-(\\d+)\\/$/);var n=m?(parseInt(m[1],10)+1):2;var g=h.match(/\\u7b2c\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\u9875/);if(g&&parseInt(g[1],10)>=parseInt(g[2],10))return '';return u.replace(/list(-\\d+)?\\/$/,'')+'list-'+n+'/';})()"
+  },
+  "ruleContent": {
+    "content": "@webJs:(function(){try{var d=document;var de=d.documentElement;var h=de?de.innerHTML:'';if(h.indexOf('cf_chl_opt')>=0||h.indexOf('Just a moment')>=0){return 'Baiduo: Cloudflare đang chặn trang này. Mở nguồn, vào Đăng nhập, bấm nút Mở web, vượt qua màn kiểm tra rồi mở lại chương.';}var s=['.rbm-content','.rbm-bookcontent','#content','.readbox','.chapter-content','article','main'];var best='';for(var i=0;i<s.length;i++){var e=d.querySelector(s[i]);if(e){var t=e.innerText||'';if(t.length>best.length)best=t;}}if(!best&&d.body){best=d.body.innerText||'';}return best;}catch(e){return '';}})()"
+  }
+}

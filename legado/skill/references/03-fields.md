@@ -141,6 +141,11 @@ trang web **hoặc** một khối JS thuần định nghĩa các hàm mà app g�
     chung** vì cùng host — tức người dùng không phải đăng nhập lại. Điều kiện: mọi URL trong rule phải là tuyệt đối
     (hoặc tự dựng từ `loginInfoMap`), vì `bookSourceUrl` không còn là gốc để phân giải tương đối nữa.
 
+12. **Không dùng lại selector của danh sách ở `ruleBookInfo`.** Trang chi tiết của `m.baiduo.net` (đo 14-12) cũng chứa
+    đúng bộ lớp `rbm-cardbook` / `rbm-line` cho khối "truyện liên quan", nên `coverUrl` copy nguyên từ Khám phá trả ảnh
+    của cuốn khác (đo: id `3177` trong khi sách đang mở là `134639`). Ở tầng Info phải neo vào `meta[property='og:url']`
+    rồi suy tiếp (đo lại ra `134639.jpg`, khớp trên hai sách khác nhau).
+
 **Chức năng có thật trong `java` / `source` (đo `typeof` trên máy, 08-12):**
 `java`: `ajax, get, post, put, getCookie, log, toast, longToast, notify, readFile, startBrowser,
 getVerificationCode, …`. **Không có**: `clearCookie`, `refreshExplore`, `refreshContent`, `refreshBookInfo`,

@@ -8,19 +8,19 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 
 | Chỉ số | Số đo |
 |---|---|
-| Book source hợp lệ | **30** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **576 730 B** |
-| Aggregate `sources.json` (root) | **584 868 B**, **30** phần tử |
+| Book source hợp lệ | **31** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
+| Byte JSON `legado/books/*.json` | **584 728 B** |
+| Aggregate `sources.json` (root) | **593 287 B**, **31** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
-| Tab khám phá cộng dồn (tĩnh trong file) | **1304** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
+| Tab khám phá cộng dồn (tĩnh trong file) | **1314** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **916** (toàn bộ file JSON: **943**) |
-| Khối `@js:` | **306** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **289**) |
-| Nguồn dùng `exploreUrl` mảng JSON | **24/30** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
+| Khối `@js:` | **312** (đếm cả chuỗi `@js:` lẫn thẻ `<js>` trong mọi chuỗi của file; đếm riêng `@js:` thì ra **295**) |
+| Nguồn dùng `exploreUrl` mảng JSON | **25/31** (ba nguồn dùng chuỗi `Tên::URL`: `damconuong`, `wikicv`, `sayhentai`; ba nguồn chuyển sang `@js:`: `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn`) |
 
 Bảng chi tiết từng nguồn (domain, số tab, `customOrder`, cái bẫy của nó):
 `legado/skill/references/09-source-inventory.md`.
 
-Số **1304** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
+Số **1314** là tab tĩnh đếm trong file. Hai nguồn không còn tab tĩnh: `alicesw-com` (khối `@js:` dựng **50** tab
 từ API — danh mục, bảng xếp hạng, nhãn tự chọn) và `sang-tac-viet` (khối `@js:` dựng **67-68** tab = **66** tab cũ
 chuyển nguyên khối vào mảng `STATIC` bên trong JS, cộng **1** chip trạng thái khi chưa đăng nhập, **2** chip khi đã
 đăng nhập). Với hai nguồn này,
@@ -71,7 +71,10 @@ trước nhưng **chưa từng có file trong repo** — lane có **26** nguồn
 `banshanren.json` từ DB máy (**6 774 B** kéo về -> **13 564 B** sau khi đổi tên/nhóm và mở tab, **13 568 B**
 sau cú sửa escape ngày **14-12**) — lane có **29** nguồn, JSON **557 868 B**. Ngày **14-12** dựng mới
 `languoduanju.json` (**18 858 B**, `bookSourceType` **4**, **28** tab Khám phá + **5** hàng nhóm) — lane có **30**
-nguồn, JSON **576 730 B**.
+nguồn, JSON **576 730 B**. Cũng ngày **14-12** dựng thêm `baiduo.json` (**7 998 B**, **25** khoá, **6** khối JS,
+**8** tab Khám phá + **2** hàng nhóm) cho `https://m.baiduo.net` — lane có **31** nguồn, JSON **584 728 B**. Ba tầng
+danh sách / thông tin / mục lục đã đo trên máy; trang chương thì Cloudflare trả 403 kèm thử thách nên nguồn kèm hai
+nút mở web và kiểm tra ở màn Đăng nhập.
 
 ## Hợp đồng dữ liệu
 
@@ -887,7 +890,7 @@ chữ Hán (bốn từ khoá ASCII `GV`, `BL`, `18`, `520` trả **0** thẻ). `
 `sources.json` ở root là **array** các object source active, build từ `legado/books/*.json`:
 
 ```bash
-python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 30 book sources"
+python3 scripts/catalog.py build      # ghi sources.json, in ra "built ... with 31 book sources"
 python3 scripts/catalog.py validate   # kiểm book source + RSS source + aggregate
 ```
 

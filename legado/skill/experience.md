@@ -5,7 +5,7 @@ Tài liệu này ghi lại **bài học thật** lúc làm nguồn, bổ sung ch
 ## 0. Cách ghi file này — đọc trước khi thêm mục mới
 
 Đây là **nhật ký kinh nghiệm** của folder `legado-source-kit`. Mỗi lần làm nguồn mà lộ ra điều chưa biết thì
-**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§38**), tên mục nêu thẳng bài học, kèm ngày đo.
+**thêm một mục ở cuối file**, đánh số tiếp theo (mục kế tiếp là **§41**), tên mục nêu thẳng bài học, kèm ngày đo.
 Khác biệt với phần còn lại của folder: `references/` chứa **luật tái sử dụng được**, còn file này chứa **vì sao có
 luật đó** — triệu chứng, số đo, và cả đường vòng đã lãng phí để lần sau không thử lại.
 
@@ -25,7 +25,7 @@ Quy ước cứng:
 - Không dán cả trang HTML vào file này — HTML đã có fixture, file chỉ giữ số đo và kết luận.
 - Không chữ Hán/Nhật/Hàn, không emoji, không ký tự vô hình trong dòng thêm mới (quét `git diff -U0`, xem `references/08`).
 
-## 0.1. Mục lục nhanh (§1–§39)
+## 0.1. Mục lục nhanh (§1–§40)
 
 | Mục | Bài học | Đã chắt vào |
 |---|---|---|
@@ -66,6 +66,7 @@ Quy ước cứng:
 | 37 | Nguồn đã cài sẵn trong app thì sửa từ bản `GET /getBookSource?url=`, không dựng lại rule; từ khoá lọc phải lấy từ HTML của chính trang và phải đo từng tab: `order` lạ âm thầm rơi về mặc định (13/13), `/rank/` bỏ qua `page` nên tab xếp hạng để URL tĩnh, `genre=23` chỉ 10 sách vẫn là tab thật (`banshanren.org`) | `references/05`, `references/06`, `references/09` |
 | 38 | `exploreUrl` chạy được JS nội tuyến: trang có `/2/` mà `/1/` bị 404 thì dùng `{{page==1?'':page+'/'}}`, cầu nối xác nhận app fetch URL ĐÃ đánh giá; `?page=` có thể bị bỏ qua hoàn toàn (2/2 phép thử trả cùng tập id); trang chỉ có `ld+json ItemList` mà không có thẻ nào trong thân (`/ranking/` 0 the) thì không ăn chung bộ rule; blob `videoInitialData` có `videoSrc` trùng `epPlaySrcs[tap hien hanh]` (`sysu.hawtpmjpx.cc`) | `references/02`, `references/05`, `references/09` |
 | 39 | Ảnh bìa bị CDN mã hoá AES bằng khoá tĩnh — `data:` URI sinh trong rule, và okhttp3 là cửa duy nhất
+| 40 | Cloudflare khoá **theo đường dẫn**: `m.baiduo.net` mở toàn bộ danh sách + mục lục + bìa nhưng mọi `/story-N-M.html` trả 403 `cType: managed`; `@webJs:` chạy thật trong WebView của app (1,56-2,82 s, không chạm trần 10 s) mà vẫn nhận trang thử thách ⇒ ship ba tầng đã đo + hai nút mở web/kiểm tra; kèm `return` ngoài cùng trong `<js>` làm chết cả bước (`invalid return #6`) | `references/01`, `references/03`, `references/05`, `references/09`, `references/11` |
      lấy byte thô trên máy (`sysu.hawtpmjpx.cc`) | `references/03` §H mục 12, `references/04` Lớp 8, `references/05` mục E |
 
 ## 1. Quy trình làm việc hiệu quả (vòng lặp test–sửa)
@@ -1883,3 +1884,44 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Chắt sang đâu:** cửa byte-thô và luật okhttp3 vào `references/03-fields.md`; khuôn "ảnh mã hoá AES tĩnh → data URI"
   vào `references/04-anti-scraping.md`; việc coverUrl dạng `data:` dùng được ở Khám phá vào `references/05-explore-search.md`;
   hồ sơ nguồn ở `references/09-source-inventory.md`, `docs/legado/books.md`, `legado/books/README.md`.
+
+## 40. Cloudflare khoá **theo đường dẫn**: danh sách, mục lục và ảnh bìa mở hoàn toàn, chỉ trang chương trả 403 — `@webJs:` chạy được nhưng không tự qua thử thách (case `m.baiduo.net`, 14-12-2026)
+
+- **Trigger:** user bảo kiểm tra cầu nối rồi làm nguồn `https://m.baiduo.net`. Site chữ Hán, SSR, không API, không JSON nhúng.
+- **Khảo sát bằng số, không phỏng đoán:** trang chủ 200 / 75 229 B với **77** liên kết `/story-N/`, **6** mục `/kind-*/`,
+  `/hot/`, `/search.html?q=`; `sitemap.xml` 200 / 4 622 B trỏ 19 sitemap con, `sitemap_1.xml` 819 002 B chứa **5 000**
+  mục `/story-<id>/` nên id là số liền. Trang sách 200 / 22 121 B có `og:type=novel` + `og:novel:author|category|status`;
+  mục lục `/story-N/list/` 200 / 11 251 B với **28** neo chương; `/kind-ls/` 88 616 B in rõ dòng phân trang mà HTML
+  để nguyên chữ Hán, dịch ra là "trang 1 / 50 · tổng 19 229 sách" — luật repo cấm chép chữ Hán vào tài liệu.
+- **Chặn đúng một lớp path:** `/story-134639-1.html` trả 403 / 5 269 B, thân trang có `_cf_chl_opt` với
+  `cType: 'managed'`, `cTplV: 5`. Đã đo để loại đường vòng: 15 kiểu URL thay thế (`/story-134639-1/`, `/read-…`,
+  `/chapter-…`, `/story/…`, `/134639-1.html`, `wap/`, `m/`, `/list/1/`) đều **404 0 B**; `?amp=1` vẫn 403;
+  UA Googlebot (5 175 B) và Baiduspider (5 239 B) vẫn 403; `www.baiduo.net` 403, `baiduo.net` 301 về www;
+  `/wp-json` 404; không có mirror (`baiduo.cc` bắt tay TLS nhưng chứng chỉ `CN=zmhuaxia.cn`). Ngược lại
+  `/list-2/` và `/list-3/` vẫn **200** (27 027 B, 22 589 B) và `/covers/<id>.jpg` vẫn **200** — luật chỉ áp cho
+  đuôi `.html` của chương.
+- **Đo trên máy qua cầu nối** (`enabledCookieJar: true`): `java.get(chapter, …)` ném `HttpStatusException` **403** ở
+  **85 ms / 76 ms / 58 ms** cho ba biến thể header; `java.ajax(chapter)` không ném lỗi mà trả chuỗi mở đầu
+  `<!DOCTYPE html>… Just a mom` sau **59 ms**; cookie jar đo `jar_m=0` và `jar_zone=0` — app chưa từng có `cf_clearance`.
+- **Phép quyết định — `Mode.WebJs`:** đặt `ruleContent.content = "@webJs:…"`, app **nạp đúng URL chương** vào WebView
+  thật và JS của rule chạy thật: bốn chương trả chuỗi sau **1,56 s / 2,39 s / 2,82 s**, **không** chạm trần 10 s.
+  Nhưng nội dung nhận về vẫn là trang thử thách (`dom=4 945` lượt đầu, `dom=43 895` lượt sau, `blk=true`), chạy lại sau
+  **1 phút** vẫn `blk=true` ⇒ WebView bị chặn ngay lần đầu và không tự giải được managed challenge. `java.evalWebView`
+  đã bị loại từ trước vì nạp trang trắng (§E của `references/01`).
+- **Việc hợp lệ còn lại:** `references/11` §D cấm giả dấu vân tay TLS và tự bấm ô xác minh; §C2 cho phép dựa vào
+  **phiên của chính người dùng**, nên nguồn ship `loginUrl` + hai nút `loginUi` ("Mở web để vượt kiểm tra",
+  "Kiểm tra trang") và `ruleContent` trả một câu tiếng Việt rõ ràng thay vì rác HTML. Ba tầng đầu vẫn dựng đủ và đã
+  đo trên máy: Khám phá **50 / 31 / 100** sách, Tìm kiếm **6** sách, Mục lục **119** chương / 2 trang và **279**
+  chương / 3 trang, bìa đúng id trên cả năm mốc.
+- **Ba phát hiện engine rút ra cho mọi nguồn** (đã chép sang `references/01` và `references/03`):
+  1. Khối `<js>` **không** chấp nhận `return` ở cấp ngoài cùng — Rhino báo `EvaluatorException: invalid return
+     (<Unknown Source>#6)` và cả bước mục lục chết theo dù `chapterList` đã đúng; khuôn an toàn là
+     `@js:(function(){…})()`.
+  2. Trong `ruleBookInfo`, khi rule bắt đầu bằng `@js:` thì `baseUrl` là **URL sách** (đo `len=34`) còn `result` là
+     **toàn văn HTML** (đo `20 202` ký tự).
+  3. Selector của danh sách **không** dùng lại được ở trang chi tiết: cùng bộ chọn thẻ trên `m.baiduo.net` trả bìa
+     của truyện khác (đo id `3177` cho sách `134639`) vì trang chi tiết cũng có khối "truyện liên quan".
+- **Số đo tệp:** `legado/books/baiduo.json` **7 998 B**, **25** khoá, **6** khối JS, **10** phần tử `exploreUrl`
+  (**8** tab + **2** hàng nhóm), **604** byte ngoài ASCII (toàn dấu tiếng Việt, **0** chữ Hán). Ảnh bìa suy theo id đo
+  **9/9** trả `200 image/jpeg`; **4/9** dài đúng bằng tệp placeholder **10 457 B** — site tự phát ảnh mặc định nên
+  không có trường hợp 404.

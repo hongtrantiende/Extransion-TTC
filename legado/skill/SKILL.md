@@ -101,10 +101,10 @@ Mỗi mã phải kèm **tên trường rule** (`ruleToc.chapterList`) và **biê
 - Upstream `HapeLee/legado-with-MD3`: `compare/d0ea4ebea...main` = **ahead 0 / behind 0** (số cũ, chưa fetch lại 09-12).
 - Folder này (bản sao đã gộp **một** chỗ): **27** file = 1 hub + **11** references + **6** templates + 1 nhật ký
   kinh nghiệm + `creation/` **3** + `devtools/` **4** + 1 `README.md` (đo `os.walk`, 06-12-2026).
-- `experience.md`: **220 756 B**, **39** heading (`## 0`, `## 0.1`, `## 1`…`## 39`, không có §20–§21) — mục kế
-tiếp là **§40**, ghi theo khuôn §0.
-- Tổng byte folder: **438 797 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
-  **417 801 B** / **23** file; `references/` **11** file = 131 316 B (đo 14-12 bằng tổng `stat -c %s`
+- `experience.md`: **226 258 B**, **40** heading (`## 0`, `## 0.1`, `## 1`…`## 40`, không có §20–§21) — mục kế
+tiếp là **§41**, ghi theo khuôn §0.
+- Tổng byte folder: **449 908 B** / **27** file; riêng phần kit (hub + references + templates + nhật ký)
+  **428 912 B** / **23** file; `references/` **11** file = 135 323 B (đo 14-12 bằng tổng `stat -c %s`
   từng tệp; hai số đầu làm tròn vì các số tự tham chiếu đổi mỗi lần sửa tệp).
 - Bản gốc `hongtrantiende/novela-md3` (`.qoder/skills/legado-source-kit`): lượt 05-12 đo **20** file / **155 780 B**,
   lượt sync 09-12 đo **19** file / **~174 600 B** — lệch vì repo gốc đã tự sửa giữa hai lượt đo. Phần lệch của bản
@@ -118,7 +118,7 @@ tiếp là **§40**, ghi theo khuôn §0.
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **30** JSON / **576 730 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **31** JSON / **584 728 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
 - Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
   **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,
@@ -160,3 +160,16 @@ tiếp là **§40**, ghi theo khuôn §0.
   de trong de `sources.json` khong nhan them ky tu cam. Cung luot, `banshanren` doi **4** chu Han
   trong `nextContentUrl` sang escape Unicode cua chinh regex JS - luat moi o `references/08-repo-rules.md` muc A.
   `experience.md` **§38**.
+- Lượt 14-12-2026 dựng mới `baiduo` (`https://m.baiduo.net`, tệp thứ **31**, **7 998 B**, **25** khoá, **6** khối JS):
+  site SSR chữ Hán, không API, không JSON nhúng, không mirror. Một nguồn phải ôm **hai họ markup** cho hai loại danh
+  sách nên `bookList` là bộ chọn gộp dấu phẩy `li.rbm-booklist__item, li.rbm-lines__item`; phân trang Khám phá đi theo
+  **đường dẫn** `{{page>1?'-p'+page:''}}` vì `?page=` và `?p=` đo ra **cùng 6 id** với trang 1. Ảnh bìa suy theo id —
+  `/covers/<id>.jpg` đo **9/9** `200 image/jpeg`, **4/9** dài đúng bằng placeholder **10 457 B**. Đo máy: Explore
+  **50** / **31** / **100** sách, Search `Harry` **6** sách, Info -> Toc **119** chương / 2 trang và **279** / 3 trang,
+  thêm **85** và **27**, **0** exception. **Trang chương bị Cloudflare khoá theo đường dẫn**: `/story-N-M.html` trả 403
+  `cType: managed`, **15** kiểu URL khác đều 404, UA Googlebot và Baiduspider vẫn 403 — `@webJs:` chạy thật trong
+  WebView của app (**1,56-2,82 s**, không chạm trần 10 s) nhưng vẫn nhận trang thử thách (**dom=43 895**), nên nguồn
+  ship ba tầng đã đo cộng `loginUrl` + `loginUi` **2** nút (mở web, kiểm tra lại) và `ruleContent` trả câu báo tiếng
+  Việt khi chưa qua thử thách. Hai phát hiện engine: `<js>` có `return` ở cấp ngoài cùng làm chết cả bước
+  (`invalid return #6`), và selector danh sách dùng lại ở trang chi tiết bắt nhầm khối truyện liên quan.
+  `experience.md` **§40**.
