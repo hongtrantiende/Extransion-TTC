@@ -86,7 +86,7 @@ Bảng đối chiếu khi gặp đường dẫn gốc trong chữ:
 | `.qoder/skills/legado-source-kit/` | `legado/skill/` (hub, `experience.md`, `references/`, `templates/`) |
 | `.qoder/skills/legado-source-creation/` | `legado/skill/creation/` |
 | `.qoder/skills/legado-source-devtools/` | `legado/skill/devtools/` |
-| `.qoder/sources/*.json` (book source) | `legado/books/` — **31** JSON / 584 728 B |
+| `.qoder/sources/*.json` (book source) | `legado/books/` — **31** JSON / 581 701 B |
 | `.qoder/sources/*rss*.json`, `sources.json` | `legado/rss/` — **2** JSON + aggregate (4 file / 40 282 B) |
 | `.qoder/sources/fixtures/<nguon>/` | `legado/fixtures/<nguon>/` — **4** file / 7 830 B |
 | `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md`, `api.md`, `app/src/...` | **không copy sang đây** — đọc bản gốc trên GitHub |

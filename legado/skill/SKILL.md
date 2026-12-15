@@ -118,7 +118,7 @@ tiếp là **§41**, ghi theo khuôn §0.
 - Fixture cầu nối: `legado/fixtures/<nguon>/2026-12-09-bridge.json` — **4** nguồn `wikicv`, `lcread`, `hentaiz`,
   `damconuong` (**7 830 B**), chép từ `.qoder/sources/fixtures/` của repo gốc. Đây là kết quả đo thật trên điện
   thoại (số sách, số chương, thời gian, độ lệch tệp ↔ DB) để lượt sau đối chiếu **không cần bật cầu nối**.
-- Lane nguồn của repo này: `legado/books` **31** JSON / **584 728 B**, `legado/rss` **2** JSON / **18 948 B**;
+- Lane nguồn của repo này: `legado/books` **31** JSON / **581 701 B**, `legado/rss` **2** JSON / **18 948 B**;
   chi tiết và bẫy từng nguồn ở `references/09-source-inventory.md`.
 - Lượt 11-12-2026 dựng mới `truyendich` (`https://truyendich.me`, tệp thứ **27**): tìm kiếm HTML SSR, Khám phá
   **buộc** chạy API JSON vì trang HTML bỏ qua `?page`, mục lục fan-out `/api/novels/<slug>/chapters?size=200`,

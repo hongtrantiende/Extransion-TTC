@@ -8,7 +8,7 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 | Đường dẫn | Vai trò |
 |---|---|
 | `skill/` | **một** thư mục skill duy nhất, gộp từ 3 skill cũ: hub `SKILL.md`, `experience.md` (§1–§40), `references/01`–`11`, `templates/` (6), `creation/` (3), `devtools/` (4) |
-| `books/` | mỗi book source một file `<slug>.json` — hiện có **31** nguồn, **584 728 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**18 858 B**)
+| `books/` | mỗi book source một file `<slug>.json` — hiện có **31** nguồn, **581 701 B** JSON; `banshanren.json` (**13 568 B**) mới gương từ DB máy ngày 13-12 và **41** tab Khám phá, `languoduanju.json` (**18 858 B**)
   là nguồn video `bookSourceType` **4** dựng mới ngày 14-12 với **28** tab, `baiduo.json` (**7 998 B**) cũng dựng mới ngày 14-12 cho `https://m.baiduo.net` với **8** tab Khám phá + **2** hàng nhóm — ba tầng danh sách/mục lục/bìa đo thật đủ, riêng trang chương bị Cloudflare khoá theo đường dẫn nên nguồn có `loginUi` **2** nút, còn `novel-sound.json` (**197** tab) là nguồn duy nhất không có domain (HTTP vòng trong máy `127.0.0.1:18921`) |
 | `rss/` | mỗi RSS source một file `<slug>.json` (**2**) + aggregate `rss/sources.json` (**19 177 B**) |
 | `fixtures/` | **4** file / **7 830 B** — kết quả đo thật trên điện thoại qua cầu nối 09-12 (`wikicv`, `lcread`, `hentaiz`, `damconuong`), khuôn ở `skill/references/06-device-bridge.md` §F |
@@ -16,7 +16,7 @@ source. Đây cũng là hai lane dữ liệu duy nhất của repo.
 Số đo cả lane (tính cả `README.md`, `git ls-files` + `wc -c`, 14-12-2026): **68 file / 1 115 448 B** — `skill/` **27 file /
 450 330 B**, `books/` **32 file / 612 495 B**, `rss/` **4 file / 40 282 B**, `fixtures/` **4 file / 7 830 B**,
 `README.md` ở đây.
-Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**593 287 B**, **31** phần tử) bằng
+Aggregate của book source sinh ra ở **root repo**: `../sources.json` (**590 260 B**, **31** phần tử) bằng
 `python3 ../scripts/catalog.py build`. Tài liệu chữ viết cho lane này: `../docs/legado/books.md`, `../docs/legado/rss.md`.
 
 ## Vào nghề
@@ -52,7 +52,7 @@ OK: 0 errors, 0 warning(s)
 `.qoder/skills/...`, `.qoder/sources/...`, `docs/dev/operating-knowledge.md`, `docs/dev/source-knowledge.md` —
 **những đường dẫn đó thuộc repo kia**, không tồn tại ở repo này. Ba file `books/` **không** còn là bản sao nguyên
 trạng: `alicesw-com.json` là mirror bản **đang chạy trên điện thoại** sau khi Việt hoá (08-12, không có bản gốc trong
-`novela-md3`), `sang-tac-viet.json` là gương DB máy (base IP + form đăng nhập + chip + cache từ điển), và
+`novela-md3`), `sang-tac-viet.json` là gương DB máy (base IP + form đăng nhập + chip; đã bỏ cache từ điển `namesys.php` ngày 15-12), và
 `sang-tac-viet-cn.json` là bản tách chữ Hán sinh ngày 08-12.
 Số còn lại (`metruyenaudio`, `tutienhoi`, `hongguoduanju`, `twkan`) do repo này tự dựng hoặc thêm Khám phá, xem bảng
 ngoại lệ ở `books/README.md`.

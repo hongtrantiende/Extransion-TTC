@@ -1928,3 +1928,36 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Hai chỗ chưa đo:** biểu thức `{{page>1?'-p'+page:''}}` mới xác nhận trong sandbox (đo `/kind-ls-p2/` **200** /
   **88 446 B**, tập id khác trang 1), **chưa đo** app vuốt ra trang 2 thật; và **chưa đo** container văn bản thật của
   trang chương vì chưa lần nào lấy được trang không bị thử thách — rule nội dung vì thế chỉ chắc chắn ở nhánh báo lỗi.
+
+## 41. Từ điển tên do người dùng đăng đè tên gốc: chương 325 ra "Kagami" thay vì "Tần Thắng" (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng báo "nội dung chương không khớp" ở bộ trong tủ sách của nguồn Sáng Tác Việt (bản Việt),
+  chương 325; kèm hai ảnh: web hiện "Tần Thắng", app hiện "Kagami". Sách trong tủ `1046194994` (host `qidian`), mục
+  lục **1 018** chương, mục index **330** là chương này, `cid` **878981659**.
+- **Đo trên máy qua cầu nối:** `get` trang chương với `sajax=readchapter` trả JSON có các khoá `code,bookname,
+  chaptername,data,next,bookid,bookhost,owner,prev,defaultname,via_tl,origin`; `defaultname` dài **0** (site không
+  dùng từ điển máy chủ), `data` **94 318** ký tự, **0** lần xuất hiện chuỗi "Kagami" hay "Tần Thắng" trong thô; tên
+  nằm ở hai thẻ liền nhau cho từng chữ Hán, chữ thứ nhất `p='nr'` nội dung "Tần", chữ thứ hai `p='v'` nội dung
+  "thắng".
+- **Nguồn của "Kagami":** `GET /namesys.php?host=qidian&book=1046194994` trả **630 912 B**, **50** hàng, trong đó
+  **38** dòng gán cùng tên gốc chữ Hán: **23** dòng "Tần Thắng", **14** dòng "Kagami", **1** dòng "Hữu Hoàng".
+  Hàng đầu (cột đầu `1001`, cột cuối `23583`, ngày `2026-12-15 15:29:13`) chính là "Kagami". Đây là danh sách từ
+  điển người dùng tự đăng; web **không** tự áp danh sách này — nút "Tải name" mới tải, còn mặc định trang dùng
+  `hanviet.js` cộng nội dung đã dịch sẵn trong thẻ.
+- **Lỗi trong rule:** khối `ruleContent` của `legado/books/sang-tac-viet.json` tự lấy hàng đầu `namesys.php` (hoặc
+  bản cache `ns_<host>_<bookid>` trong `loginInfoMap`), ghép dọc các thẻ liền nhau thành khoá hai chữ rồi thay nội
+  dung thẻ bằng từ điển đó; hàng đầu ngày 15-12 có "Kagami" nên mọi chỗ hai thẻ tên bị thay thành "Kagami". Bản
+  chữ Hán `sang-tac-viet-cn.json` không gọi `namesys.php` nên chỉ bản Việt bị.
+- **Sửa:** bỏ hẳn khối từ điển trong `ruleContent.content` của bản Việt: không gọi `namesys.php`, không đọc/ghi cache
+  `ns_...`, không thay thẻ `<i>` — giữ nguyên nội dung thẻ do máy chủ trả, đúng như trang web mặc định. `ruleContent`
+  **11 997 → 9 058** ký tự (-**2 939**); file **38 024 → 34 997 B** (-**3 027**); `sources.json` **593 287 → 590 260 B**;
+  `legado/books/*.json` **584 728 → 581 701 B**; `legado/` **1 115 870 → 1 112 843 B**; toàn repo **56 065 066 →
+  56 059 012 B**. **24** khoá, `exploreUrl` **9 201**, `loginUi` **596**, `loginUrl` **5 734** giữ nguyên.
+- **Đo lại trên máy sau `POST /saveBookSource` (`--save`):** cùng chương, nội dung **12 659 → 12 752** ký tự, **30**
+  lần "Kagami" còn **0**, thay bằng **30** lần "Tần thắng" (web hiện "Tần Thắng" viết hoa chữ thứ hai do JS trang
+  xử lý tên riêng; app để nguyên văn máy chủ trả nên chữ thứ hai viết thường — cùng tên, không còn khác tên),
+  chữ Hán **0**.
+- **Bẫy công cụ:** `bridge_debug.py --src <file> KEY` **không** ghi nguồn lên máy nếu thiếu `--save`; lần đo đầu
+  không có `--save` vẫn chạy bản cũ trong DB và vẫn ra "Kagami" — dễ tưởng sửa sai. Luôn thêm `--save` rồi mới đo.
+- **Chắt sang đâu:** `docs/legado/books.md` (lượt v8), `references/09-source-inventory.md`, `legado/README.md`,
+  `legado/books/README.md`.

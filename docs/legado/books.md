@@ -9,8 +9,8 @@ Lane `legado/` được dựng lại **toàn bộ** từ bản đã kiểm chứ
 | Chỉ số | Số đo |
 |---|---|
 | Book source hợp lệ | **31** (`catalog.py validate` → `OK: 0 errors, 0 warning(s)`) |
-| Byte JSON `legado/books/*.json` | **584 728 B** |
-| Aggregate `sources.json` (root) | **593 287 B**, **31** phần tử |
+| Byte JSON `legado/books/*.json` | **581 701 B** |
+| Aggregate `sources.json` (root) | **590 260 B**, **31** phần tử |
 | RSS source | **2** (+ aggregate 19 177 B) |
 | Tab khám phá cộng dồn (tĩnh trong file) | **1314** (đếm phần tử mảng `exploreUrl`; nguồn dùng chuỗi thì đếm mục tách theo dòng và `&&`) |
 | Chỗ `{{page}}` trong `exploreUrl` | **916** (toàn bộ file JSON: **943**) |
@@ -500,7 +500,8 @@ Vì cookie jar lưu theo **host** chứ không theo nguồn, nên hai nguồn ch
   chữ Hán trong văn bản thô (`CJKR`), >20% là đánh dấu miền đó vào `_bad` rồi thử miền kế tiếp; hết miền thì giữ kết
   quả ít chữ Hán nhất (`_best`) thay vì báo lỗi, nên truyện chưa dịch vẫn đọc được.
 - **Bản Hán** giữ nguyên nhánh `transmode=chinese` (WebView + header) và **bỏ khối lấy từ điển** vì bản gốc không áp
-  từ điển — `ruleContent` ngắn hơn bản Việt **1 567** ký tự.
+  từ điển. (Lượt v8 ngày 15-12 bản Việt cũng bỏ khối này: hiện `ruleContent` bản Việt **9 058** ký tự, bản Hán
+  **10 430** ký tự — bản Hán lớn hơn **1 372** do còn bước ghép thẻ lấy chữ Hán.)
 
 Chạy thật trên máy (probe `/tmp/stv_p34.json` = bản Việt, `/tmp/stv_p42.json` = bản Việt ép trục IP nhiễm trước,
 `/tmp/stv_p35.json` + `/tmp/stv_p43.json` = bản Hán):
@@ -637,6 +638,18 @@ Cũng đo được ở lượt này: `http://14.225.254.182/zh` hiện trả **4
 **14.225.254.182**. Hai nguồn vẫn chạy vì `/zh` xuất hiện đúng **1** lần trong toàn bộ JSON chữ Hán — ở
 `bookSourceUrl`: nó là mốc để Legado tách hàng DB chứ không phải URL mà rule nào gọi. Hệ quả: **đừng** lấy
 `bookSourceUrl` của hai nguồn này làm URL kiểm tra.
+
+### Lượt v8 (15-12): bỏ từ điển `namesys.php` của bản Việt vì chương 325 ra tên "Kagami"
+
+Người dùng báo chương 325 ở sách `1046194994` trong tủ sách không khớp: web hiện "Tần Thắng", app hiện "Kagami".
+Đo trên máy: `readchapter` JSON có `defaultname` dài **0**, thân `data` **94 318** ký tự với tên tách hai thẻ
+"Tần" cộng "thắng"; còn `namesys.php` trả **630 912 B** / **50** hàng, hàng đầu (ngày `2026-12-15 15:29:13`) gán tên
+gốc thành "Kagami"; trong **38** dòng cùng tên có **23** "Tần Thắng" / **14** "Kagami" / **1** "Hữu Hoàng". Web
+không tự áp danh sách người dùng đăng; rule Việt lấy hàng đầu và thay hai thẻ tên nên ra "Kagami". Sửa: bỏ khối từ
+điển (`namesys.php`, cache `ns_...`, thay thẻ `<i>`) khỏi `ruleContent` của `sang-tac-viet.json`; `ruleContent`
+**11 997 → 9 058** ký tự, file **38 024 → 34 997 B**, `sources.json` **593 287 → 590 260 B**, `legado/books/*.json`
+**584 728 → 581 701 B**. Đo lại qua cầu nối sau `--save`: "Kagami" **30 → 0**, thay bằng **30** lần "Tần thắng",
+chữ Hán **0**; chi tiết `experience.md` §41.
 
 ## Mirror nguồn đã chạy trên máy nhưng thiếu trong repo (`sayhentai`, 09-12)
 

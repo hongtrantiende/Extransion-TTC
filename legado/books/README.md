@@ -22,12 +22,12 @@ Kiểm kê đầy đủ kèm số đo từng nguồn: `../skill/references/09-so
 | Chỉ số | Số đo |
 |---|---|
 | Nguồn hợp lệ (`catalog.py validate`) | **31**, `OK: 0 errors, 0 warning(s)` |
-| Byte JSON trong folder | **584 728 B** |
+| Byte JSON trong folder | **581 701 B** |
 | Tab khám phá cộng dồn (tab tĩnh trong file) | **1314** |
 | Chỗ `{{page}}` cộng dồn | **916** |
 | Khối `@js:` cộng dồn | **312** |
 | Nguồn dùng `exploreUrl` dạng mảng JSON | **25/31** (`damconuong`, `wikicv`, `sayhentai` dùng chuỗi `Tên::URL`, `alicesw-com`, `sang-tac-viet`, `sang-tac-viet-cn` dùng `@js:`) |
-| `sources.json` root | **593 287 B**, **31** phần tử |
+| `sources.json` root | **590 260 B**, **31** phần tử |
 
 Nhóm (`bookSourceGroup`, đếm theo phần trước dấu `;`, nên `Tiếng Việt;Audio` và `Tiếng Việt;Video` tính vào
 `Tiếng Việt`, còn `Nội bộ; novel-sound` tính vào `Nội bộ`): `Tiếng Việt` **10**, `Tiếng Trung` **5** (`banshanren` gia nhập 13-12), `Video 18+` **4** (`languoduanju` gia nhập 14-12),
@@ -137,7 +137,7 @@ mirror bản đang chạy trên điện thoại sau khi Việt hoá (không ph�
 `sang-tac-viet-cn.json`, bản tách chữ Hán của `sang-tac-viet`. Ngày **09-12** thêm file thứ **26**:
 `sayhentai.json` — cũng là mirror DB máy, nhưng khác hai mirror ở trên ở chỗ nguồn này **đã chạy trên máy từ trước**
 mà lane **không hề có file** (nó không nằm trong 15 nguồn dựng lại từ `.qoder/sources/` ngày 05-12).
-Ngoại lệ đối chiếu: `sang-tac-viet.json` (**38 024 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
+Ngoại lệ đối chiếu: `sang-tac-viet.json` (**34 997 B** sau lượt bỏ từ điển `namesys.php` ngày 15-12; trước đó **38 024 B**) **không** còn là copy từ `novela-md3` nữa — từ 08-12 nó
 là bản đang cài trong APK (`bookSourceUrl` `http://14.225.254.182`) cộng hai thay đổi ở trên; các nguồn khác vẫn
 nguyên trạng. Đây là lần thứ hai lane bị lệch vì lấy file repo thay vì đọc DB máy (`experience.md` §30 → §31);
 `sayhentai` là lần thứ ba, và là lần đầu lệch tới mức **nguồn hoàn toàn vắng mặt trong lane**. Ngày **11-12** thêm file thứ **27**: `truyendich.json` (**12 188 B**), nguồn mới dựng từ đầu, không phải mirror.

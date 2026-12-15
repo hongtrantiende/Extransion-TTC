@@ -107,3 +107,9 @@ s**, không chạm trần 10 s) nhưng không tự qua được thử thách Clo
 - `legado/books/skipped/` không được build vào aggregate.
 - `catalog.py` không sinh `legado/rss/sources.json`; thêm hoặc gỡ RSS phải sửa tay file aggregate.
 - Đổi tên lane `legado/` làm hỏng mọi deep link đã công bố; nếu buộc đổi thì sửa cả `scripts/catalog.py` và docs.
+
+Cập nhật 15-12-2026: bỏ khối từ điển `namesys.php` khỏi `ruleContent` của `sang-tac-viet.json` vì chương 325 ra
+"Kagami" thay vì tên gốc (chi tiết `experience.md` §41). `sang-tac-viet.json` **38 024 → 34 997 B**,
+`sang-tac-viet` `ruleContent` **11 997 → 9 058** ký tự; `sources.json` **593 287 → 590 260 B**; `legado/books/*.json`
+**584 728 → 581 701 B**; `legado/` **1 115 870 → 1 112 843 B**; cả repo **56 065 066 → 56 059 012 B**. Cây trên
+không viết đè vì glyph khung bị cấm trong dòng thêm.

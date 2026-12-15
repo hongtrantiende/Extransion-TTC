@@ -29,15 +29,15 @@ báo tiếng Việt và nguồn ship kèm `loginUrl` + `loginUi` **2** nút. `ex
 legado/
   skill/                     MỘT thư mục skill Legado (27 file / 450 330 B): hub, experience.md,
                              references/01-11, templates/, creation/, devtools/
-  books/                     31 book source <slug>.json       (584 728 B) + README
+  books/                     31 book source <slug>.json       (581 701 B) + README
   rss/                       2 RSS source <slug>.json         (18 948 B) + sources.json (mảng 2)
   fixtures/                  4 file ket qua do cau noi tren may (7 830 B)
 docs/                        kien thuc du an: legado/, project/, phim/  (8 file / 194 235 B)
 memory/                      log lich su agent (4 file / 171 844 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-.agents/                       2 file / 11 538 B  — tổng cả repo: 96 file / 56 065 066 B
-sources.json                 aggregate book source ở root — 31 phần tử / 593 287 B, sinh bằng `catalog.py build`
+.agents/                       2 file / 11 538 B  — tổng cả repo: 96 file / 56 059 012 B
+sources.json                 aggregate book source ở root — 31 phần tử / 590 260 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
 ```

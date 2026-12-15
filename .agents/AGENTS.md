@@ -47,14 +47,14 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 - Số hiện tại (đo 14-12, sau hai lượt thêm nguồn 13-12 và 14-12; nền 09-12: đồng bộ kit từ `novela-md3` @ `219b8a74e`, tách
   `sang-tac-viet` thành nguồn Việt + nguồn chữ Hán, thêm lane `legado/fixtures/` **4 file / 7 830 B** và mirror
   `sayhentai` từ DB máy): `legado/` **68 file /
-  1 115 870 B**, `docs/` **8 / 194 235 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
-  11 538 B**, `memory/` **4 / 171 844 B**; cả repo **96 file / 56 065 066 B**
+  1 112 843 B**, `docs/` **8 / 194 235 B**, `scripts/` **5 / 19 766 B**, `.agents/` **2 /
+  11 538 B**, `memory/` **4 / 171 844 B**; cả repo **96 file / 56 059 012 B**
   (trong đó dữ liệu NLP ở root chiếm ~54 MB).
 - Nguồn hiện có: **31** book source = **1314** tab khám phá tĩnh, **916** chỗ `{{page}}` trong
   `exploreUrl` (toàn file **943**), **312** khối `@js:` — đếm cả chuỗi `@js:` lẫn thẻ `<js>`
   (định nghĩa
   số tab xem `experience.md` §31; số đo lấy từ `references/09-source-inventory.md`). `sources.json` root
-  **593 287 B / 31 phần tử**.
+  **590 260 B / 31 phần tử**.
 - Repo chỉ còn hai lane dữ liệu: book source và RSS source cho app Legado/Novela. Đây là **xưởng làm nguồn
   Legado**, không phải kho phát hành extension; khuôn làm nguồn đọc ở `legado/skill/`.
 - Folder tool trung gian và script CLI từng copy sang từ repo khác đã bị xoá hẳn; đừng tạo lại.
@@ -62,10 +62,10 @@ Bạn là kỹ sư phần mềm full-stack của dự án, làm việc như đ�
 ## Cấu trúc
 
 ```text
-legado/                      LANE 1 — nguồn Legado (68 file / 1 115 870 B, đo lại 14-12)
+legado/                      LANE 1 — nguồn Legado (68 file / 1 112 843 B, đo lại 15-12)
   skill/                     27 file / 450 330 B — MỘT thư mục skill duy nhất (hub + references 01-11 +
                              templates + creation/ + devtools/ + README); đồng bộ từ novela-md3 @ 219b8a74e
-  books/                     31 book source <slug>.json + README (584 728 B JSON)
+  books/                     31 book source <slug>.json + README (581 701 B JSON)
   rss/                       2 RSS source <slug>.json + sources.json + README (18 948 B JSON)
   fixtures/                  4 file / 7 830 B — ket qua do that qua cau noi tren dien thoai (09-12)
 docs/                        nguồn kiến thức chuẩn (legado/, project/, phim/)
