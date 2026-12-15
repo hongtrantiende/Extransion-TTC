@@ -1024,3 +1024,15 @@ bản trước trên fixture ba chương. Sau `--save`, `merge` còn **100 ms**;
 tất": chương 1 **1,6 s**, chương 2 **1,0 s**, chương 3 **1,1 s**, chương 325 **1,4 s** (trước: **7,7 / 7,3 /
 8,6 / 10,6 s**). Văn bản bốn chương giữ nguyên số đo ở Lượt v11, chữ Hán **0**. `ruleContent` **24 602 -> 24 767**
 ký tự. Chi tiết `experience.md` §45.
+
+### Lượt v13 (15-12): thêm cache chapterkey 90 giây cho nguồn Sáng Tác Việt
+
+Người dùng gửi file nguồn cũ `Sáng Tác Việt (VN)` và báo bản repo vẫn chậm hơn. Nguồn cũ lưu `base|rc|key` vào
+`source.getVariable()` theo khoá `host#bookid` trong **90 000 ms** nên các chương liên tiếp bỏ qua
+`grantcontext` + `evalWebView`; bản repo thiếu đoạn này nên mỗi chương tốn thêm ~**0,5-1,1 s**. Đo cùng lúc trên
+máy: nguồn cũ chương 1 **0,54 s**, chương 3 **0,55 s**, chương 325 **3,25 s**; bản repo trước sửa **1,64 /
+1,12 / 1,38 s**. Đã port lại cache `host#bookid`, thêm nonce cho mốc `__KEY__`, lưu cache khi đọc thành công,
+xoá khi lỗi hoặc gặp chữ Hán. Sau `--save`: chương 1 **0,60 s**, chương 2 **0,40-0,61 s** (ấm cache; lần đầu
+**1,73 s**), chương 3 **0,66 s**, chương 325 **1,35 s**; văn bản và số đếm giữ nguyên Lượt v11/v12, chữ Hán
+**0**. `ruleContent` **24 767 -> 26 197** ký tự, file **52 166 -> 53 619 B**, `sources.json` **607 428 ->
+608 881 B**, `legado/books/*.json` **598 870 -> 600 323 B**. Chi tiết `experience.md` §46.

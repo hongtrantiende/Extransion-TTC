@@ -2073,3 +2073,25 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Kích thước:** `ruleContent` **24 602 -> 24 767** ký tự, file `legado/books/sang-tac-viet.json` **51 995 ->
   52 166 B**, `sources.json` **607 258 -> 607 428 B**, `legado/books/*.json` **598 699 -> 598 870 B**; vẫn
   **24** khoá, `validate` **0** lỗi **0** cảnh báo.
+
+## 46. Bổ sung cache chapterkey 90 giây cho nguồn Sáng Tác Việt (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng báo sau bản tối ưu vẫn chậm hơn bản cũ và gửi kèm file nguồn cũ `Sáng Tác Việt (VN)`.
+- **So sánh:** nguồn cũ (`ruleContent` **13 519** ký tự, không có `__stvMergeNames`, gộp tên bằng bảng
+  `namesys.php`) có cache `base|rc|key` trong `source.getVariable()` theo khoá `host#bookid` sống **90 000 ms**,
+  nhờ vậy các chương liên tiếp bỏ qua `grantcontext` + `evalWebView` và chỉ gọi `readchapter`. Bản repo đã bỏ
+  đoạn cache này nên mỗi chương vẫn trả giá ~**0,5-1,1 s** cho hai bước lấy khoá.
+- **Đo trên máy cùng lúc:** nguồn cũ (sau khi đã có cache cho sách): chương 1 **0,54 s**, chương 3 **0,55 s**,
+  chương 325 **3,25 s**; bản repo trước khi thêm cache: chương 1 **1,64 s**, chương 3 **1,12 s**, chương 325
+  **1,38 s**. Tức phần gộp tên đã nhanh nhưng phần lấy khoá mới là chênh lệch còn lại.
+- **Sửa:** port lại khối cache `CK=host#bookid` (lưu `base|rc|key|thoiGian`, hạn **90 000 ms**), đánh dấu
+  `__KEY__` bằng nonce `_nz` riêng mỗi lần chạy, lưu cache khi `readchapter` trả `code 0` và `CJKR <= 0.2`,
+  xoá cache khi lỗi hoặc trả chữ Hán. Giữ nguyên nhánh gộp tên đã tối ưu và nhánh đọc thẻ nhiều chữ Hán.
+- **Đo lại sau `--save`:** chương 1 **0,60 s**, chương 2 **0,40-0,61 s** khi đã ấm cache (lần đầu sau save còn
+  **1,73 s** vì phải lấy khoá), chương 3 **0,66 s**, chương 325 **1,35 s** — ngang hoặc nhanh hơn nguồn cũ ở
+  cả bốn chương. Văn bản không đổi: chương 1 "Phương Viễn" **19**, "Phương xa" **0**; chương 2 "Phương Viễn"
+  **16**, "Phương xa" **0**; chương 3 "Phương Viễn" **32**, "Phương xa" **0**; chương 325 "Tần Thắng" **30** +
+  "Tần thắng" **1**; chữ Hán **0** ở cả bốn chương.
+- **Kích thước:** `ruleContent` **24 767 -> 26 197** ký tự, file `legado/books/sang-tac-viet.json` **52 166 ->
+  53 619 B**, `sources.json` **607 428 -> 608 881 B**, `legado/books/*.json` **598 870 -> 600 323 B**; vẫn
+  **24** khoá; `validate` **0** lỗi **0** cảnh báo.
