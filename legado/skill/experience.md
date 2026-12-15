@@ -2015,3 +2015,32 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết" **11**, "Minh Khí Kiếm" **2**, "Thì ra" **1**, "Nguyên lai"
   **0** — khớp số đo web. Chương 325 sách `1046194994` (`cid` `878981659`, qidian): "Kagami" **0**, "Tần Thắng"
   **29** + "Tần thắng" **1** = **30**, chữ Hán **0**.
+
+## 44. Sửa gộp nhầm tiền tố và gộp tên khi thẻ sau có nhiều chữ Hán (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng cài nguồn vào máy rồi báo vẫn lỗi văn bản; ảnh chương cho thấy các cụm "Phương Viễn Thực
+  Chỉ" và "Phương Viễn Ý Thức Trung" sai nghĩa.
+- **Nguyên nhân gộp nhầm:** nhánh gộp tiền tố thẻ hai chữ kết thúc bằng trợ từ sở hữu đặt `res=[i,i2,'p'+i3]` nên
+  kéo luôn cả token kế tiếp vào tên, sinh "Phương Viễn Thực Chỉ" và "Phương Viễn Ý Thức Trung"; sửa thành
+  `res=[i,'p'+i2]` chỉ lấy tiền tố, không đụng token sau. Đo chương 1 sau sửa: "Phương Viễn Thực Chỉ" **0**,
+  "Phương Viễn Ý Thức" **0**, "Phương Viễn ngón trỏ" **1**, "Phương Viễn" **19**.
+- **Nguyên nhân còn sót:** chương 2 còn "Phương xa phi thường hưng phấn" **1** do thẻ tên thứ hai là ba chữ
+  Hán (dài **3**, vượt giới hạn ghép **3** ký tự của nhánh hai chữ); chương 3 còn "Phương nhìn từ xa hướng
+  hắn" **1** do thẻ tên thứ hai là hai chữ Hán bắt đầu bằng tên riêng nhưng không phải trợ từ sở hữu. Bổ sung
+  nhánh xử lý thẻ sau nhiều chữ Hán khi chữ đầu lặp cặp với họ từ **2** lần trở lên: cắt phần dịch của chữ tên
+  riêng khỏi nội dung thẻ (kể cả cụm "từ" + nghĩa), ghép họ + chữ tên bằng `titleCase(h)` rồi giữ phần còn lại;
+  nếu phần còn lại cùng thẻ kế tiếp tạo thành một thẻ ghép đã có trong chương thì dùng luôn bản dịch của thẻ
+  ghép đó. Không sửa trường `t` của thẻ đã gộp để không làm giảm số đếm cặp/triple, tránh bỏ sót lần gộp sau
+  (đo trên chương 325: giữ `t` gốc giúp "Tần Thắng" **30** + "Tần thắng" **1** = **31**, thay vì tụt còn
+  **29** + **2**).
+- **Đo lại trên máy sau `--save`:** chương 1 sách `7623805331092540440` (fanqie) vẫn "Phương Viễn" **19**,
+  "Phương xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết" **11**, "Minh Khí Kiếm" **2**, "Thì ra" **1**,
+  "Nguyên lai" **0**; chương 2 (`cid` `7624041636418290200`): "Phương Viễn" **16**, "Phương xa" **0**,
+  "Phương Viễn phi thường" **1**, "Minh Khí Quyết" **12**; chương 3 (`cid` `7624342729522168344`): "Phương
+  Viễn" **32**, "Phương xa" **0**, "Phương Viễn nhìn về phía" **1**, "nhìn từ xa" **0**, "Minh Khí Quyết"
+  **6**; chương 325 sách `1046194994` (`cid` `878981659`, qidian): "Kagami" **0**, "Tần Thắng" **30** +
+  "Tần thắng" **1** = **31**, chữ Hán **0**. So với HEAD trước sửa, chương 325 thêm **1** chỗ sửa được
+  ("Tần mặt thắng" -> "Tần Thắng"), không còn chỗ nào tụt chữ hoa.
+- **Kích thước sau sửa:** `ruleContent` **22 153 -> 24 602** ký tự, file `legado/books/sang-tac-viet.json`
+  **49 468 -> 51 995 B**, `sources.json` **604 730 -> 607 258 B**, `legado/books/*.json` **596 172 -> 598 699 B**,
+  vẫn **24** khoá; `catalog.py build` và `validate` đều **0** lỗi, **0** cảnh báo.
