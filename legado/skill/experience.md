@@ -2128,3 +2128,24 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Kích thước:** `ruleContent` **26 197 -> 29 122** ký tự, file `legado/books/sang-tac-viet.json` **53 619 ->
   56 600 B**, `sources.json` **608 881 -> 611 862 B**, `legado/books/*.json` **600 323 -> 603 304 B**; vẫn
   **24** khoá; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo.
+
+## 48. Tối ưu tiếp đường nóng gộp tên Sáng Tác Việt (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng yêu cầu test/đẩy tốc độ nhanh nhất có thể, sát nguồn cũ hơn nữa.
+- **Sửa thêm:** trong vòng chính chỉ xét token có `t` đúng **1** ký tự (bỏ hẳn `SUR.indexOf` cho token nhiều
+  ký tự vốn không thể gộp), dùng lại kết quả `SUR.indexOf(t)` cho `iscom`; gom **6** lần gọi `adjP` mỗi lần gộp
+  thành **2** lần `adjAll` quét dải `i-2..i`; bỏ chuẩn hoá khoảng trắng lặp lại trong `titleCase` (mọi chỗ gọi
+  đã chuẩn hoá trước); chỉ tính lại `seg`/`atH`/`atX` một lần cho mỗi node khi gộp; xuất kết quả chỉ nối các
+  đoạn đã đổi thay vì cắt chuỗi cho từng token không đổi; thay regex `ignp` bằng hàm quét ký tự `badp`.
+  Không đổi luật gộp hay thứ tự cập nhật; đầu ra khớp từng ký tự với HEAD trên fixture chương 2/3/325
+  (**59 478 / 73 741 / 91 244** ký tự).
+- **Đo Node 500 lần lặp:** HEAD **1,79 / 2,25 / 2,65 ms** -> bản §47 **0,39 / 0,48 / 0,58 ms** -> bản này
+  **0,28 / 0,36 / 0,43 ms** mỗi lần gộp (~**5,6-6,1x** so với HEAD, thêm ~**25%** so với §47).
+- **Đo probe máy** (chương 4, **10** vòng gộp, cùng lúc máy đang tải cao): bản §47 **850 / 876 ms**
+  (**~86 ms**/lần), bản này **713 / 755 / 760 ms** (**~74 ms**/lần, nhanh hơn ~**15%**); ở lúc máy rảnh bản §47
+  đo **41 ms**/lần nên tương ứng bản này khoảng **34 ms**/lần, sát/ngang nguồn cũ **~33-40 ms**. Sau `--save`
+  bản repo, thời gian chương 1-5/325 (máy đang tải cao): **1,50 / 0,98 / 0,75 / 1,11 / 0,77 / 1,84 s**; văn bản
+  giữ nguyên số đo ở mục 47, chữ Hán **0**.
+- **Kích thước:** `ruleContent` **29 122 -> 29 109** ký tự, file `legado/books/sang-tac-viet.json` **56 600 ->
+  56 589 B**, `sources.json` **611 862 -> 611 851 B**, `legado/books/*.json` **603 304 -> 603 293 B**; vẫn
+  **24** khoá; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo.

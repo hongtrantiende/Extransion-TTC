@@ -1053,3 +1053,17 @@ mọi luật gộp và cập nhật động. Đầu ra khớp từng ký tự v�
 325 **1,22 s**; văn bản giữ nguyên số đo ở Lượt v11/v13, chữ Hán **0**. `ruleContent` **26 197 -> 29 122** ký
 tự, file **53 619 -> 56 600 B**, `sources.json` **608 881 -> 611 862 B**, `legado/books/*.json` **600 323 ->
 603 304 B**; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo. Chi tiết `experience.md` §47.
+
+### Lượt v15 (15-12): tối ưu tiếp đường nóng gộp tên Sáng Tác Việt
+
+Người dùng yêu cầu test/đẩy tốc độ nhanh nhất có thể. Đã bỏ hẳn việc quét `SUR` cho token nhiều ký tự (chỉ
+token `t` đúng **1** ký tự mới xét gộp), dùng lại kết quả `SUR.indexOf(t)`, gom cập nhật động `adjP` thành
+`adjAll`, bỏ chuẩn hoá khoảng trắng lặp trong `titleCase`, tính `seg`/`atH`/`atX` một lần mỗi node, ghép đầu ra
+chỉ tại các đoạn đã đổi và thay regex `ignp` bằng `badp`. Đầu ra vẫn khớp từng ký tự với HEAD trên fixture ba
+chương. Node 500 lần: HEAD **1,79 / 2,25 / 2,65 ms** -> Lượt v14 **0,39 / 0,48 / 0,58 ms** -> bản này **0,28 /
+0,36 / 0,43 ms** mỗi lần gộp (~**5,6-6,1x** so với HEAD, thêm ~**25%**). Probe máy chương 4 **10** vòng cùng
+lúc tải cao: bản trước **850 / 876 ms**, bản này **713 / 755 / 760 ms** (~**15%** nhanh hơn; tương ứng ~**34
+ms**/lần khi máy rảnh, sát/ngang nguồn cũ **~33-40 ms**). Sau `--save`: chương 1-5/325 **1,50 / 0,98 / 0,75 /
+1,11 / 0,77 / 1,84 s**; văn bản giữ nguyên số đo Lượt v11/v13, chữ Hán **0**. `ruleContent` **29 122 -> 29 109**
+ký tự, file **56 600 -> 56 589 B**, `sources.json` **611 862 -> 611 851 B**, `legado/books/*.json` **603 304 ->
+603 293 B**; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo. Chi tiết `experience.md` §48.
