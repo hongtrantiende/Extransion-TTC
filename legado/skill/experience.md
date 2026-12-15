@@ -2044,3 +2044,32 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Kích thước sau sửa:** `ruleContent` **22 153 -> 24 602** ký tự, file `legado/books/sang-tac-viet.json`
   **49 468 -> 51 995 B**, `sources.json` **604 730 -> 607 258 B**, `legado/books/*.json` **596 172 -> 598 699 B**,
   vẫn **24** khoá; `catalog.py build` và `validate` đều **0** lỗi, **0** cảnh báo.
+
+## 45. Tối ưu tốc độ `__stvMergeNames` (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng báo sau khi cài bản sửa thì tải truyện chậm hơn bản cũ.
+- **Đo tách giai đoạn trên máy** (chương 2 sách `7623805331092540440`, `cid` `7624041636418290200`, probe tạm
+  chèn mốc thời gian vào `ruleContent`, sau `--save`): trước tối ưu `pre` **1 204 ms**, `merge` **5 733 ms**,
+  `imgstrip` **1 ms**, `strip2` **7 ms**, `decode` **14 ms**, `tail` **1 ms**; tổng log từ "Lấy thành công" tới
+  "Hoàn tất" **7,3 s**. Phần fetch chỉ ~**1,1 s** (probe riêng: grantcontext **303 ms**, evalWebView **95 ms**,
+  readchapter **212 ms**); nút thắt nằm trong `__stvMergeNames`.
+- **Nguyên nhân:** hàm `gat` tạo `new RegExp` mới cho từng thuộc tính `h/t/v/p` của từng thẻ `<i>` (chương 2 có
+  **869** thẻ, **~4 345** lần biên dịch regex trong engine JS của app), cộng `tc2` quét toàn bộ `tok` mỗi lần gọi
+  lặp lại nhiều lần. Engine Node không phơi bày chi phí này nên dễ đánh giá thấp.
+- **Sửa:** cache regex của `gat` theo khoá thuộc tính (còn **5** lần biên dịch); cache `tc2` theo chuỗi khoá
+  (`seq.join('\u0001')`) và xoá cache mỗi khi nhánh gộp cập nhật `nd.t=chi` để giữ đúng số đếm động như bản gốc.
+  Giữ nguyên nhánh gộp mới (không đổi `t`), kiểm tra bằng Node trên fixture token: đầu ra khớp từng ký tự với
+  bản trước tối ưu ở chương 2 (**59 478** ký tự), chương 3 (**73 741** ký tự), chương 325 (**91 244** ký tự).
+- **Đo lại trên máy sau `--save`** (lệnh giống trên): `merge` **5 733 -> 100 ms** (probe chương 2: `pre` **1 247
+  ms**, `merge` **100 ms**, `imgstrip` **1 ms**, `strip2` **10 ms**, `decode` **18 ms**, `tail` **1 ms**). Tổng
+  thời gian từ "Lấy thành công" tới "Hoàn tất": chương 1 **1,6 s**, chương 2 **1,0 s**, chương 3 **1,1 s**,
+  chương 325 **1,4 s** (trước tối ưu **7,7 / 7,3 / 8,6 / 10,6 s**). Văn bản không đổi: chương 1 "Phương Viễn"
+  **19**, "Phương xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết" **11**, "Minh Khí Kiếm" **2**, "Thì ra" **1**,
+  "Nguyên lai" **0**, "Phương Viễn Thực Chỉ" **0**, "Phương Viễn Ý Thức" **0**, "Phương Viễn ngón trỏ" **1**;
+  chương 2 "Phương Viễn" **16**, "Phương Viễn phi thường" **1**, "Minh Khí Quyết" **12**; chương 3 "Phương
+  Viễn" **32**, "Phương Viễn nhìn về phía" **1**, "nhìn từ xa" **0**, "Minh Khí Quyết" **6**; chương 325
+  (`1046194994`, `cid` `878981659`) "Kagami" **0**, "Tần Thắng" **30** + "Tần thắng" **1** = **31**, chữ Hán
+  **0** ở cả bốn chương.
+- **Kích thước:** `ruleContent` **24 602 -> 24 767** ký tự, file `legado/books/sang-tac-viet.json` **51 995 ->
+  52 166 B**, `sources.json` **607 258 -> 607 428 B**, `legado/books/*.json` **598 699 -> 598 870 B**; vẫn
+  **24** khoá, `validate` **0** lỗi **0** cảnh báo.

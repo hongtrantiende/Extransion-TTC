@@ -1012,3 +1012,15 @@ Viễn" **16**, "Phương xa" **0**, "Phương Viễn phi thường" **1**, "Min
 `7624342729522168344`) "Phương Viễn" **32**, "Phương xa" **0**, "Phương Viễn nhìn về phía" **1**, "nhìn từ
 xa" **0**, "Minh Khí Quyết" **6**; chương 325 sách `1046194994` (`cid` `878981659`) "Kagami" **0**, "Tần
 Thắng" **30** + "Tần thắng" **1** = **31**, chữ Hán **0**. Chi tiết `experience.md` §44.
+
+### Lượt v12 (15-12): tối ưu tốc độ gộp tên của nguồn Sáng Tác Việt
+
+Người dùng báo tải chương chậm hơn bản cũ. Probe tách mốc thời gian trên máy (chương 2 `cid`
+`7624041636418290200`) cho thấy `merge` chiếm **5 733 ms** trên tổng **7,3 s**, trong khi fetch chỉ ~**1,1 s** và
+decode **14 ms**. Nguyên nhân là `gat` biên dịch `new RegExp` mới cho từng thuộc tính của từng thẻ `<i>`
+(**869** thẻ, ~**4 345** lần) và `tc2` quét lại toàn bộ danh sách token mỗi lần gọi. Đã cache regex theo khoá
+thuộc tính và cache `tc2` theo chuỗi khoá, xoá cache khi nhánh gộp đổi `nd.t`; đầu ra vẫn khớp từng ký tự với
+bản trước trên fixture ba chương. Sau `--save`, `merge` còn **100 ms**; thời gian "Lấy thành công" tới "Hoàn
+tất": chương 1 **1,6 s**, chương 2 **1,0 s**, chương 3 **1,1 s**, chương 325 **1,4 s** (trước: **7,7 / 7,3 /
+8,6 / 10,6 s**). Văn bản bốn chương giữ nguyên số đo ở Lượt v11, chữ Hán **0**. `ruleContent` **24 602 -> 24 767**
+ký tự. Chi tiết `experience.md` §45.
