@@ -1036,3 +1036,20 @@ xoá khi lỗi hoặc gặp chữ Hán. Sau `--save`: chương 1 **0,60 s**, ch�
 **1,73 s**), chương 3 **0,66 s**, chương 325 **1,35 s**; văn bản và số đếm giữ nguyên Lượt v11/v12, chữ Hán
 **0**. `ruleContent` **24 767 -> 26 197** ký tự, file **52 166 -> 53 619 B**, `sources.json` **607 428 ->
 608 881 B**, `legado/books/*.json` **598 870 -> 600 323 B**. Chi tiết `experience.md` §46.
+
+### Lượt v14 (15-12): tối ưu sâu tốc độ gộp tên của nguồn Sáng Tác Việt
+
+Người dùng báo bản mới tải ~**40** chương trong khi nguồn cũ `Sáng Tác Việt (VN)` tải **100** chương cùng thời
+gian, kèm file nguồn cũ. Đã kiểm lại: nguồn cũ gộp tên bằng bảng `namesys.php` nên nhanh nhưng văn bản tệ hơn
+nhiều ("Phương xa" thay vì "Phương Viễn", "Nguyên lai" thay vì "Thì ra", chương 325 thành "Kagami"), không thể
+dùng lại. Đã viết lại đường nóng của `__stvMergeNames`: tách thẻ bằng `indexOf`, lấy `t` trực tiếp, đọc lazy
+`h/v/p` và chữ, kiểm tra họ bằng `SUR.indexOf`, chỉ dựng bảng đếm cho token một ký tự thuộc họ, dùng map lồng
+thay khoá nối chuỗi, cache `han2`, tính `n3` theo nhu cầu và quét khoảng trắng bằng `charCodeAt`; giữ nguyên
+mọi luật gộp và cập nhật động. Đầu ra khớp từng ký tự với HEAD trên fixture chương 2/3/325. Probe chương 4
+(`cid` `7624418927266775576`, lặp gộp **5** lần, `--save`): HEAD `fecf087` **576 ms** (**115 ms**/lần) xuống
+**205 ms** (**41 ms**/lần, ~**2,8x**), tiệm cận nguồn cũ ~**33-40 ms**. Đo Node 500 lần: HEAD **1,75 / 2,08 /
+2,74 ms** xuống **0,46 / 0,52 / 0,62 ms** mỗi lần gộp trên chương 2/3/325. Sau `--save` bản repo: chương 1
+**0,85 s**, chương 2 **0,54-0,80 s**, chương 3 **0,96 s**, chương 4 **0,52 s**, chương 5 **1,28 s**, chương
+325 **1,22 s**; văn bản giữ nguyên số đo ở Lượt v11/v13, chữ Hán **0**. `ruleContent` **26 197 -> 29 122** ký
+tự, file **53 619 -> 56 600 B**, `sources.json` **608 881 -> 611 862 B**, `legado/books/*.json` **600 323 ->
+603 304 B**; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo. Chi tiết `experience.md` §47.

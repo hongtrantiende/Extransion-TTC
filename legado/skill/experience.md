@@ -2095,3 +2095,36 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Kích thước:** `ruleContent` **24 767 -> 26 197** ký tự, file `legado/books/sang-tac-viet.json` **52 166 ->
   53 619 B**, `sources.json` **607 428 -> 608 881 B**, `legado/books/*.json` **598 870 -> 600 323 B**; vẫn
   **24** khoá; `validate` **0** lỗi **0** cảnh báo.
+
+## 47. Tối ưu sâu `__stvMergeNames` nguồn Sáng Tác Việt (case `sang-tac-viet`, 15-12-2026)
+
+- **Trigger:** người dùng nhắn bản mới chậm, tải được ~**40** chương trong khi nguồn cũ `Sáng Tác Việt (VN)`
+  tải **100** chương cùng thời gian, kèm file nguồn cũ. Nguồn cũ gộp tên bằng bảng `namesys.php` nên vòng gộp
+  chỉ tra từ điển, không thể dùng lại vì văn bản kém hơn rõ rệt (sai hoa/thường, "Phương xa" thay vì "Phương
+  Viễn", "Nguyên lai" thay vì "Thì ra", chương 325 toàn "Kagami"). Phải giữ thuật toán JS hiện có nhưng hạ chi
+  phí gộp tên.
+- **Nguyên nhân còn lại:** sau cache chapterkey, chi phí riêng của `__stvMergeNames` vẫn lớn hơn bản cũ nhiều
+  lần. Probe chương 4 (`cid` `7624418927266775576`, lặp gộp **5** lần trong `ruleContent` tạm, `--save`, đo
+  trên máy): HEAD `fecf087` **576 ms** (**115 ms**/lần). Hàm cũ biên dịch/chạy regex cho cả **4** thuộc tính
+  `h/t/v/p` của từng thẻ `<i>`, dựng bảng đếm cho toàn bộ token, gọi `tc2` nhiều lần và tạo chuỗi ở mỗi bước
+  kiểm tra khoảng trắng.
+- **Sửa:** đổi tách thẻ sang vòng `indexOf` + lấy `t` trực tiếp từ HTML; chỉ đọc lazy `h/v/p` và phần chữ khi
+  thật sự dùng; kiểm tra họ bằng `SUR.indexOf` thay vì dựng map mỗi lần; chỉ dựng bảng `si/pa/tr/nx2/nx3` cho
+  token một ký tự bắt đầu bằng họ; dùng map lồng thay chuỗi khoá nối bằng `\u0001`; cache `han2`; chỉ tính
+  `n3` khi nhánh cần; quét khoảng trắng bằng `charCodeAt` và bỏ nhánh token nhiều ký tự không thể gộp. Vẫn giữ
+  cập nhật động `adjP` khi `nd.t` đổi và mọi luật gộp/ngữ cảnh như bản cũ. Kiểm tra bằng Node: đầu ra khớp
+  từng ký tự với HEAD trên fixture chương 2 (**59 478** ký tự), chương 3 (**73 741**), chương 325 (**91 244**);
+  đo Node 500 lần lặp: HEAD **1,75 / 2,08 / 2,74 ms** xuống **0,46 / 0,52 / 0,62 ms** mỗi lần gộp.
+- **Đo lại trên máy:** probe chương 4 cùng cách sau `--save`: **5** lần gộp **205 ms** (**41 ms**/lần), so với
+  HEAD **115 ms**/lần (~**2,8x** nhanh hơn, tiệm cận ~**33-40 ms** đo được của nguồn cũ). Sau khi cài lại bản
+  repo bằng `--save`, các chương liên tiếp (không save): chương 1 **0,85 s**, chương 2 **0,54-0,80 s**, chương
+  3 **0,96 s**, chương 4 **0,52 s**, chương 5 **1,28 s**, chương 325 **1,22 s** (dao động theo mạng/CPU máy).
+  Văn bản giữ nguyên: chương 1 "Phương Viễn" **19**, "Phương xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết"
+  **11**, "Minh Khí Kiếm" **2**, "Thì ra" **1**, "Nguyên lai" **0**, "Phương Viễn Thực Chỉ" **0**, "Phương
+  Viễn Ý Thức" **0**, "Phương Viễn ngón trỏ" **1**; chương 2 "Phương Viễn" **16**, "Phương xa" **0**, "Phương
+  Viễn phi thường" **1**, "Minh Khí Quyết" **12**; chương 3 "Phương Viễn" **32**, "Phương xa" **0**, "Phương
+  Viễn nhìn về phía" **1**, "nhìn từ xa" **0**, "Minh Khí Quyết" **6**; chương 325 "Kagami" **0**, "Tần
+  Thắng" **30** + "Tần thắng" **1** = **31**, chữ Hán **0** ở cả bốn chương.
+- **Kích thước:** `ruleContent` **26 197 -> 29 122** ký tự, file `legado/books/sang-tac-viet.json` **53 619 ->
+  56 600 B**, `sources.json` **608 881 -> 611 862 B**, `legado/books/*.json` **600 323 -> 603 304 B**; vẫn
+  **24** khoá; `catalog.py build` và `validate` **0** lỗi **0** cảnh báo.
