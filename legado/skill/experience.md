@@ -1962,28 +1962,34 @@ tên nhân vật + cảnh giới** khi đã có phiên.
 - **Chắt sang đâu:** `docs/legado/books.md` (lượt v8), `references/09-source-inventory.md`, `legado/README.md`,
   `legado/books/README.md`.
 
-## 42. Chênh web/app ở chương 1 sách fanqie là nhánh AI dịch của phiên web, không phải gói name mặc định (case `sang-tac-viet`, 15-12-2026)
+## 42. Web hiện sẵn tên do JS trang tự nhận và lưu trong trình duyệt, app chỉ đọc nguyên văn API (case `sang-tac-viet`, 15-12-2026)
 
-- **Trigger:** người dùng gửi hai ảnh sách `Vững vàng tu tiên: Một phát bắt được, khoảnh khắc phân giải` (host
-  `fanqie`, `bookid` `7623805331092540440`, chương 1 `cid` `7623805518884127256`): app hiện "Phương xa"/"Nguyên
-  lai", web hiện "Phương Viễn"/"Thì ra"; và nghi mỗi bộ mới đọc được kèm sẵn một gói name mặc định.
-- **Đo qua cầu nối (sau `--save`):** `readchapter` trả các khoá `code,bookname,chaptername,data,next,bookid,
+- **Trigger:** người dùng gửi ảnh sách `Vững vàng tu tiên: Một phát bắt được, khoảnh khắc phân giải` (host `fanqie`,
+  `bookid` `7623805331092540440`, chương 1 `cid` `7623805518884127256`): app hiện "Phương xa"/"Nguyên lai", web hiện
+  "Phương Viễn"/"Thì ra". Sau đó người dùng gửi thêm ảnh bảng Name trên web đã có sẵn 5 dòng dạng
+  `$<chữ Hán>=<bản Việt>` (tên nhân vật chính ra "Phương Viễn", cùng "Hồng Mộng", "Minh Khí Kiếm", "Hỏa Nguyên
+  Công", "Thanh Mộc Công") và nhắc: đọc một bộ là tên hiện sẵn, không phải bấm tải.
+- **Đo API qua cầu nối (sau `--save`):** `readchapter` trả các khoá `code,bookname,chaptername,data,next,bookid,
   bookhost,owner,prev,defaultname,via_tl,origin`; `defaultname` dài **0** với ba biến thể header vận chuyển
-  (`app` / `web` / không), `via_tl` **qt-2019**, `data` **73 720** ký tự (POST app **73 720**), phản hồi **không**
-  có header `X-ReqId`. Thô `data` có **1 009** thẻ `<i>`; "Phương" ra từ thẻ `v='phương/nơi nào/mới'`, còn "xa" từ
-  thẻ `v='xa/viễn'` (tiếng Hán trong chú thích là chữ đơn lẻ), nên web hiện "Phương Viễn" phải đi đường khác.
-- **Gói name của sách này:** `GET /namesys.php?host=fanqie&book=7623805331092540440` trả **200**, **170 660 B**
-  (**113 004** ký tự), **19** hàng; nhiều hàng có mục gán cặp chữ Hán của tên nhân vật thành "Phương Viễn" (**24**
-  chuỗi), nhưng chuỗi "thì ra"/"Thì ra" xuất hiện **0** lần, còn "nguyên lai" **1** lần. Trang chương
-  (**90 823 B**) không nhúng dữ liệu tên; JS trang chỉ gọi `namesys.php` trong `getNSOnline()` khi người dùng bấm
-  nút tải, mặc định danh sách trong ô `namewd` lấy từ `localStorage` cộng `x.defaultname` (đang rỗng).
+  (`app` / `web` / không) và vẫn **0** khi gọi kèm truy vấn kiểu web `&ngmar=readc&sty=1&exts=` với chữ ký tính
+  theo tham số đã sắp thứ tự (`code 0`, `via_tl` **qt-2019**, `data` **73 110** ký tự); phản hồi **không** có
+  header `X-ReqId`. Thô `data` có **1 009** thẻ `<i>`; "Phương" ra từ thẻ `v='phương/nơi nào/mới'`, "xa" ra từ thẻ
+  `v='xa/viễn'` — tức API trả nguyên văn từng thẻ, không có sẵn "Phương Viễn".
+- **Bảng Name trên web lấy từ đâu:** trang chương (**90 823 B**) không nhúng chữ Hán nào của 5 mục trên, ô
+  `namewd` rỗng; `GET /namesys.php?host=fanqie&book=7623805331092540440` trả **200**, **170 660 B** (**113 004**
+  ký tự), **19** hàng nhưng **không** hàng nào khớp đúng bộ 5 dòng đó, và "thì ra"/"Thì ra" xuất hiện **0** lần.
+  Trong `qtOnline.js` (**383 850 B**), bộ nhận tên tự động (`meanstrategy`) ghi thêm dòng
+  `namew.value="$"+na+"="+…` (**2** chỗ) rồi gọi `saveNS()` (**16** chỗ), `saveNS()` lưu vào `localStorage` theo
+  khoá `host+book`; lần vẽ sau `excute()` đọc lại khoá này và áp lên các thẻ `<i>`. Chương 1 không có "Hồng Mộng",
+  "Minh Khí Kiếm", "Hỏa Nguyên Công", "Thanh Mộc Công" (**0** lần mỗi từ), nên 5 dòng trong ảnh là dữ liệu tích
+  trong trình duyệt khi đọc bộ này chứ không phải gói máy chủ trả kèm API.
 - **Đường đi trên web:** `chapterfetcher.open('POST','/index.php?bookid=…&h=…&c=…&ngmar=readc&sajax=readchapter&
-  sty=1&exts=')`; nếu phản hồi có header `X-ReqId` thì gọi `setContentAiTranslate(reqId)`, mở luồng
-  `/io/aitranslate2/passContext?reqId=` (body `names=` đọc từ ô `namewd`) và dịch bằng LLM do người dùng cấu hình
-  qua `openLlmConfig()` ("api dịch"); không có `X-ReqId` thì mới render thẳng `x.data` cộng `x.defaultname`.
-  Gọi thử web từ sandbox (kể cả kèm `PHPSESSID` + `_gac` + `_ac`) trả `{"code": 7,"time": 1000}` (**24** ký tự);
-  gắn thêm query vào endpoint app thì bị `code 1` "Không thể xác thực kết nối" vì `x-stv-sign` ký theo query.
-- **Kết luận:** "Thì ra" không có trong bất kỳ gói name nào của `namesys.php` và `defaultname` bằng 0, nên chênh
-  lệch là do phiên web của người dùng chạy nhánh AI dịch; app theo API chính vẫn là bản máy chủ `qt-2019`. Không
-  sửa rule; đã cài lại `legado/books/sang-tac-viet.json` bằng `--save` và đo lại chương 1 ("Phương xa") lẫn chương
-  325 (không lỗi) — DB máy khớp repo.
+  sty=1&exts=')`; nếu phản hồi có header `X-ReqId` thì gọi `setContentAiTranslate(reqId)` (luồng
+  `/io/aitranslate2/passContext?reqId=`, body `names=` đọc từ ô `namewd`, dịch bằng LLM người dùng cấu hình qua
+  `openLlmConfig()`); không có `X-ReqId` thì vẽ `x.data` qua `hanviet.js` và bộ thay từ/cụm của trang
+  (`dictionary`, `meanengine`, `nametree`), đồng thời áp danh sách tên trong `localStorage`. Gọi web từ sandbox
+  (dù kèm `PHPSESSID`, `_gac`, `_ac`, `_acx`, `cookieenabled=true`) vẫn trả `{"code": 7,"time": 30}`.
+- **Kết luận:** app lấy nguyên văn API `qt-2019` nên ra "Phương xa"/"Nguyên lai"; web đổi được thành
+  "Phương Viễn" nhờ bộ nhận tên tự động + bảng thay từ phía trình duyệt (và nhánh AI dịch khi có `X-ReqId`), những
+  thứ này API app không trả (`defaultname` luôn **0** ở các biến thể đã đo). Không sửa rule; đã cài lại
+  `legado/books/sang-tac-viet.json` bằng `--save` và đo lại chương 1 ("Phương xa") — DB máy khớp repo.

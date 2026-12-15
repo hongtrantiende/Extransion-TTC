@@ -963,15 +963,20 @@ Gỡ: xoá file, build lại, validate — không để phần tử mồ côi tr
 | Chương rỗng | rule content sai, nội dung mã hoá hoặc lazy — xem `legado/skill/references/04-anti-scraping.md` |
 | Trùng source | hai file cùng `bookSourceUrl` |
 
-### Lượt v9 (15-12): chênh web/app ở chương 1 sách fanqie là nhánh AI dịch của phiên web, không phải gói name
+### Lượt v9 (15-12): web hiện sẵn tên nhờ JS trang tự nhận và lưu trong trình duyệt, app đọc nguyên văn API
 
 Người dùng báo sách `Vững vàng tu tiên: Một phát bắt được, khoảnh khắc phân giải` (`fanqie`, `bookid`
 `7623805331092540440`, chương 1 `cid` `7623805518884127256`) ở app ra "Phương xa"/"Nguyên lai" còn web ra "Phương
-Viễn"/"Thì ra", và nghi sách mới đọc được kèm sẵn gói name mặc định. Đo: `readchapter` API có `defaultname` dài
-**0** với ba biến thể header (`app` / `web` / không), `via_tl` **qt-2019**, không có header `X-ReqId`; trang
-chương **90 823 B** không nhúng dữ liệu tên và JS trang chỉ gọi `namesys.php` khi bấm nút tải;
-`namesys.php?host=fanqie&book=7623805331092540440` trả **170 660 B** / **19** hàng, có mục ghép tên thành "Phương
-Viễn" nhưng **0** lần "thì ra". Trang web chỉ gọi `setContentAiTranslate` (`/io/aitranslate2/passContext?reqId=`)
-khi phản hồi có `X-ReqId` và dịch bằng LLM người dùng cấu hình qua `openLlmConfig()`, nên "Thì ra" đến từ nhánh AI
-dịch của phiên web chứ không từ gói name nào. Rule giữ nguyên; đã cài lại nguồn repo lên máy (`--save`); chi tiết
-`experience.md` §42.
+Viễn"/"Thì ra", kèm ảnh bảng Name trên web đã có sẵn 5 dòng (tên nhân vật chính ra "Phương Viễn", cùng "Hồng
+Mộng", "Minh Khí Kiếm", "Hỏa Nguyên Công", "Thanh Mộc Công") và nhắc đọc bộ là tên hiện sẵn, không cần bấm tải.
+Đo: `readchapter` API có `defaultname` dài **0** với ba biến thể header lẫn khi gọi kèm truy vấn kiểu web
+`&ngmar=readc&sty=1&exts=` và chữ ký đã sắp thứ tự (`code 0`, `via_tl` **qt-2019**, `data` **73 110** ký tự),
+không có header `X-ReqId`. Trang chương **90 823 B** không nhúng chữ Hán của 5 mục đó và ô `namewd` rỗng;
+`namesys.php?host=fanqie&book=7623805331092540440` trả **170 660 B** / **19** hàng, không hàng nào khớp đúng bộ 5
+dòng, và **0** lần "thì ra". Trong `qtOnline.js` (**383 850 B**), `meanstrategy` tự ghi tên nhận được vào ô Name
+(`namew.value="$"+na+"="+…`, **2** chỗ) rồi `saveNS()` (**16** chỗ) lưu vào `localStorage` theo khoá `host+book`,
+lần vẽ sau `excute()` đọc lại và áp lên thẻ `<i>`; chương 1 không có 4 từ "Hồng Mộng"/"Minh Khí Kiếm"/"Hỏa Nguyên
+Công"/"Thanh Mộc Công" (**0** lần mỗi từ), nên bộ 5 dòng là dữ liệu tích trong trình duyệt khi đọc bộ. Web còn
+vẽ qua `hanviet.js` cùng bộ thay từ của trang (`dictionary`, `meanengine`, `nametree`) và nhánh AI dịch khi có
+`X-ReqId`, nên ra "Phương Viễn"/"Thì ra"; app chỉ có nguyên văn API nên giữ "Phương xa"/"Nguyên lai". Không sửa
+rule; đã cài lại nguồn repo lên máy (`--save`); chi tiết `experience.md` §42.
