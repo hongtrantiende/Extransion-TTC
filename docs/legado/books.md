@@ -980,3 +980,17 @@ Công"/"Thanh Mộc Công" (**0** lần mỗi từ), nên bộ 5 dòng là dữ 
 vẽ qua `hanviet.js` cùng bộ thay từ của trang (`dictionary`, `meanengine`, `nametree`) và nhánh AI dịch khi có
 `X-ReqId`, nên ra "Phương Viễn"/"Thì ra"; app chỉ có nguyên văn API nên giữ "Phương xa"/"Nguyên lai". Không sửa
 rule; đã cài lại nguồn repo lên máy (`--save`); chi tiết `experience.md` §42.
+
+### Lượt v10 (15-12): rule tự gộp tên và đổi nghĩa như JS web cho chương fanqie
+
+Thử lại trang web thật bằng Playwright với POST `readchapter` trả đúng JSON API và chặn mọi request ra ngoài IP
+máy chủ: web vẫn ra "Phương Viễn" **19**, "Phương xa" **0**, "Thì ra" **1**, "Nguyên lai" **0** dù ô Name và
+`localStorage` rỗng. Tức `qtOnline.js` tự gộp các thẻ một chữ Hán theo họ + tần suất lặp của chương
+(`people2`/`testcommon`, `titleCase` theo thuộc tính `h`) và đổi nghĩa theo ngữ cảnh bằng `meanstrategy`, không
+cần gói tên máy chủ. Đã chèn `__stvMergeNames` vào `ruleContent.content` của `legado/books/sang-tac-viet.json`
+trước bước bỏ thẻ `<i>` (danh sách họ/hậu tố viết bằng `\uXXXX` để dòng thêm mới **0** chữ Hán):
+`ruleContent` **9 058 → 22 153** ký tự, file **34 997 → 49 468 B**, `sources.json` **590 260 → 604 730 B**,
+`legado/books/*.json` **581 701 → 596 172 B**, vẫn **24** khoá. Sau `--save`, chương 1
+`7623805331092540440` ra "Phương Viễn" **19**, "Phương xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết" **11**,
+"Minh Khí Kiếm" **2**, "Thì ra" **1**, "Nguyên lai" **0**; chương 325 sách `1046194994` (`cid` `878981659`)
+vẫn "Kagami" **0**, "Tần Thắng" **29** + "Tần thắng" **1** = **30**, chữ Hán **0**.

@@ -1993,3 +1993,25 @@ tên nhân vật + cảnh giới** khi đã có phiên.
   "Phương Viễn" nhờ bộ nhận tên tự động + bảng thay từ phía trình duyệt (và nhánh AI dịch khi có `X-ReqId`), những
   thứ này API app không trả (`defaultname` luôn **0** ở các biến thể đã đo). Không sửa rule; đã cài lại
   `legado/books/sang-tac-viet.json` bằng `--save` và đo lại chương 1 ("Phương xa") — DB máy khớp repo.
+
+## 43. Sửa rule Sáng Tác Việt để gộp tên và chọn nghĩa giống web (case `sang-tac-viet`, 15-12-2026)
+
+- **Đính chính §42:** thử lại bằng Playwright trên trang chương thật (`14.225.254.182`) với POST `readchapter`
+  được trả đúng JSON API đo trước đó và chặn mọi request ra ngoài IP này: trang web vẫn tự vẽ "Phương Viễn" **19**
+  lần, "Phương xa" **0**, "Thì ra" **1**, "Nguyên lai" **0**; ô `namewd` vẫn rỗng và `localStorage` rỗng. Tức
+  phần biến đổi nằm hoàn toàn trong `qtOnline.js` phía trình duyệt (bộ nhận tên theo quy luật + bảng
+  `meanstrategy`), không phụ thuộc gói tên máy chủ hay mạng.
+- **Cơ chế web:** thẻ thô tách từng chữ Hán (`h='phương'` + `h='viễn'`) được `people2`/`testcommon` gộp khi
+  chữ đầu thuộc danh sách họ phổ biến hoặc cặp/triple lặp lại đủ số lần trong chương, rồi đặt
+  `titleCase(hanviet)`; riêng chữ hư cuối thẻ hai chữ bị bỏ khi gộp tiền tố; `meanstrategy` đổi một số từ theo
+  ngữ cảnh (từ gốc hai chữ Hán của "Nguyên lai" thành "Thì ra" khi đứng đầu đoạn).
+- **Sửa rule:** chèn `__stvMergeNames` vào `ruleContent.content` của `legado/books/sang-tac-viet.json` trước bước
+  bỏ thẻ `<i>`: đếm cặp/triple thẻ kề nhau, gộp họ + 1-2 chữ theo đúng điều kiện trên, lấy nghĩa Việt từ thuộc
+  tính `h` rồi `titleCase`, bỏ phần đuôi của thẻ bị gộp một phần, và đổi "Nguyên lai" thành "Thì ra"/"thì ra"
+  theo vị trí dòng. Danh sách họ và hậu tố được nhúng bằng chuỗi thoát `\uXXXX` ASCII nên dòng thêm mới **0**
+  chữ Hán; `ruleContent` **9 058 → 22 153** ký tự; file **34 997 → 49 468 B**; `sources.json` **590 260 →
+  604 730 B**; `legado/books/*.json` **581 701 → 596 172 B**; vẫn **24** khoá.
+- **Đo lại trên máy sau `--save`:** chương 1 sách `7623805331092540440` (fanqie): "Phương Viễn" **19**, "Phương
+  xa" **0**, "Hồng Mộng" **2**, "Minh Khí Quyết" **11**, "Minh Khí Kiếm" **2**, "Thì ra" **1**, "Nguyên lai"
+  **0** — khớp số đo web. Chương 325 sách `1046194994` (`cid` `878981659`, qidian): "Kagami" **0**, "Tần Thắng"
+  **29** + "Tần thắng" **1** = **30**, chữ Hán **0**.
