@@ -962,3 +962,16 @@ Gỡ: xoá file, build lại, validate — không để phần tử mồ côi tr
 | Mục lục rỗng | rule toc sai, site chặn, hoặc thiếu `tocUrl` cố ý mà rule không đọc lại HTML trang sách |
 | Chương rỗng | rule content sai, nội dung mã hoá hoặc lazy — xem `legado/skill/references/04-anti-scraping.md` |
 | Trùng source | hai file cùng `bookSourceUrl` |
+
+### Lượt v9 (15-12): chênh web/app ở chương 1 sách fanqie là nhánh AI dịch của phiên web, không phải gói name
+
+Người dùng báo sách `Vững vàng tu tiên: Một phát bắt được, khoảnh khắc phân giải` (`fanqie`, `bookid`
+`7623805331092540440`, chương 1 `cid` `7623805518884127256`) ở app ra "Phương xa"/"Nguyên lai" còn web ra "Phương
+Viễn"/"Thì ra", và nghi sách mới đọc được kèm sẵn gói name mặc định. Đo: `readchapter` API có `defaultname` dài
+**0** với ba biến thể header (`app` / `web` / không), `via_tl` **qt-2019**, không có header `X-ReqId`; trang
+chương **90 823 B** không nhúng dữ liệu tên và JS trang chỉ gọi `namesys.php` khi bấm nút tải;
+`namesys.php?host=fanqie&book=7623805331092540440` trả **170 660 B** / **19** hàng, có mục ghép tên thành "Phương
+Viễn" nhưng **0** lần "thì ra". Trang web chỉ gọi `setContentAiTranslate` (`/io/aitranslate2/passContext?reqId=`)
+khi phản hồi có `X-ReqId` và dịch bằng LLM người dùng cấu hình qua `openLlmConfig()`, nên "Thì ra" đến từ nhánh AI
+dịch của phiên web chứ không từ gói name nào. Rule giữ nguyên; đã cài lại nguồn repo lên máy (`--save`); chi tiết
+`experience.md` §42.
