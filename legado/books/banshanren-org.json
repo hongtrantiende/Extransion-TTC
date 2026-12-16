@@ -1,0 +1,57 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ Banshanren.",
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceName": "Banshanren",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://www.banshanren.org",
+    "bookUrlPattern": "https://www\\.banshanren\\.org/banshan/\\d+\\.html",
+    "customButton": false,
+    "customOrder": 17,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"S\\u1eaeP X\\u1ebeP\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"M\\u1edbi c\\u1eadp nh\\u1eadt\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"M\\u1edbi \\u0111\\u0103ng\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=all&order=new&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Xem nhi\\u1ec1u\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=all&order=visit&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Nhi\\u1ec1u ch\\u1eef nh\\u1ea5t\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=all&order=words&page={{page}}\", \"type\": \"url\"}, {\"title\": \"TR\\u1ea0NG TH\\u00c1I\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"\\u0110ang k\\u1ec3\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=ongoing&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Ho\\u00e0n th\\u00e0nh\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=full&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110\\u1ed8 D\\u00c0I\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"D\\u01b0\\u1edbi 50 v\\u1ea1n ch\\u1eef\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=short&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"50-100 v\\u1ea1n ch\\u1eef\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=medium&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Tr\\u00ean 100 v\\u1ea1n ch\\u1eef\", \"url\": \"https://www.banshanren.org/list/?genre=0&status=all&length=long&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"B\\u1ea2NG X\\u1ebeP H\\u1ea0NG\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"T\\u00e2n th\\u01b0 TOP60\", \"url\": \"https://www.banshanren.org/rank/?board=new\", \"type\": \"url\"}, {\"title\": \"Thu th\\u1eadp TOP60\", \"url\": \"https://www.banshanren.org/rank/?board=goodnum\", \"type\": \"url\"}, {\"title\": \"Tu\\u1ea7n \\u0111\\u1ecdc TOP60\", \"url\": \"https://www.banshanren.org/rank/?board=weekvisit\", \"type\": \"url\"}, {\"title\": \"Nguy\\u1ec7t \\u0111\\u1ecdc TOP60\", \"url\": \"https://www.banshanren.org/rank/?board=monthvisit\", \"type\": \"url\"}, {\"title\": \"T\\u1ed5ng \\u0111\\u1ecdc TOP60\", \"url\": \"https://www.banshanren.org/rank/?board=allvisit\", \"type\": \"url\"}, {\"title\": \"TH\\u1ec2 LO\\u1ea0I\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Khoa huy\\u1ec5n\", \"url\": \"https://www.banshanren.org/list/?genre=1&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Kinh \\u0111i\\u1ec3n\", \"url\": \"https://www.banshanren.org/list/?genre=2&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"K\\u1ef3 \\u1ea3o\", \"url\": \"https://www.banshanren.org/list/?genre=3&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"H\\u1ec7 th\\u1ed1ng\", \"url\": \"https://www.banshanren.org/list/?genre=4&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"V\\u0169 hi\\u1ec7p\", \"url\": \"https://www.banshanren.org/list/?genre=5&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Lo\\u1ea1n lu\\u00e2n\", \"url\": \"https://www.banshanren.org/list/?genre=6&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110\\u00f4 th\\u1ecb\", \"url\": \"https://www.banshanren.org/list/?genre=7&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"N\\u00f4ng th\\u00f4n\", \"url\": \"https://www.banshanren.org/list/?genre=8&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110\\u1ed3ng nh\\u00e2n\", \"url\": \"https://www.banshanren.org/list/?genre=9&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Huy\\u1ec1n huy\\u1ec5n\", \"url\": \"https://www.banshanren.org/list/?genre=10&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"H\\u1ecdc \\u0111\\u01b0\\u1eddng\", \"url\": \"https://www.banshanren.org/list/?genre=11&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Xuy\\u00ean vi\\u1ec7t\", \"url\": \"https://www.banshanren.org/list/?genre=12&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Ph\\u1ea3n ch\\u00eanh\", \"url\": \"https://www.banshanren.org/list/?genre=13&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"L\\u00e2ng nh\\u1ee5c\", \"url\": \"https://www.banshanren.org/list/?genre=14&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110o\\u1ea1 l\\u1ea1c\", \"url\": \"https://www.banshanren.org/list/?genre=15&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Thu\\u1ea7n \\u00e1i\", \"url\": \"https://www.banshanren.org/list/?genre=16&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Ng\\u1ee5y n\\u01b0\\u01a1ng\", \"url\": \"https://www.banshanren.org/list/?genre=17&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Th\\u1ee5c n\\u1eef\", \"url\": \"https://www.banshanren.org/list/?genre=19&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Minh tinh\", \"url\": \"https://www.banshanren.org/list/?genre=21&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"NTR\", \"url\": \"https://www.banshanren.org/list/?genre=22&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"M\\u1ecb h\\u1eafc\", \"url\": \"https://www.banshanren.org/list/?genre=23&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110i\\u1ec1u gi\\u00e1o\", \"url\": \"https://www.banshanren.org/list/?genre=24&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Ng\\u00f4n t\\u00ecnh\", \"url\": \"https://www.banshanren.org/list/?genre=25&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"B\\u00e1ch h\\u1ee3p\", \"url\": \"https://www.banshanren.org/list/?genre=26&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"\\u0110am m\\u1ef9\", \"url\": \"https://www.banshanren.org/list/?genre=27&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Tr\\u1ecdng kh\\u1ea9u\", \"url\": \"https://www.banshanren.org/list/?genre=28&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}, {\"title\": \"Kh\\u00e1c\", \"url\": \"https://www.banshanren.org/list/?genre=29&status=all&length=all&order=update&page={{page}}\", \"type\": \"url\"}]",
+    "header": "{\"User-Agent\":\"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\",\"Accept-Language\":\"zh-CN,zh;q=0.9\"}",
+    "lastUpdateTime": 1796776296287,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "@css:.detail-author a@text",
+        "coverUrl": "@css:meta[property=og:image]@content",
+        "intro": "@css:meta[property=og:description]@content",
+        "kind": "@css:.breadcrumbs a[href^=\"/list/\"]@text",
+        "lastChapter": "<js>\nvar h = String(result || '');\nvar m = h.match(/<script[^>]*id=\"chapter-data\"[^>]*>([\\s\\S]*?)<\\/script>/);\nvar out = '';\nif (m) {\n  try {\n    var arr = JSON.parse(m[1]);\n    for (var i = arr.length - 1; i >= 0; i--) {\n      var c = arr[i];\n      if (c && c.available !== false && c.cname) { out = String(c.cname); break; }\n    }\n  } catch (e) { out = ''; }\n}\nout\n</js>",
+        "name": "@css:h1#book-title@text",
+        "updateTime": ""
+    },
+    "ruleContent": {
+        "content": "@css:div#rtext > p@text",
+        "nextContentUrl": "<js>\nvar h = String(result || '');\nvar cur = String(baseUrl || '');\nvar m = h.match(/本章第\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*页/);\nvar out = '';\nif (m) {\n  var idx = parseInt(m[1], 10);\n  var tot = parseInt(m[2], 10);\n  if (idx >= 1 && idx < tot) {\n    var base = cur.replace(/_\\d+(\\.html?)$/i, '$1');\n    if (/\\.html?$/i.test(base)) out = base.replace(/\\.html?$/i, '_' + (idx + 1) + '.html');\n  }\n}\nout\n</js>",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "@css:p.bl-meta a@text",
+        "bookList": "@css:article.bl-book, li.bl-book",
+        "bookUrl": "@css:h2 a@href",
+        "coverUrl": "@css:img.cover-art@data-cover-original",
+        "intro": "@css:p.bl-intro@text",
+        "kind": "@css:.bl-tags a@text",
+        "name": "@css:h2 a@text"
+    },
+    "ruleSearch": {
+        "author": "@css:div.ed-book-copy > div > span@text##^([^\\s]+)[\\s\\S]*$##$1",
+        "bookList": "@css:article.ed-book",
+        "bookUrl": "@css:a.ed-cover@href",
+        "coverUrl": "@css:img.cover-art@data-cover-original",
+        "intro": "@css:p@text",
+        "kind": "@css:a.ed-book-genre@text",
+        "name": "@css:h3 a@text"
+    },
+    "ruleToc": {
+        "chapterList": "<js>\nvar h = String(result || '');\nvar m = h.match(/<script[^>]*id=\"chapter-data\"[^>]*>([\\s\\S]*?)<\\/script>/);\nvar out = [];\nif (m) {\n  var arr = null;\n  try { arr = JSON.parse(m[1]); } catch (e) { arr = null; }\n  if (arr && arr.length) {\n    var seen = {};\n    for (var i = arr.length - 1; i >= 0; i--) {\n      var c = arr[i];\n      if (!c || c.available === false) continue;\n      var nm = String(c.cname || '').replace(/^\\s+|\\s+$/g, '');\n      var u = String(c.cid_url || '');\n      if (nm === '' || u === '') continue;\n      if (seen[nm]) continue;\n      seen[nm] = 1;\n      out.unshift(JSON.stringify({ n: nm, u: 'https://www.banshanren.org' + u }));\n    }\n  }\n}\nout\n</js>",
+        "chapterName": "$.n",
+        "chapterUrl": "$.u"
+    },
+    "searchUrl": "https://www.banshanren.org/search/?searchkey={{key}}&page={{page}}",
+    "weight": 0
+}

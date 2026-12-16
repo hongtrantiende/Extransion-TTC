@@ -1,0 +1,61 @@
+{
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceName": "sudugu.com",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://suduguu.com/",
+    "bookUrlPattern": "https://suduguu\\.com/\\d+/",
+    "customButton": false,
+    "customOrder": 31,
+    "enabled": true,
+    "enabledCookieJar": false,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "@js:\nvar inputData = `°·*.☆ Toàn bộ BXH ☆.*·°\nMới cập nhật::/zuixin/{{page}}.html\nTruyện hot::/paihang/{{page}}.html\nTruyện đang ra::/lianzai/{{page}}.html\nTruyện hoàn thành::/wanjie/{{page}}.html\nTruyện huyền huyễn::/xuanhuan/{{page}}.html\nTruyện tiên hiệp::/xianxia/{{page}}.html\nTruyện đô thị::/dushi/{{page}}.html\nTruyện lịch sử::/lishi/{{page}}.html\nTruyện khoa huyễn::/kehuan/{{page}}.html\nLight novel::/qing/{{page}}.html\nTruyện trinh thám::/xuanyi/{{page}}.html\nTruyện du hí::/youxi/{{page}}.html\nTruyện kỳ huyễn::/qihuan/{{page}}.html\nChư thiên vô hạn::/zhutianwuxian/{{page}}.html\nTruyện quân sự::/junshi/{{page}}.html\nTruyện trọng sinh::/chongsheng/{{page}}.html\nTruyện võ hiệp::/wuxia/{{page}}.html\nTruyện thể thao::/tiyu/{{page}}.html\nTruyện ngôn tình::/yanqing/{{page}}.html`;\nvar categories = [];\nvar lines = inputData.split('\\n').filter(l => l.trim());\nvar items = [];\nfor (var i = 0; i < lines.length; i++) {\n    var parts = lines[i].split('::');\n    var title = parts[0] || \"\";\n    var url = (parts[1] || \"\").trim();\n    if (!url) {\n        categories.push({title: title, url: \"\", style: {layout_flexGrow:1, layout_flexBasisPercent:1}});\n    } else {\n        items.push({title: title, url: url, style: {layout_flexGrow:1, layout_flexBasisPercent:0.25}});\n    }\n}\nfor (var j = 0; j < items.length; j++) { categories.push(items[j]); }\nvar remainder = items.length % 3;\nif (remainder > 0) {\n    for (var k = 0; k < 3 - remainder; k++) {\n        categories.push({title: \"----------\", url: \"\", style: {layout_flexGrow:1, layout_flexBasisPercent:0.25}});\n    }\n}\nJSON.stringify(categories);",
+    "header": "{\"User-Agent\":\"Mozilla/5.0 (Linux; Android 9) Mobile Safari/537.36\"}",
+    "jsLib": "function getCover(href) { return href && href.startsWith('http') ? href : 'https://suduguu.com' + (href||''); }",
+    "lastUpdateTime": 1794768319073,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": ".itemtxt@p.1@text##作者[：:]",
+        "coverUrl": ".item@img@src@js:getCover(result)",
+        "intro": ".des@p@text##简介[：:]",
+        "kind": ".itemtxt@p.0@text",
+        "lastChapter": ".itemtxt@ul@li.0@a@text",
+        "name": "h1@a@text",
+        "wordCount": "h1@i@text"
+    },
+    "ruleContent": {
+        "content": ".con@html",
+        "nextContentUrl": "text.下一页@href",
+        "replaceRegex": "@js:\nvar r = result;\nr = r.replace(/\\(本章完\\)/g, '');\nr = r.replace(/速读谷/g, '');\nr = r.replace(/suduguu\\.com/g, '');\nr = r.replace(/最新最快无错/g, '');\nr = r.replace(/请收藏本站/g, '');\nr = r.replace(/「/g, '“').replace(/」/g, '”');\nr;",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "p@a@text##作者[：:]",
+        "bookList": ".item",
+        "bookUrl": "a@href",
+        "coverUrl": "img@src@js:getCover(result)",
+        "intro": ".desc@text",
+        "kind": "p@span@text",
+        "lastChapter": "ul@li@a@text",
+        "name": "h3@a@text"
+    },
+    "ruleSearch": {
+        "author": "p@a@text##作者[：:]",
+        "bookList": ".item",
+        "bookUrl": "a@href",
+        "coverUrl": "img@src@js:getCover(result)",
+        "kind": "p@span@text",
+        "lastChapter": "ul@li@a@text",
+        "name": "h3@a@text"
+    },
+    "ruleToc": {
+        "chapterList": "#list@ul@li@a",
+        "chapterName": "text##[\\(\\{（｛【].*[首为求更谢乐发推票章盟第补合感订加字KkWw\\/].*[\\)\\}）｝】]",
+        "chapterUrl": "href",
+        "nextTocUrl": "text.下一页@href"
+    },
+    "searchUrl": "/i/sor.aspx?key={{key}}",
+    "weight": 0,
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ Sudugu."
+}

@@ -1,0 +1,56 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ po5.",
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceName": "po5 18+",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://www.po5.net#yck7839",
+    "bookUrlPattern": "https?://www.po5.net/\\w+/b/\\w+.html",
+    "customButton": false,
+    "customOrder": 36,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "Khoan Xuyên::https://www.po5.net/tuijian/kuaichuan/{{page==1?'':'index_'+page+'.html'}}\nLịch Sử Đồng Nhân::https://www.52shuku.net/Tags_Nan/LiShiTongRen{{page==1?'.html':'_'+page+'.html'}}\nKhông CP::https://www.po5.net/Tags_Nan/wu-cp{{page==1?'.html':'_'+page+'.html'}}\nHiện Đại Đam Mỹ::https://www.po5.net/xiandaidushi/<,index_{{page}}.html>\nXuyên Không Đam Mỹ::https://www.po5.net/chongsheng/<,index_{{page}}.html>\nCổ Đại Giá Không Đam Mỹ::https://www.po5.net/jiakong/<,index_{{page}}.html>\nGL Bách Hợp::https://www.po5.net/gl/<,index_{{page}}.html>\nTổng Mạn Đồng Nhân::https://www.po5.net/bl/<,index_{{page}}.html>\nNgôn Tình::https://www.po5.net/yanqing/<,index_{{page}}.html>\nNam Kênh::https://www.po5.net/nan/<,index_{{page}}.html>",
+    "header": "{\"User-Agent\":\"Mozilla/5.0 (Linux; Android 9) Mobile Safari/537.36\"}",
+    "lastUpdateTime": 1796442700914,
+    "respondTime": 5700,
+    "ruleBookInfo": {
+        "author": "h1@text##【.*|.*_",
+        "canReName": "1",
+        "intro": ".article-content@p.1@text##.*简介：|.*文案：",
+        "kind": ".article-content@p.2@text##.*专题：",
+        "lastChapter": "time.muted@text"
+    },
+    "ruleContent": {
+        "content": "#nr1@html&&class.article-content@html",
+        "replaceRegex": "##目录.*尾页|Tips：.*|传送门：.*|Top|.*http.*|小贴士.*书库.*|目录 上一页",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "class.note@text##.*作者：|【.*",
+        "bookList": ".content article!0",
+        "bookUrl": "a.0@href",
+        "intro": ".note@text##.*简介：|.*文案：",
+        "kind": "class.note@text##简介：.*|文案：.*|.*【|】.*",
+        "lastChapter": "span.-1@text",
+        "name": "class.note@text##.*《|》.*"
+    },
+    "ruleSearch": {
+        "author": "class.note@text##.*作者：|【.*",
+        "bookList": ".excerpt",
+        "bookUrl": "a.0@href",
+        "checkKeyWord": "燕王和我",
+        "intro": ".note@text##.*简介：|.*文案：",
+        "kind": "a.1@text",
+        "name": "class.note@text##.*《|》.*",
+        "wordCount": "class.note@text##.*【|】.*"
+    },
+    "ruleToc": {
+        "chapterList": "ul.list li a",
+        "chapterName": "text",
+        "chapterUrl": "href"
+    },
+    "searchUrl": "/so/search.php?q={{key}}<,&m=&f=_all&s=&p={{page}}>",
+    "weight": 0
+}

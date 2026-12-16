@@ -1,0 +1,57 @@
+{
+    "bookSourceName": "m.rouwenwu2",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://m.rouwenwu2.com",
+    "bookUrlPattern": "https?://m\\.rouwenwu2\\.com/book/\\d+\\.html",
+    "customButton": false,
+    "customOrder": 12,
+    "enabled": true,
+    "enabledCookieJar": false,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"Bảng xếp hạng\", \"style\": {\"layout_flexBasisPercent\": 1.0, \"layout_wrapBefore\": true}}, {\"title\": \"Tổng điểm\", \"url\": \"https://m.rouwenwu2.com/top/allvisit_1/\"}, {\"title\": \"Tháng\", \"url\": \"https://m.rouwenwu2.com/top/monthvisit_1/\"}, {\"title\": \"Tuần\", \"url\": \"https://m.rouwenwu2.com/top/weekvisit_1/\"}, {\"title\": \"Hoàn thành\", \"url\": \"https://m.rouwenwu2.com/full/1/\"}, {\"title\": \"Thể loại\", \"style\": {\"layout_flexBasisPercent\": 1.0, \"layout_wrapBefore\": true}}, {\"title\": \"Huyền huyễn kỳ ảo\", \"url\": \"https://m.rouwenwu2.com/sort/1_1/\"}, {\"title\": \"Võ hiệp tiên hiệp\", \"url\": \"https://m.rouwenwu2.com/sort/2_1/\"}, {\"title\": \"Đô thị ngôn tình\", \"url\": \"https://m.rouwenwu2.com/sort/3_1/\"}, {\"title\": \"Khoa huyễn võng du\", \"url\": \"https://m.rouwenwu2.com/sort/4_1/\"}, {\"title\": \"Kinh dị trinh thám\", \"url\": \"https://m.rouwenwu2.com/sort/5_1/\"}, {\"title\": \"Đam mỹ đồng nhân\", \"url\": \"https://m.rouwenwu2.com/sort/6_1/\"}, {\"title\": \"Xuyên việt không gian\", \"url\": \"https://m.rouwenwu2.com/sort/7_1/\"}, {\"title\": \"Cao lạt nùng tình\", \"url\": \"https://m.rouwenwu2.com/sort/8_1/\"}, {\"title\": \"Cấm kỵ bách hợp\", \"url\": \"https://m.rouwenwu2.com/sort/9_1/\"}, {\"title\": \"Văn học tinh phẩm\", \"url\": \"https://m.rouwenwu2.com/sort/10_1/\"}]",
+    "header": "@js:\nJSON.stringify({\n  \"User-Agent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1\",\n  \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\",\n  \"Accept-Language\": \"zh-CN,zh;q=0.9,vi;q=0.8\"\n});",
+    "jsLib": "function isJunkCode(c) {\n    return (c >= 0x0400 && c <= 0x04ff) || (c >= 0x0370 && c <= 0x03ff) ||\n        (c >= 0x2800 && c <= 0x28ff) || (c >= 0x2100 && c <= 0x218f) ||\n        (c >= 0x2460 && c <= 0x24ff) || (c >= 0x3300 && c <= 0x33ff) ||\n        (c >= 0x0100 && c <= 0x024f) || (c >= 0x2c60 && c <= 0x2c7f) ||\n        (c >= 0xff21 && c <= 0xff3a) || (c >= 0xff41 && c <= 0xff5a) ||\n        (c >= 0x2150 && c <= 0x218f);\n}\n\nfunction hasCJK(s) {\n    for (var i = 0; i < s.length; i++) {\n        var c = s.charCodeAt(i);\n        if (c >= 0x4e00 && c <= 0x9fff) return true;\n    }\n    return false;\n}\n\nfunction hasLatin(s) {\n    for (var i = 0; i < s.length; i++) {\n        var c = s.charCodeAt(i);\n        if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57)) return true;\n    }\n    return false;\n}\n\nfunction cleanTitle(t) {\n    if (!t) return \"\";\n    t = String(t).replace(/\\s+/g, \" \").trim();\n    var cut = -1;\n    for (var i = 0; i < t.length; i++) {\n        if (isJunkCode(t.charCodeAt(i))) { cut = i; break; }\n    }\n    var dom = /[A-Za-z][A-Za-z0-9]{0,8}\\s*\\.[a-z]{2,5}\\b/i.exec(t);\n    if (dom && (cut < 0 || dom.index < cut)) cut = dom.index;\n    var dom2 = /\\.[a-z]{2,5}\\b/i.exec(t);\n    if (dom2 && (cut < 0 || dom2.index < cut)) cut = dom2.index;\n    if (cut > 0) t = t.substring(0, cut);\n    t = t.replace(/点/g, \" \").replace(/\\s+/g, \" \").trim();\n    var arr = t.split(\" \");\n    while (arr.length > 1) {\n        var last = arr[arr.length - 1];\n        if (hasLatin(last) && !hasCJK(last)) arr.pop();\n        else break;\n    }\n    t = arr.join(\" \").replace(/[\\s\\-_]+$/, \"\").trim();\n    return t;\n}\n\nfunction cleanContent(t) {\n    if (!t) return \"\";\n    var lines = String(t).split(\"\\n\");\n    var out = [];\n    for (var i = 0; i < lines.length; i++) {\n        var ln = lines[i];\n        var spam = false;\n        for (var j = 0; j < ln.length; j++) {\n            if (isJunkCode(ln.charCodeAt(j))) { spam = true; break; }\n        }\n        if (!spam && /\\.[a-z]{2,5}\\b/i.test(ln)) spam = true;\n        var cjk = 0;\n        for (var k = 0; k < ln.length; k++) {\n            var cc = ln.charCodeAt(k);\n            if (cc >= 0x4e00 && cc <= 0x9fff) cjk++;\n        }\n        if (spam && cjk < 6) continue;\n        out.push(ln);\n    }\n    return out.join(\"\\n\");\n}\n\nfunction fixCover(u) {\n    if (!u) return \"\";\n    var s = String(u).trim();\n    if (s.indexOf(\"//\") === 0) s = \"http:\" + s;\n    if (s.indexOf(\"http\") !== 0) s = \"http://img.rouwenwu2.com/\" + s.replace(/^\\/+/, \"\");\n    return s;\n}",
+    "lastUpdateTime": 1794805436101,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "class.xx@tag.li.2@tag.a@text",
+        "coverUrl": "class.xsfm@tag.img@src@js:fixCover(result)",
+        "intro": "class.jianjie@text",
+        "kind": "class.xx@tag.li.1@tag.a@text",
+        "lastChapter": "class.xx@tag.li.3@tag.a@text@js:cleanTitle(result)",
+        "name": "class.xx@tag.li.0@text",
+        "tocUrl": "class.gengduo@tag.a@href"
+    },
+    "ruleContent": {
+        "content": "id.nr@html@js:cleanContent(result.replace(/<br\\s*\\/?>/gi,'\\n').replace(/<\\/p>/gi,'\\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/[ \\t]+\\n/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').trim().replace(/^[^\\n]*作者\\s*[:：][^\\n]*\\n+/,''))",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "class.tjxs@tag.span.1@tag.a@text",
+        "bookList": "class.list@tag.ul",
+        "bookUrl": "class.xsm@tag.a@href",
+        "coverUrl": "class.tjimg@tag.img@src@js:fixCover(result)",
+        "intro": "class.tjxs@tag.span.2@text",
+        "kind": "class.tjrs@text",
+        "name": "class.xsm@tag.a@text@js:cleanTitle(result)"
+    },
+    "ruleSearch": {
+        "author": "tag.a.2@text",
+        "bookList": "class.slist@tag.li",
+        "bookUrl": "class.blue@href",
+        "coverUrl": "class.blue@href@js:\"\"",
+        "kind": "tag.a.0@text",
+        "name": "class.blue@text@js:cleanTitle(result)"
+    },
+    "ruleToc": {
+        "chapterList": "@css:.lb li a[href]",
+        "chapterName": "text@js:cleanTitle(result)",
+        "chapterUrl": "href",
+        "nextTocUrl": "@css:.showpage a[href]@href"
+    },
+    "searchUrl": "https://m.rouwenwu2.com/s.php,{\"method\":\"POST\",\"body\":\"s={{key}}&submit=&type=articlename\",\"charset\":\"GBK\"}",
+    "weight": 0,
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ m.rouwenwu2."
+}

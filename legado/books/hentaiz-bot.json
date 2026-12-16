@@ -1,0 +1,47 @@
+{
+    "bookSourceComment": "Nguồn video hoạt hình người lớn từ HentaiZ.",
+    "bookSourceGroup": "Video",
+    "bookSourceName": "HentaiZ Video",
+    "bookSourceType": 4,
+    "bookSourceUrl": "https://hentaiz.bot",
+    "bookUrlPattern": "https?://hentaiz\\.bot/hentai/.+",
+    "customButton": false,
+    "customOrder": 4,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"☆ HentaiZ Video ☆\", \"url\": \"\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Trang chủ\", \"url\": \"https://hentaiz.bot/?page={page}\"}, {\"title\": \"Top Ngày\", \"url\": \"https://hentaiz.bot/?view=top&tab=day&page={page}\"}, {\"title\": \"Top Tuần\", \"url\": \"https://hentaiz.bot/?view=top&tab=week&page={page}\"}, {\"title\": \"Top Tháng\", \"url\": \"https://hentaiz.bot/?view=top&tab=month&page={page}\"}, {\"title\": \"☆ THỂ LOẠI  ☆\", \"url\": \"\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Vietsub\", \"url\": \"https://hentaiz.bot/the-loai/vietsub?page={page}\"}, {\"title\": \"Big Boobs\", \"url\": \"https://hentaiz.bot/the-loai/big-boobs?page={page}\"}, {\"title\": \"Blow Job\", \"url\": \"https://hentaiz.bot/the-loai/blow-job?page={page}\"}, {\"title\": \"Rape\", \"url\": \"https://hentaiz.bot/the-loai/rape?page={page}\"}, {\"title\": \"School Girl\", \"url\": \"https://hentaiz.bot/the-loai/school-girl?page={page}\"}, {\"title\": \"Boob Job\", \"url\": \"https://hentaiz.bot/the-loai/boob-job?page={page}\"}, {\"title\": \"Stocking\", \"url\": \"https://hentaiz.bot/the-loai/stocking?page={page}\"}, {\"title\": \"Virgin\", \"url\": \"https://hentaiz.bot/the-loai/virgin?page={page}\"}, {\"title\": \"Anal\", \"url\": \"https://hentaiz.bot/the-loai/anal?page={page}\"}, {\"title\": \"Mind Break\", \"url\": \"https://hentaiz.bot/the-loai/mind-break?page={page}\"}, {\"title\": \"Threesome\", \"url\": \"https://hentaiz.bot/the-loai/threesome?page={page}\"}, {\"title\": \"Femdom\", \"url\": \"https://hentaiz.bot/the-loai/femdom?page={page}\"}, {\"title\": \"Ahegao\", \"url\": \"https://hentaiz.bot/the-loai/ahegao?page={page}\"}, {\"title\": \"Sex Toy\", \"url\": \"https://hentaiz.bot/the-loai/sex-toy?page={page}\"}, {\"title\": \"Không Che\", \"url\": \"https://hentaiz.bot/the-loai/khong-che?page={page}\"}, {\"title\": \"Plot\", \"url\": \"https://hentaiz.bot/the-loai/plot?page={page}\"}, {\"title\": \"Vanilla\", \"url\": \"https://hentaiz.bot/the-loai/vanilla?page={page}\"}, {\"title\": \"Bondage\", \"url\": \"https://hentaiz.bot/the-loai/bondage?page={page}\"}, {\"title\": \"Harem\", \"url\": \"https://hentaiz.bot/the-loai/harem?page={page}\"}, {\"title\": \"Thủ Dâm\", \"url\": \"https://hentaiz.bot/the-loai/thu-dam?page={page}\"}, {\"title\": \"Double Penetration\", \"url\": \"https://hentaiz.bot/the-loai/double-penetration?page={page}\"}, {\"title\": \"Gang Bang\", \"url\": \"https://hentaiz.bot/the-loai/gang-bang?page={page}\"}, {\"title\": \"Milf\", \"url\": \"https://hentaiz.bot/the-loai/milf?page={page}\"}, {\"title\": \"Loạn Luân\", \"url\": \"https://hentaiz.bot/the-loai/loan-luan?page={page}\"}, {\"title\": \"Mind Control\", \"url\": \"https://hentaiz.bot/the-loai/mind-control?page={page}\"}, {\"title\": \"Tsundere\", \"url\": \"https://hentaiz.bot/the-loai/tsundere?page={page}\"}, {\"title\": \"Yuri\", \"url\": \"https://hentaiz.bot/the-loai/yuri?page={page}\"}, {\"title\": \"Loli\", \"url\": \"https://hentaiz.bot/the-loai/loli?page={page}\"}, {\"title\": \"Romance\", \"url\": \"https://hentaiz.bot/the-loai/romance?page={page}\"}, {\"title\": \"Teacher\", \"url\": \"https://hentaiz.bot/the-loai/teacher?page={page}\"}, {\"title\": \"NTR\", \"url\": \"https://hentaiz.bot/the-loai/ntr?page={page}\"}, {\"title\": \"Megane\", \"url\": \"https://hentaiz.bot/the-loai/megane?page={page}\"}, {\"title\": \"Orgy\", \"url\": \"https://hentaiz.bot/the-loai/orgy?page={page}\"}, {\"title\": \"Bdsm\", \"url\": \"https://hentaiz.bot/the-loai/bdsm?page={page}\"}, {\"title\": \"Maid\", \"url\": \"https://hentaiz.bot/the-loai/maid?page={page}\"}, {\"title\": \"Tentacle\", \"url\": \"https://hentaiz.bot/the-loai/tentacle?page={page}\"}, {\"title\": \"Monster\", \"url\": \"https://hentaiz.bot/the-loai/monster?page={page}\"}, {\"title\": \"Đồ Bơi\", \"url\": \"https://hentaiz.bot/the-loai/do-boi?page={page}\"}, {\"title\": \"Y Tá\", \"url\": \"https://hentaiz.bot/the-loai/y-ta?page={page}\"}, {\"title\": \"Ugly Bastard\", \"url\": \"https://hentaiz.bot/the-loai/ugly-bastard?page={page}\"}, {\"title\": \"Lactation\", \"url\": \"https://hentaiz.bot/the-loai/lactation?page={page}\"}, {\"title\": \"Dark Skin\", \"url\": \"https://hentaiz.bot/the-loai/dark-skin?page={page}\"}, {\"title\": \"Fantasy\", \"url\": \"https://hentaiz.bot/the-loai/fantasy?page={page}\"}, {\"title\": \"Guro\", \"url\": \"https://hentaiz.bot/the-loai/guro?page={page}\"}, {\"title\": \"Futanari\", \"url\": \"https://hentaiz.bot/the-loai/futanari?page={page}\"}, {\"title\": \"X-Ray\", \"url\": \"https://hentaiz.bot/the-loai/x-ray?page={page}\"}, {\"title\": \"3D\", \"url\": \"https://hentaiz.bot/the-loai/3d?page={page}\"}, {\"title\": \"Foot Job\", \"url\": \"https://hentaiz.bot/the-loai/foot-job?page={page}\"}, {\"title\": \"Tống tình\", \"url\": \"https://hentaiz.bot/the-loai/tong-tinh?page={page}\"}, {\"title\": \"Bao cao su\", \"url\": \"https://hentaiz.bot/the-loai/bao-cao-su?page={page}\"}, {\"title\": \"Shota\", \"url\": \"https://hentaiz.bot/the-loai/shota?page={page}\"}, {\"title\": \"Elf\", \"url\": \"https://hentaiz.bot/the-loai/elf?page={page}\"}, {\"title\": \"Softcore\", \"url\": \"https://hentaiz.bot/the-loai/softcore?page={page}\"}, {\"title\": \"Kemonomimi\", \"url\": \"https://hentaiz.bot/the-loai/kemonomimi?page={page}\"}, {\"title\": \"Scat\", \"url\": \"https://hentaiz.bot/the-loai/scat?page={page}\"}, {\"title\": \"Tiểu tiện\", \"url\": \"https://hentaiz.bot/the-loai/tieu-tien?page={page}\"}, {\"title\": \"Succubus\", \"url\": \"https://hentaiz.bot/the-loai/succubus?page={page}\"}, {\"title\": \"Quấy rối\", \"url\": \"https://hentaiz.bot/the-loai/quay-roi?page={page}\"}, {\"title\": \"Cosplay\", \"url\": \"https://hentaiz.bot/the-loai/cosplay?page={page}\"}, {\"title\": \"Thuốc\", \"url\": \"https://hentaiz.bot/the-loai/thuoc?page={page}\"}, {\"title\": \"Josei\", \"url\": \"https://hentaiz.bot/the-loai/josei?page={page}\"}, {\"title\": \"Thụ thai\", \"url\": \"https://hentaiz.bot/the-loai/thu-thai?page={page}\"}, {\"title\": \"Trap\", \"url\": \"https://hentaiz.bot/the-loai/trap?page={page}\"}, {\"title\": \"Yaoi\", \"url\": \"https://hentaiz.bot/the-loai/yaoi?page={page}\"}, {\"title\": \"Gel bôi trơn\", \"url\": \"https://hentaiz.bot/the-loai/gel-boi-tron?page={page}\"}, {\"title\": \"Ti thụt\", \"url\": \"https://hentaiz.bot/the-loai/ti-thut?page={page}\"}, {\"title\": \"Pregnant\", \"url\": \"https://hentaiz.bot/the-loai/pregnant?page={page}\"}, {\"title\": \"Impregnate\", \"url\": \"https://hentaiz.bot/the-loai/impregnate?page={page}\"}]",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36\"}",
+    "lastUpdateTime": 1795684831944,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "coverUrl": "@css:meta[property=og:image]@content",
+        "intro": "@css:meta[property=og:description]@content",
+        "name": "@css:meta[property=og:title]@content##\\s*-\\s*Hentai.*##"
+    },
+    "ruleContent": {
+        "content": "@js:(function(){var h=String(result);var m=h.match(/videos\\/([a-f0-9]{24})\\//);var id=m?m[1]:'';if(!id)return '';return 'https://vcast.name/videos/'+id+'/master.m3u8,{\"headers\":{\"Referer\":\"https://vcast.name/\"}}'})()",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "bookList": "@css:.item-box",
+        "bookUrl": "@css:a@href",
+        "coverUrl": "@css:img.image-box__poster__poster@src",
+        "name": "@css:a@title||@css:h3@text"
+    },
+    "ruleSearch": {
+        "bookList": "@css:.item-box",
+        "bookUrl": "@css:a@href",
+        "checkKeyWord": "overflow",
+        "coverUrl": "@css:img.image-box__poster__poster@src",
+        "name": "@css:a@title||@css:h3@text"
+    },
+    "ruleToc": {
+        "chapterList": "@css:html",
+        "chapterName": "@js:'Xem phim'",
+        "chapterUrl": "@js:String(baseUrl)"
+    },
+    "searchUrl": "https://hentaiz.bot/tim-kiem/{{key}}?page={{page}}",
+    "weight": 0
+}

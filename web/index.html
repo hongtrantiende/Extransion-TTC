@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho nguồn sách mở rộng · Novela</title>
+<meta name="description" content="Kho nguồn sách và nguồn RSS mở rộng cho Novela và Legado, đọc trực tiếp từ repo nên luôn theo kịp khi nguồn thay đổi.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
+<link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="shell site-head-inner">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true"><img src="icon.svg" alt="" width="36" height="36"></span>
+      <span class="brand-text"><b>Novela</b><small>Kho nguồn sách mở rộng</small></span>
+    </a>
+    <nav class="site-nav">
+      <a href="https://hongtrantiende.github.io/novela-app/">Trang chủ</a>
+      <a href="https://hongtrantiende.github.io/novela-app/download">Tải xuống</a>
+      <a href="https://hongtrantiende.github.io/novela-app/guide/">Hướng dẫn</a>
+      <button class="nav-repo" id="donateBtn" type="button">Donate</button>
+    </nav>
+  </div>
+</header>
+
+<main class="shell page">
+  <section class="hero">
+    <p class="eyebrow">Kho nguồn</p>
+    <h1>Kho nguồn sách mở rộng</h1>
+    <p class="lede">
+      Kho nguồn sách và RSS chính thức cùng cộng đồng dành riêng cho Novela và Legado.
+      Khám phá, lọc nguồn và nạp nhanh vào ứng dụng của bạn.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary pill" id="installAllBtn" href="#">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Cài kho nguồn
+      </a>
+      <a class="btn pill" href="https://hongtrantiende.github.io/novela-app/download">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Tải ứng dụng
+      </a>
+    </div>
+  </section>
+
+  <section class="summary" aria-label="Thống kê kho nguồn">
+    <div class="summary-card">
+      <div class="summary-top">
+        <div class="summary-total"><b id="totalCount">0</b><span>nguồn</span></div>
+        <div class="summary-split" id="summarySplit"></div>
+      </div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <div class="summary-legend" id="summaryLegend"></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div class="controls">
+      <label class="field-search">
+        <span class="sr-only">Tìm nguồn</span>
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Tìm kiếm nguồn" autocomplete="off">
+      </label>
+      <button class="filter-btn" id="groupBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="groupPop">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+        <span id="groupBtnLabel">Lọc</span>
+      </button>
+      <div class="select-wrap">
+        <select id="sort" aria-label="Sắp xếp">
+          <option value="name">Tên A-Z</option>
+          <option value="updated">Mới cập nhật</option>
+          <option value="size">Kích thước</option>
+        </select>
+      </div>
+      <div class="group-pop" id="groupPop" hidden>
+        <p class="group-pop-title">Lọc theo nhóm</p>
+        <div class="group-chips" id="groupChips"></div>
+      </div>
+    </div>
+
+    <div class="filters" id="kindChips">
+      <button class="chip" type="button" data-kind="all" aria-pressed="true">Tất cả</button>
+      <button class="chip" type="button" data-kind="book" aria-pressed="false">Nguồn sách</button>
+      <button class="chip" type="button" data-kind="rss" aria-pressed="false">Nguồn RSS</button>
+    </div>
+
+    <div class="banner" id="banner" hidden></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Không có nguồn nào khớp bộ lọc.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="shell foot-inner">
+    <div class="foot-brand">
+      <span class="mark" aria-hidden="true"><img src="icon.svg" alt="" width="34" height="34"></span>
+      <div>
+        <b>Novela</b>
+        <p>Trình đọc sách và truyện cho Android, nguồn JSON theo chuẩn Legado.</p>
+        <p class="foot-thanks">Cảm ơn bạn đã sử dụng và ủng hộ kho nguồn.</p>
+      </div>
+    </div>
+    <div class="foot-links">
+      <a href="https://hongtrantiende.github.io/novela-app/">Trang chủ Novela</a>
+      <a href="https://hongtrantiende.github.io/novela-app/download">Tải APK</a>
+    </div>
+  </div>
+  <div class="shell foot-import">
+    <p class="eyebrow">Nạp vào app</p>
+    <p class="section-lede">Mở <b>Nguồn</b> → <b>Thêm nguồn từ URL</b> rồi dán một trong các link dưới đây, hoặc copy JSON từng nguồn ở trên.</p>
+    <div class="links" id="importLinks"></div>
+  </div>
+</footer>
+
+<div class="selbar" id="selBar" hidden>
+  <span class="selbar-count"><b id="selCount">0</b> đã chọn</span>
+  <button class="selbar-clear" id="selClear" type="button">Bỏ chọn tất cả</button>
+  <button class="btn pill primary selbar-install" id="selInstall" type="button">Cài nguồn</button>
+</div>
+
+<div class="sheet-scrim" id="donateScrim" hidden></div>
+<aside class="sheet donate-sheet" id="donateSheet" hidden aria-label="Ủng hộ Novela">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <p class="eyebrow">Ủng hộ</p>
+      <h2>Cảm ơn bạn!</h2>
+    </div>
+    <button class="btn icon" type="button" id="donateClose" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="donate-body">
+    <img class="donate-qr" src="donate-qr.png" alt="Mã QR ủng hộ TPBank - Nguyễn Thành Nam - 0000 5952 184" width="888" height="1080">
+    <p class="donate-note">Quét mã để ủng hộ tác giả. Cảm ơn bạn rất nhiều!</p>
+  </div>
+</aside>
+
+<div class="sheet-scrim" id="sheetScrim" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-label="Tuỳ chọn nguồn">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <p class="eyebrow" id="sheetKind"></p>
+      <h2 id="sheetName"></h2>
+    </div>
+    <button class="btn icon" type="button" id="sheetClose" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <button class="sheet-url" id="sheetUrl" type="button">
+    <span class="sheet-url-label">Link JSON</span>
+    <code id="sheetUrlText"></code>
+    <span class="sheet-url-hint">Chạm để sao chép</span>
+  </button>
+  <div class="sheet-actions">
+    <button class="btn pill" type="button" id="sheetDownload">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Tải JSON
+    </button>
+    <a class="btn pill primary" id="sheetInstall" href="#">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Chạm để cài
+    </a>
+  </div>
+</aside>
+
+<script src="app.js?v=22"></script>
+</body>
+</html>

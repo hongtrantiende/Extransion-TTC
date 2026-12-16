@@ -1,0 +1,61 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ Feixingwen.",
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceName": "Feixingwen",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://feixingwen.com",
+    "bookUrlPattern": "https?://(?:www\\.)?feixingwen\\.com/book/\\d+/?$",
+    "concurrentRate": "0",
+    "customButton": false,
+    "customOrder": 37,
+    "enabled": true,
+    "enabledCookieJar": false,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"☆ XẾP HẠNG ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Bình chọn tuần\", \"url\": \"https://feixingwen.com/rank/0/{{page}}.html\"}, {\"title\": \"Bình chọn tháng\", \"url\": \"https://feixingwen.com/rank/month/0/{{page}}.html\"}, {\"title\": \"Bình chọn tổng\", \"url\": \"https://feixingwen.com/rank/all/0/{{page}}.html\"}, {\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Đam Mỹ\", \"url\": \"https://feixingwen.com/category/6292259598405/{{page}}.html\"}, {\"title\": \"Ngôn Tình\", \"url\": \"https://feixingwen.com/category/6292259647558/{{page}}.html\"}, {\"title\": \"Đồng Hành\", \"url\": \"https://feixingwen.com/category/6292259696711/{{page}}.html\"}, {\"title\": \"Bách Hợp\", \"url\": \"https://feixingwen.com/category/366324949721158/{{page}}.html\"}, {\"title\": \"Nguyên Sáng\", \"url\": \"https://feixingwen.com/category/7299993611337754/{{page}}.html\"}, {\"title\": \"Tổng Hợp\", \"url\": \"https://feixingwen.com/category/6292261531720/{{page}}.html\"}, {\"title\": \"PO18\", \"url\": \"https://feixingwen.com/category/444004770304069/{{page}}.html\"}, {\"title\": \"☆ HOÀN THÀNH ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Đam Mỹ full\", \"url\": \"https://feixingwen.com/category/finish/6292259598405/{{page}}.html\"}, {\"title\": \"PO18 full\", \"url\": \"https://feixingwen.com/category/finish/444004770304069/{{page}}.html\"}]",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\", \"Accept-Language\": \"zh-CN,zh;q=0.9,vi;q=0.8,en;q=0.7\", \"Referer\": \"https://feixingwen.com/\"}",
+    "lastUpdateTime": 1796445747896,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "@css:div.BGsectionOne-top-right p.author span a@text||meta[property=\"og:novel:author\"]@content##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "coverUrl": "@css:div.BGsectionOne-top-left img@_src||meta[property=\"og:image\"]@content##^https://area52\\.mitecdn\\.com/book-image\\.jpg$##",
+        "intro": "@css:p.BGsectionTwo-bottom@text||meta[property=\"og:description\"]@content##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "kind": "@css:div.BGsectionOne-top-right p.category a[href^=\"/category/\"]@text||meta[property=\"og:novel:category\"]@content##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "lastChapter": "@css:div.BGsectionOne-top-right p.newestChapter span a@text||meta[property=\"og:novel:lastest_chapter_name\"]@content##(?:^\\u9605\\u8bfb\\u6587\\u7ae0\\s\\u5b8c\\u7ed3\\s\\u6536\\u85cf\\u5230\\u4e66\\u67dc\\s\\S*\\s)|(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "name": "@css:div.BGsectionOne-top-right p.title@text||meta[property=\"og:novel:book_name\"]@content##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "tocUrl": "@css:a[href$=\"/catalog/\"]@href",
+        "wordCount": ""
+    },
+    "ruleContent": {
+        "content": "@js:(function(){var h=String(src||'');var cl=function(t){return String(t).replace(/[\\u200b-\\u200f\\u2060-\\u2064\\ufeff]|&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;/g,'');};var seg='';var i=h.indexOf('RBGsectionThree-content');if(i>-1){var e=h.indexOf('</div>',i);if(e>i){seg=h.substring(i,e);}}seg=seg.replace(/<p[^>]*>[^<]*<\\/p>/g,function(x){return x.indexOf('color')>-1?'':x;});var d=h.indexOf('d(\"');if(d<0){return cl(seg);}var s1=d+2;var e1=h.indexOf('\"',s1+1);if(e1<0){return cl(seg);}var ct=h.substring(s1+1,e1).split('\\\\/').join('/');var s2=h.indexOf('\"',e1+1);var e2=h.indexOf('\"',s2+1);if(s2<0||e2<0){return cl(seg);}var key=h.substring(s2+1,e2);if(!key.match(/^[0-9a-f]{32}$/)){return cl(seg);}try{var db=Packages.java.security.MessageDigest.getInstance('MD5').digest(new Packages.java.lang.String(key).getBytes('UTF-8'));var hx='';var pool='0123456789abcdef';for(var k=0;k<db.length;k++){var v=db[k]&255;hx=hx+pool.charAt(v>>>4)+pool.charAt(v&15);}var ci=Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');var ks=new Packages.javax.crypto.spec.SecretKeySpec(new Packages.java.lang.String(hx.substring(16,32)).getBytes('UTF-8'),'AES');var iv=new Packages.javax.crypto.spec.IvParameterSpec(new Packages.java.lang.String(hx.substring(0,16)).getBytes('UTF-8'));ci.init(2,ks,iv);var pt=ci.doFinal(Packages.android.util.Base64.decode(ct,0));return cl(new Packages.java.lang.String(pt,'UTF-8'));}catch(err){return cl(seg);}})()",
+        "replaceRegex": "",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "",
+        "bookList": "@css:div.book_list_img li,div.CGsectionTwo-right-content-unit",
+        "bookUrl": "@css:a[href^=\"/book/\"]@href",
+        "coverUrl": "@css:img@_src##^https://area52\\.mitecdn\\.com/book-image\\.jpg$##",
+        "intro": "",
+        "kind": "",
+        "name": "@css:a[href^=\"/book/\"]@text##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##"
+    },
+    "ruleSearch": {
+        "author": "@css:span a[href^=\"/writer/\"]@text##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "bookList": "@css:div.SHsectionThree-middle p",
+        "bookUrl": "@css:span a[href^=\"/book/\"]@href",
+        "checkKeyWord": "alpha",
+        "coverUrl": "",
+        "intro": "",
+        "kind": "@css:span a[href^=\"/category/\"]@text",
+        "name": "@css:span a[href^=\"/book/\"]@text##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##"
+    },
+    "ruleToc": {
+        "chapterList": "@js:(function(){var h=String(src||'');var b=String(baseUrl||'');var hm=b.match(/https?:\\/\\/[^\\/]+/);var host=hm?hm[0]:'https://feixingwen.com';var parts=h.split('BCsectionTwo-top-chapter');var rows=[];for(var i=1;i<parts.length;i++){var s=parts[i];var o=s.match(/data-coeb8b84=\"([0-9]+)\"/);var t=s.match(/data-co4a3ecd=\"([^\"]*)\"/);var c=s.match(/data-co4cb913=\"([^\"]*)\"/);if(o===null){continue;}if(c===null){continue;}var p=java.base64Decode(c[1]);if(p.length<5){continue;}var nm=t?t[1]:'Chuong '+o[1];rows.push([parseInt(o[1],10),host+p,nm]);}rows.sort(function(x,y){return x[0]-y[0];});var out=new Packages.java.util.ArrayList();for(var j=0;j<rows.length;j++){var d=rows[j][2];d=d.replace(/<(?![a-zA-Z\\/])/g,'&lt;');d=d.replace(/&(?![a-zA-Z]+;|#[0-9]+;|#x[0-9a-fA-F]+;)/g,'&amp;');out.add('<a href=\"'+rows[j][1]+'\">'+d+'</a>');}return out;})()",
+        "chapterName": "@css:a@text##(?:&#820[4-7];|&#x200[b-fB-F];|&zwnj;|&zwj;|&lrm;|&rlm;|[\\u200b-\\u200f\\u2060-\\u2064\\ufeff])##",
+        "chapterUrl": "@css:a@href",
+        "nextTocUrl": "@js:(function(){var h=String(src||'');var b=String(baseUrl||'');var m=h.match(/\\u7b2c<span>([0-9]+)<\\/span>\\/<span>([0-9]+)<\\/span>\\u9875/);if(m===null){return '';}if(parseInt(m[1],10)!==1){return '';}var tot=parseInt(m[2],10);if(tot<2){return '';}var base=b.replace(/\\/catalog\\/[^\\/]*$/,'/catalog/');var out=[];for(var i=2;i<=tot;i++){out.push(base+i+'.html');}return out.join('\\n');})()"
+    },
+    "searchUrl": "https://feixingwen.com/search/{{key}}/{{page}}.html",
+    "weight": 0
+}

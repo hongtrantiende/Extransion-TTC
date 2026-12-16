@@ -1,0 +1,53 @@
+{
+    "bookSourceComment": "Nguồn nhạc và âm thanh từ Zing MP3.",
+    "bookSourceGroup": "Nguồn Âm Thanh",
+    "bookSourceName": "Zing MP3",
+    "bookSourceType": 1,
+    "bookSourceUrl": "https://zingmp3.vn",
+    "customButton": false,
+    "customOrder": 24,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "@js:function zb(s){return new Packages.java.lang.String(s).getBytes('UTF-8');}\nfunction zh(b){var o='';for(var i=0;i<b.length;i++){var v=(b[i]+256)%256;o+=(v<16?'0':'')+v.toString(16);}return o;}\nfunction z256(s){return zh(Packages.java.security.MessageDigest.getInstance('SHA-256').digest(zb(s)));}\nfunction zhm(k,m){var a=Packages.javax.crypto.Mac.getInstance('HmacSHA512');a.init(new Packages.javax.crypto.spec.SecretKeySpec(zb(k),'HmacSHA512'));return zh(a.doFinal(zb(m)));}\nvar ZS='2aa2d1c561e809b267f3638c4a307aab',ZK='88265e23d4284f25963e6eedac8fbfa3',ZV='1.6.34';\nfunction zck(){try{if(!cookie.getKey('https://zingmp3.vn','zmp3_rqid')){java.ajax('https://zingmp3.vn/');}}catch(e){}}\nfunction zurl(p,q,core){zck();var t=''+Math.floor(new Date().getTime()/1000);var s=zhm(ZS,p+z256(core?core(t):('ctime='+t+'version='+ZV)));var u='https://zingmp3.vn'+p+'?ctime='+t+'&version='+ZV+'&apiKey='+ZK+'&sig='+s;for(var k in q){u+='&'+k+'='+encodeURIComponent(q[k]);}return u;}\nJSON.stringify([{title:'Zing Chart',url:zurl('/api/v2/page/get/chart-home',{},null)}])",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Linux; Android 12; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36\"}",
+    "lastUpdateTime": 1794766820340,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "$.a",
+        "coverUrl": "$.c",
+        "init": "@js:JSON.stringify({n:(typeof book!=='undefined'&&book.name)?book.name:'',a:(typeof book!=='undefined'&&book.author)?book.author:'',c:(typeof book!=='undefined'&&book.coverUrl)?book.coverUrl:'',i:(typeof book!=='undefined'&&book.intro)?book.intro:''})",
+        "intro": "$.i",
+        "name": "$.n"
+    },
+    "ruleContent": {
+        "content": "@js:function zb(s){return new Packages.java.lang.String(s).getBytes('UTF-8');}\nfunction zh(b){var o='';for(var i=0;i<b.length;i++){var v=(b[i]+256)%256;o+=(v<16?'0':'')+v.toString(16);}return o;}\nfunction z256(s){return zh(Packages.java.security.MessageDigest.getInstance('SHA-256').digest(zb(s)));}\nfunction zhm(k,m){var a=Packages.javax.crypto.Mac.getInstance('HmacSHA512');a.init(new Packages.javax.crypto.spec.SecretKeySpec(zb(k),'HmacSHA512'));return zh(a.doFinal(zb(m)));}\nvar ZS='2aa2d1c561e809b267f3638c4a307aab',ZK='88265e23d4284f25963e6eedac8fbfa3',ZV='1.6.34';\nfunction zck(){try{if(!cookie.getKey('https://zingmp3.vn','zmp3_rqid')){java.ajax('https://zingmp3.vn/');}}catch(e){}}\nfunction zurl(p,q,core){zck();var t=''+Math.floor(new Date().getTime()/1000);var s=zhm(ZS,p+z256(core?core(t):('ctime='+t+'version='+ZV)));var u='https://zingmp3.vn'+p+'?ctime='+t+'&version='+ZV+'&apiKey='+ZK+'&sig='+s;for(var k in q){u+='&'+k+'='+encodeURIComponent(q[k]);}return u;}\nvar id=(baseUrl||'').split('/').pop().replace('.html','');\nvar r=java.ajax(zurl('/api/v2/song/get/streaming',{id:id},function(t){return 'ctime='+t+'id='+id+'version='+ZV;}));\nvar d={};try{d=(JSON.parse(r)||{}).data||{};}catch(e){}\nvar u=d['128'];\nif(typeof u!=='string'||u.indexOf('http')!==0){u=d['320'];}\nif(typeof u!=='string'||u.indexOf('http')!==0){u='';}\nu",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "$.artistsNames",
+        "bookList": "$.data.RTChart.items[*]",
+        "bookUrl": "@js:'https://zingmp3.vn/song/'+result.encodeId",
+        "coverUrl": "$.thumbnailM",
+        "intro": "@js:(result.album&&result.album.title)?('Album: '+result.album.title):''",
+        "kind": "Zing MP3",
+        "name": "$.title"
+    },
+    "ruleSearch": {
+        "author": "$.artistsNames",
+        "bookList": "$.data.songs[*]",
+        "bookUrl": "@js:'https://zingmp3.vn/song/'+result.encodeId",
+        "coverUrl": "$.thumbnailM",
+        "intro": "@js:(result.album&&result.album.title)?('Album: '+result.album.title):''",
+        "kind": "Zing MP3",
+        "name": "$.title"
+    },
+    "ruleToc": {
+        "chapterList": "@js:var nm=(typeof book!=='undefined'&&book.name)?String(book.name):'Zing MP3';var a=[];a.push(Packages.java.lang.String(JSON.stringify({n:nm,u:String(baseUrl)})));a",
+        "chapterName": "$.n",
+        "chapterUrl": "$.u"
+    },
+    "searchUrl": "@js:function zb(s){return new Packages.java.lang.String(s).getBytes('UTF-8');}\nfunction zh(b){var o='';for(var i=0;i<b.length;i++){var v=(b[i]+256)%256;o+=(v<16?'0':'')+v.toString(16);}return o;}\nfunction z256(s){return zh(Packages.java.security.MessageDigest.getInstance('SHA-256').digest(zb(s)));}\nfunction zhm(k,m){var a=Packages.javax.crypto.Mac.getInstance('HmacSHA512');a.init(new Packages.javax.crypto.spec.SecretKeySpec(zb(k),'HmacSHA512'));return zh(a.doFinal(zb(m)));}\nvar ZS='2aa2d1c561e809b267f3638c4a307aab',ZK='88265e23d4284f25963e6eedac8fbfa3',ZV='1.6.34';\nfunction zck(){try{if(!cookie.getKey('https://zingmp3.vn','zmp3_rqid')){java.ajax('https://zingmp3.vn/');}}catch(e){}}\nfunction zurl(p,q,core){zck();var t=''+Math.floor(new Date().getTime()/1000);var s=zhm(ZS,p+z256(core?core(t):('ctime='+t+'version='+ZV)));var u='https://zingmp3.vn'+p+'?ctime='+t+'&version='+ZV+'&apiKey='+ZK+'&sig='+s;for(var k in q){u+='&'+k+'='+encodeURIComponent(q[k]);}return u;}\nzurl('/api/v2/search/multi',{q:key},null)",
+    "weight": 0
+}

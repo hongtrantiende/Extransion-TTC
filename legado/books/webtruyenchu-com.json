@@ -1,0 +1,57 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Việt từ Web Truyện Chữ.",
+    "bookSourceGroup": "Tiếng Việt",
+    "bookSourceName": "Web Truyện Chữ",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://webtruyenchu.com",
+    "bookUrlPattern": "https?://webtruyenchu\\.com/truyen/[^/]+/?$",
+    "customButton": false,
+    "customOrder": 7,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"☆ DANH SÁCH ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Mới cập nhật\", \"url\": \"https://webtruyenchu.com/danh-sach?sapXep=cap_nhat&page={{page - 1}}\"}, {\"title\": \"Truyện full\", \"url\": \"https://webtruyenchu.com/danh-sach?trangThai=HOAN_THANH&page={{page - 1}}\"}, {\"title\": \"Đang ra\", \"url\": \"https://webtruyenchu.com/danh-sach?trangThai=DANG_RA&page={{page - 1}}\"}, {\"title\": \"☆ BẢNG XẾP HẠNG ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"BXH tuần\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=tuan\"}, {\"title\": \"BXH tháng\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=thang\"}, {\"title\": \"BXH mọi thời đại\", \"url\": \"https://webtruyenchu.com/bang-xep-hang?khoang=all\"}, {\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Huyền Huyễn\", \"url\": \"https://webtruyenchu.com/the-loai/huyen-huyen?page={{page - 1}}\"}, {\"title\": \"Huyền huyễn - Tiên hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/huyen-huyen-tien-hiep?page={{page - 1}}\"}, {\"title\": \"Quý Việt Nhân\", \"url\": \"https://webtruyenchu.com/the-loai/quy-viet-nhan?page={{page - 1}}\"}, {\"title\": \"Tiên Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/tien-hiep?page={{page - 1}}\"}, {\"title\": \"Hệ thống\", \"url\": \"https://webtruyenchu.com/the-loai/he-thong?page={{page - 1}}\"}, {\"title\": \"Võ Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/vo-hiep?page={{page - 1}}\"}, {\"title\": \"Dị giới\", \"url\": \"https://webtruyenchu.com/the-loai/di-gioi?page={{page - 1}}\"}, {\"title\": \"Thăng cấp lưu\", \"url\": \"https://webtruyenchu.com/the-loai/thang-cap-luu?page={{page - 1}}\"}, {\"title\": \"Sảng Văn\", \"url\": \"https://webtruyenchu.com/the-loai/sang-van?page={{page - 1}}\"}, {\"title\": \"Lịch sử\", \"url\": \"https://webtruyenchu.com/the-loai/lich-su?page={{page - 1}}\"}, {\"title\": \"Hậu cung\", \"url\": \"https://webtruyenchu.com/the-loai/hau-cung?page={{page - 1}}\"}, {\"title\": \"Trinh thám\", \"url\": \"https://webtruyenchu.com/the-loai/trinh-tham?page={{page - 1}}\"}, {\"title\": \"Khoa Huyễn\", \"url\": \"https://webtruyenchu.com/the-loai/khoa-huyen?page={{page - 1}}\"}, {\"title\": \"Tu chân\", \"url\": \"https://webtruyenchu.com/the-loai/tu-chan?page={{page - 1}}\"}, {\"title\": \"Kiếm Hiệp\", \"url\": \"https://webtruyenchu.com/the-loai/kiem-hiep?page={{page - 1}}\"}, {\"title\": \"Đồng nhân\", \"url\": \"https://webtruyenchu.com/the-loai/dong-nhan?page={{page - 1}}\"}]",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://webtruyenchu.com/\"}",
+    "lastUpdateTime": 1795675144291,
+    "loginUrl": "",
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "@css:a[href*=\"/tac-gia/\"]@text",
+        "coverUrl": "@js:(function(){var h=String(result);var m=h.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/);if(!m){m=h.match(/content=\"([^\"]+)\"\\s+property=\"og:image\"/)}var u=m?m[1]:'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()",
+        "intro": "@css:p.whitespace-pre-line@textNodes",
+        "kind": "@js:(function(){var h=String(result);var k=[];var m=h.match(/class=\"[^\"]*rounded-full[^\"]*\"[^>]*>([^<]{1,40})</);if(m){k.push(m[1].trim())}var r=/href=\"\\/the-loai\\/[^\"]+\"[^>]*>([^<]+)</g;var x;while((x=r.exec(h))){var t=x[1].trim();if(t&&k.indexOf(t)<0){k.push(t)}}return k.join(', ')})()",
+        "lastChapter": "@css:ol li:first-child span span:containsOwn(Chương)@text",
+        "name": "@css:h1@text",
+        "tocUrl": "@js:(function(){var u=String(baseUrl);var s=u.substring(u.lastIndexOf('/truyen/')+8).replace(/\\/$/,'');if(s.indexOf('/')>-1){s=s.substring(0,s.indexOf('/'))}return 'https://webtruyenchu.com/api/truyen/'+s+'/chuong?page=0&size=200'})()"
+    },
+    "ruleContent": {
+        "content": "@css:article.doc-noidung p@textNodes",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "@css:p.truncate@text",
+        "bookList": "@css:article",
+        "bookUrl": "@css:h3 a@href",
+        "coverUrl": "@js:(function(){var im=result.select('img').first();var u=im?String(im.attr('src')):'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()",
+        "kind": "@js:(function(){var b=result.select('span.rounded-full').first();return b?String(b.text()).trim():''})()",
+        "name": "@css:h3 a@text"
+    },
+    "ruleSearch": {
+        "author": "@css:p.truncate@text",
+        "bookList": "@css:article",
+        "bookUrl": "@css:h3 a@href",
+        "checkKeyWord": "tien",
+        "coverUrl": "@js:(function(){var im=result.select('img').first();var u=im?String(im.attr('src')):'';if(!u){return ''}return 'https://webtruyenchu.com/_next/image?url='+encodeURIComponent(u)+'&w=384&q=75'})()",
+        "kind": "@js:(function(){var b=result.select('span.rounded-full').first();return b?String(b.text()).trim():''})()",
+        "name": "@css:h3 a@text"
+    },
+    "ruleToc": {
+        "chapterList": "$.data[*]",
+        "chapterName": "$.ten",
+        "chapterUrl": "@js:'https://webtruyenchu.com/truyen/'+String(baseUrl).split('/')[5]+'/'+String(result.slug)",
+        "nextTocUrl": "@js:(function(){var o=JSON.parse(String(result));var m=o.meta||{};var tp=m.totalPages||1;var pg=m.page||0;var u=String(baseUrl).split('?')[0];var out=[];for(var i=pg+1;i<tp;i++){out.push(u+'?page='+i+'&size=200')}return out.join('\\n')})()"
+    },
+    "searchUrl": "https://webtruyenchu.com/tim-kiem?q={{key}}&page={{page - 1}}",
+    "weight": 0
+}

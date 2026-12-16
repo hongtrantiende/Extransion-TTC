@@ -1,0 +1,59 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Trung từ Baiduo.",
+    "bookSourceGroup": "Tiếng Trung",
+    "bookSourceName": "Baiduo",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://m.baiduo.net",
+    "bookUrlPattern": "^https?://m\\.baiduo\\.net/story-\\d+/$",
+    "customButton": false,
+    "customOrder": 11,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"THỂ LOẠI\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Lịch sử giả tưởng\", \"url\": \"https://m.baiduo.net/kind-ls{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Kỳ ảo\", \"url\": \"https://m.baiduo.net/kind-qh{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Đô thị ký sự\", \"url\": \"https://m.baiduo.net/kind-js{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Xuyên không nhanh\", \"url\": \"https://m.baiduo.net/kind-kc{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Đồng nhân\", \"url\": \"https://m.baiduo.net/kind-cy{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"Thể loại khác\", \"url\": \"https://m.baiduo.net/kind-qt{{page>1?'-p'+page:''}}/\", \"type\": \"url\"}, {\"title\": \"BẢNG XẾP HẠNG\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Nóng hôm nay\", \"url\": \"https://m.baiduo.net/hot/\", \"type\": \"url\"}, {\"title\": \"Xem nhiều tất cả\", \"url\": \"https://m.baiduo.net/hot-allvisit/\", \"type\": \"url\"}]",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\", \"Accept-Language\": \"zh-CN,zh;q=0.9\"}",
+    "lastUpdateTime": 1797259647338,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "@css:meta[property='og:novel:author']@content",
+        "coverUrl": "@js:(function(){var b='';try{b=String(baseUrl);}catch(e){b='ERRbaseUrl';}var r='';try{r=String(result);}catch(e){r='ERRresult';}java.log('BIND|baseUrlType='+typeof baseUrl+'|baselen='+b.length+'|baseHead='+b.substring(0,18).replace(/[^ -~]/g,'.')+'|resultlen='+r.length+'|resultHead='+r.substring(0,18).replace(/[^ -~]/g,'.'));return '';})()",
+        "init": "",
+        "intro": "@css:meta[property='og:description']@content",
+        "kind": "@css:meta[property='og:novel:category']@content",
+        "lastChapter": "@css:a.rbm-chapters__link@text",
+        "name": "@css:h1@text",
+        "tocUrl": "@css:a.rbm-btn[href$='/list/']@href"
+    },
+    "ruleContent": {
+        "content": "@webJs:(function(){try{var d=document;var de=d.documentElement;var h=de?de.innerHTML:'';if(h.indexOf('cf_chl_opt')>=0||h.indexOf('Just a moment')>=0){return 'Baiduo: Cloudflare đang chặn trang này. Mở nguồn, vào Đăng nhập, bấm nút Mở web, vượt qua màn kiểm tra rồi mở lại chương.';}var s=['.rbm-content','.rbm-bookcontent','#content','.readbox','.chapter-content','article','main'];var best='';for(var i=0;i<s.length;i++){var e=d.querySelector(s[i]);if(e){var t=e.innerText||'';if(t.length>best.length)best=t;}}if(!best&&d.body){best=d.body.innerText||'';}return best;}catch(e){return '';}})()",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "@css:.rbm-cardbook__meta, .rbm-line__s@text##([\\s\\S]*?)\\s*·[\\s\\S]*$##$1",
+        "bookList": "@css:li.rbm-booklist__item, li.rbm-lines__item",
+        "bookUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href",
+        "coverUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href@js:(function(){var s=String(result||'');var m=s.match(/story-(\\d+)/);return m?'https://m.baiduo.net/covers/'+m[1]+'.jpg':'';})()",
+        "intro": "@css:.rbm-cardbook__intro@text",
+        "kind": "@css:.rbm-cardbook__meta@text##^[^·]*·\\s*([\\s\\S]*)$##$1",
+        "name": "@css:.rbm-cardbook__title, .rbm-line__t@text"
+    },
+    "ruleSearch": {
+        "author": "@css:.rbm-cardbook__meta, .rbm-line__s@text##([\\s\\S]*?)\\s*·[\\s\\S]*$##$1",
+        "bookList": "@css:li.rbm-booklist__item, li.rbm-lines__item",
+        "bookUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href",
+        "checkKeyWord": "Harry",
+        "coverUrl": "@css:a.rbm-cardbook__main, a.rbm-line@href@js:(function(){var s=String(result||'');var m=s.match(/story-(\\d+)/);return m?'https://m.baiduo.net/covers/'+m[1]+'.jpg':'';})()",
+        "intro": "@css:.rbm-cardbook__intro@text",
+        "kind": "@css:.rbm-cardbook__meta@text##^[^·]*·\\s*([\\s\\S]*)$##$1",
+        "name": "@css:.rbm-cardbook__title, .rbm-line__t@text"
+    },
+    "ruleToc": {
+        "chapterList": "@css:ul.rbm-chapters--full a[href$='.html']",
+        "chapterName": "@text",
+        "chapterUrl": "@href",
+        "nextTocUrl": "@js:(function(){var u=String(baseUrl||'');var h=String(result||'');var m=u.match(/list-(\\d+)\\/$/);var n=m?(parseInt(m[1],10)+1):2;var g=h.match(/\\u7b2c\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\u9875/);if(g&&parseInt(g[1],10)>=parseInt(g[2],10))return '';return u.replace(/list(-\\d+)?\\/$/,'')+'list-'+n+'/';})()"
+    },
+    "searchUrl": "https://m.baiduo.net/search?q={{key}}",
+    "weight": 0
+}

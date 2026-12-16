@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+
+# editor / tooling local state
+.qoder/
+
+# legado source backups / variants
+legado/books/*.orig.json
+legado/books/*.V*-device-backup.json
+
+# python cache
+__pycache__/
+*.pyc

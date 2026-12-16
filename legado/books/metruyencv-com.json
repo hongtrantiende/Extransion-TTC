@@ -1,0 +1,67 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Việt từ Mê Truyện CV.",
+    "bookSourceGroup": "Tiếng Việt",
+    "bookSourceName": "Mê Truyện CV · MTC",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://metruyencv.com",
+    "bookUrlPattern": "",
+    "customButton": false,
+    "customOrder": 18,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "Mới cập nhật::https://android.lonoapp.net/api/books?filter%5Bgender%5D=1&filter%5Bstate%5D=published&filter%5Bkind%5D=1&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nNữ · Mới cập nhật::https://android.lonoapp.net/api/books?filter%5Bgender%5D=2&filter%5Bstate%5D=published&filter%5Bkind%5D=1&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nSáng tác::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bkind%5D=2&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHoàn thành::https://android.lonoapp.net/api/books?filter%5Bgender%5D=1&filter%5Bstate%5D=published&filter%5Bkind%5D=1&filter%5Bstatus%5D=2&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nĐề cử cao::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&include=author%2Cgenres%2Ccreator&sort=-vote_count&limit=20&page={{page}}\nĐọc nhiều::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&include=author%2Cgenres%2Ccreator&sort=-view_count&limit=20&page={{page}}\nBookmark nhiều::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&include=author%2Cgenres%2Ccreator&sort=-bookmark_count&limit=20&page={{page}}\nĐánh giá cao::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&include=author%2Cgenres%2Ccreator&sort=-review_score&limit=20&page={{page}}\nBXH lượt đọc tháng::https://android.lonoapp.net/api/books/ranking?gender=1&kind=1&month={{new Date().getMonth()+1}}&type=view&year={{new Date().getFullYear()}}&limit=20&page={{page}}\nBXH đề cử tháng::https://android.lonoapp.net/api/books/ranking?gender=1&kind=1&month={{new Date().getMonth()+1}}&type=vote&year={{new Date().getFullYear()}}&limit=20&page={{page}}\nĐã bookmark (đăng nhập)::https://android.lonoapp.net/api/bookmarks?limit=20&page={{page}}\nTiên Hiệp::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=2&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHuyền Huyễn::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=3&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nKhoa Huyễn::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=4&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nVõng Du::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=5&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nĐô Thị::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=6&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nĐồng Nhân::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=7&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nDã Sử::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=8&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nCạnh Kỹ::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=9&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHuyền Nghi::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=11&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nKiếm Hiệp::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=12&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nKỳ Ảo::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=20&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nLight Novel::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=22&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHiện Đại Ngôn Tình::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=10&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHuyền Huyễn Ngôn Tình::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=13&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nHuyền Nghi Thần Quái::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=16&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nKhoa Huyễn Không Gian::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=17&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}\nLãng Mạn Thanh Xuân::https://android.lonoapp.net/api/books?filter%5Bstate%5D=published&filter%5Bgenres.id%5D=18&include=author%2Cgenres%2Ccreator&sort=-new_chap_at&limit=20&page={{page}}",
+    "header": "@js:mtcHeaders(java)",
+    "jsLib": "/*\n * Mê Truyện CV (MTC) — jsLib cho nguồn Legado / Novela-MD3\n * API: https://android.lonoapp.net  ·  Web đăng nhập: https://metruyencv.com\n * Lưu ý scoping: jsLib chạy trong SharedJsScope (không có source/java/result),\n * mọi giá trị binding phải truyền qua đối số hàm.\n */\n\nvar MTC_BASE = 'https://metruyencv.com';\nvar MTC_API = 'https://android.lonoapp.net';\n\n/* Header dùng chung: đọc accessToken từ cookie WebView sau khi đăng nhập. */\nfunction mtcHeaders(java) {\n    var h = { 'Accept': 'application/json', 'User-Agent': 'okhttp/4.9.0' };\n    var domains = ['https://metruyencv.com', 'https://metruyencv.biz', 'https://vtruyen.com', 'https://mtccv.com'];\n    var token = '';\n    for (var i = 0; i < domains.length; i++) {\n        try {\n            var t = java.getCookie(domains[i], 'accessToken');\n            if (t) { token = String(t); break; }\n        } catch (e) { /* bỏ qua domain không có cookie */ }\n    }\n    if (token) h['Authorization'] = 'Bearer ' + token;\n    return JSON.stringify(h);\n}\n\nfunction mtcB64Clean(s) {\n    return String(s).replace(/[^A-Za-z0-9+\\/=]/g, '');\n}\n\nfunction mtcB64Decode(s) {\n    s = mtcB64Clean(s);\n    while (s.length % 4 !== 0) s += '=';\n    return java.util.Base64.getDecoder().decode(s);\n}\n\n/*\n * Giải mã nội dung chương (AES-128-CBC):\n * - content là base64 của JSON {\"iv\",\"value\",\"mac\"}\n * - key 16 ký tự ASCII nằm ở content.substring(17, 33)\n * - value = base64( IV(16) + ciphertext )\n * - plaintext có thể thừa vài byte continuation UTF-8 ở đầu → bỏ qua\n */\nfunction mtcDecrypt(content) {\n    content = String(content);\n    if (content.length < 33) throw new Error('Nội dung chương không hợp lệ');\n    var keyStr = content.substring(17, 33);\n    var inner = String(new java.lang.String(mtcB64Decode(content), 'UTF-8'));\n    var m = inner.match(/\"value\"\\s*:\\s*\"([^\"]*)\"/);\n    if (!m) throw new Error('Không tìm thấy dữ liệu mã hoá (value)');\n    var raw = mtcB64Decode(m[1]);\n    if (raw.length < 32) throw new Error('Dữ liệu mã hoá quá ngắn');\n    var keyBytes = new java.lang.String(keyStr).getBytes('UTF-8');\n    var iv = java.util.Arrays.copyOfRange(raw, 0, 16);\n    var cipherBytes = java.util.Arrays.copyOfRange(raw, 16, raw.length);\n    var cipher = javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');\n    cipher.init(javax.crypto.Cipher.DECRYPT_MODE,\n        new javax.crypto.spec.SecretKeySpec(keyBytes, 'AES'),\n        new javax.crypto.spec.IvParameterSpec(iv));\n    var plain = cipher.doFinal(cipherBytes);\n    var start = 0;\n    while (start < plain.length) {\n        var b = plain[start] & 0xff;\n        if (b >= 0x80 && b <= 0xbf) start++; else break;\n    }\n    var text = String(new java.lang.String(java.util.Arrays.copyOfRange(plain, start, plain.length), 'UTF-8'));\n    if (!text || text.length === 0) throw new Error('Giải mã ra nội dung rỗng');\n    return text;\n}\n\n/*\n * ruleExplore.bookList: @js:mtcExploreList(result)\n * Chuẩn hoá mọi kiểu trả về của API: danh sách thường (data[] = book),\n * BXH / bookmark (data[] = {book:{...}}). Trả về mảng JSON string từng book\n * để các rule con ($.name, {$.id}...) chạy như nguồn JSON thường.\n */\nfunction mtcExploreList(jsonText) {\n    var res = JSON.parse(String(jsonText));\n    if (res && (res.status === 401 || res.message === 'Unauthenticated')) {\n        throw new Error('Cần đăng nhập MTC để xem mục này (Đăng nhập nguồn)');\n    }\n    var data = (res && res.data) || [];\n    var out = [];\n    for (var i = 0; i < data.length; i++) {\n        var e = data[i];\n        var b = (e && e.book) ? e.book : e;\n        if (b && b.id && b.name) out.push(JSON.stringify(b));\n    }\n    return out;\n}\n\n/* ruleContent: @js:mtcContent(result) — result là body JSON của /api/chapters/<id> */\nfunction mtcContent(jsonText) {\n    var res = JSON.parse(String(jsonText));\n    var data = res && res.data;\n    if (!data) {\n        var msg = (res && res.message) ? String(res.message) : 'Không lấy được nội dung chương';\n        throw new Error(msg + ' — hãy đăng nhập MTC trong nguồn rồi thử lại');\n    }\n    if (data.is_locked) {\n        throw new Error('Chương bị khoá: đăng nhập MTC và mở khoá chương này (app/web MTC) rồi đọc lại');\n    }\n    if (!data.content) throw new Error('Chương chưa có nội dung');\n    var raw = mtcDecrypt(data.content);\n    var nl = raw.indexOf('\\n\\n');\n    var body = (nl >= 0 && nl < 150) ? raw.substring(nl + 2) : raw;\n    return body.replace(/·/g, '').replace(/\\n/g, '<br>');\n}",
+    "lastUpdateTime": 1795022328752,
+    "loginCheckJs": "",
+    "loginUi": "",
+    "loginUrl": "https://metruyencv.com/tai-khoan/tu-truyen",
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "$.data.author.name || $.data.creator.name",
+        "canReName": "true",
+        "coverUrl": "$.data.poster['600'] || $.data.poster.default",
+        "intro": "$.data.synopsis",
+        "kind": "$.data.genres[*].name",
+        "lastChapter": "Chương {$.data.latest_index}",
+        "name": "$.data.name",
+        "tocUrl": "https://android.lonoapp.net/api/chapters?filter%5Bbook_id%5D={$.data.id}"
+    },
+    "ruleContent": {
+        "content": "@js:mtcContent(result)",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "$.author.name || $.creator.name",
+        "bookList": "@js:mtcExploreList(result)",
+        "bookUrl": "https://android.lonoapp.net/api/books/{$.id}?include=author%2Cgenres%2Ctags%2Ccreator",
+        "coverUrl": "$.poster.default",
+        "intro": "$.synopsis",
+        "kind": "$.genres[*].name",
+        "lastChapter": "Chương {$.latest_index}",
+        "name": "$.name",
+        "wordCount": "$.word_count"
+    },
+    "ruleSearch": {
+        "author": "$.author.name || $.creator.name",
+        "bookList": "$.data[*]",
+        "bookUrl": "https://android.lonoapp.net/api/books/{$.id}?include=author%2Cgenres%2Ctags%2Ccreator",
+        "coverUrl": "$.poster.default",
+        "intro": "$.synopsis",
+        "kind": "$.genres[*].name",
+        "lastChapter": "Chương {$.latest_index}",
+        "name": "$.name",
+        "wordCount": "$.word_count"
+    },
+    "ruleToc": {
+        "chapterList": "$.data[*]",
+        "chapterName": "$.name",
+        "chapterUrl": "https://android.lonoapp.net/api/chapters/{$.id}",
+        "isVip": "$.is_locked",
+        "updateTime": "$.published_at"
+    },
+    "searchUrl": "https://android.lonoapp.net/api/books/search?keyword={{key}}&page={{page}}",
+    "weight": 0
+}

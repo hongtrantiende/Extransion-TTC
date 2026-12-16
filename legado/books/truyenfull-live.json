@@ -1,0 +1,58 @@
+{
+    "bookSourceComment": "Nguồn truyện chữ tiếng Việt từ Truyện Full.",
+    "bookSourceGroup": "Tiếng Việt",
+    "bookSourceName": "Truyện Full",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://truyenfull.live",
+    "bookUrlPattern": "https?://truyenfull\\.live/[^/]+/$",
+    "customButton": false,
+    "customOrder": 6,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "eventListener": false,
+    "exploreUrl": "[{\"title\": \"☆ THỂ LOẠI ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Truyện sáng tác\", \"url\": \"https://truyenfull.live/the-loai/truyen-sang-tac/trang-{{page}}/\"}, {\"title\": \"Tiên Hiệp\", \"url\": \"https://truyenfull.live/the-loai/tien-hiep/trang-{{page}}/\"}, {\"title\": \"Kiếm Hiệp\", \"url\": \"https://truyenfull.live/the-loai/kiem-hiep/trang-{{page}}/\"}, {\"title\": \"Ngôn Tình\", \"url\": \"https://truyenfull.live/the-loai/ngon-tinh/trang-{{page}}/\"}, {\"title\": \"Đam Mỹ\", \"url\": \"https://truyenfull.live/the-loai/dam-my/trang-{{page}}/\"}, {\"title\": \"Huyền Huyễn\", \"url\": \"https://truyenfull.live/the-loai/huyen-huyen/trang-{{page}}/\"}, {\"title\": \"Khoa Huyễn\", \"url\": \"https://truyenfull.live/the-loai/khoa-huyen/trang-{{page}}/\"}, {\"title\": \"Hệ Thống\", \"url\": \"https://truyenfull.live/the-loai/he-thong/trang-{{page}}/\"}, {\"title\": \"Dị Giới\", \"url\": \"https://truyenfull.live/the-loai/di-gioi/trang-{{page}}/\"}, {\"title\": \"Dị Năng\", \"url\": \"https://truyenfull.live/the-loai/di-nang/trang-{{page}}/\"}, {\"title\": \"Xuyên Không\", \"url\": \"https://truyenfull.live/the-loai/xuyen-khong/trang-{{page}}/\"}, {\"title\": \"Xuyên Sách\", \"url\": \"https://truyenfull.live/the-loai/xuyen-sach/trang-{{page}}/\"}, {\"title\": \"Xuyên Nhanh\", \"url\": \"https://truyenfull.live/the-loai/xuyen-nhanh/trang-{{page}}/\"}, {\"title\": \"Trọng Sinh\", \"url\": \"https://truyenfull.live/the-loai/trong-sinh/trang-{{page}}/\"}, {\"title\": \"Đô Thị\", \"url\": \"https://truyenfull.live/the-loai/do-thi/trang-{{page}}/\"}, {\"title\": \"Lịch Sử\", \"url\": \"https://truyenfull.live/the-loai/lich-su/trang-{{page}}/\"}, {\"title\": \"Quân Sự\", \"url\": \"https://truyenfull.live/the-loai/quan-su/trang-{{page}}/\"}, {\"title\": \"Quan Trường\", \"url\": \"https://truyenfull.live/the-loai/quan-truong/trang-{{page}}/\"}, {\"title\": \"Chủ công\", \"url\": \"https://truyenfull.live/the-loai/chu-cong/trang-{{page}}/\"}, {\"title\": \"Võng Du\", \"url\": \"https://truyenfull.live/the-loai/vong-du/trang-{{page}}/\"}, {\"title\": \"Trinh Thám\", \"url\": \"https://truyenfull.live/the-loai/trinh-tham/trang-{{page}}/\"}, {\"title\": \"Thám Hiểm\", \"url\": \"https://truyenfull.live/the-loai/tham-hiem/trang-{{page}}/\"}, {\"title\": \"Linh Dị\", \"url\": \"https://truyenfull.live/the-loai/linh-di/trang-{{page}}/\"}, {\"title\": \"Mạt Thế\", \"url\": \"https://truyenfull.live/the-loai/mat-the/trang-{{page}}/\"}, {\"title\": \"Bách Hợp\", \"url\": \"https://truyenfull.live/the-loai/bach-hop/trang-{{page}}/\"}, {\"title\": \"Nữ Cường\", \"url\": \"https://truyenfull.live/the-loai/nu-cuong/trang-{{page}}/\"}, {\"title\": \"Nữ Phụ\", \"url\": \"https://truyenfull.live/the-loai/nu-phu/trang-{{page}}/\"}, {\"title\": \"Cung Đấu\", \"url\": \"https://truyenfull.live/the-loai/cung-dau/trang-{{page}}/\"}, {\"title\": \"Gia Đấu\", \"url\": \"https://truyenfull.live/the-loai/gia-dau/trang-{{page}}/\"}, {\"title\": \"Ngược\", \"url\": \"https://truyenfull.live/the-loai/nguoc/trang-{{page}}/\"}, {\"title\": \"Sủng\", \"url\": \"https://truyenfull.live/the-loai/sung/trang-{{page}}/\"}, {\"title\": \"Hài Hước\", \"url\": \"https://truyenfull.live/the-loai/hai-huoc/trang-{{page}}/\"}, {\"title\": \"Điền Văn\", \"url\": \"https://truyenfull.live/the-loai/dien-van/trang-{{page}}/\"}, {\"title\": \"Cổ Đại\", \"url\": \"https://truyenfull.live/the-loai/co-dai/trang-{{page}}/\"}, {\"title\": \"Cận Đại\", \"url\": \"https://truyenfull.live/the-loai/can-dai/trang-{{page}}/\"}, {\"title\": \"Đông Phương\", \"url\": \"https://truyenfull.live/the-loai/dong-phuong/trang-{{page}}/\"}, {\"title\": \"Phương Tây\", \"url\": \"https://truyenfull.live/the-loai/phuong-tay/trang-{{page}}/\"}, {\"title\": \"Tương Lai\", \"url\": \"https://truyenfull.live/the-loai/tuong-lai/trang-{{page}}/\"}, {\"title\": \"Sắc\", \"url\": \"https://truyenfull.live/the-loai/sac/trang-{{page}}/\"}, {\"title\": \"Light Novel\", \"url\": \"https://truyenfull.live/the-loai/light-novel/trang-{{page}}/\"}, {\"title\": \"Truyện Teen\", \"url\": \"https://truyenfull.live/the-loai/truyen-teen/trang-{{page}}/\"}, {\"title\": \"Truyện Ngắn\", \"url\": \"https://truyenfull.live/the-loai/truyen-ngan/trang-{{page}}/\"}, {\"title\": \"Đoản Văn\", \"url\": \"https://truyenfull.live/the-loai/doan-van/trang-{{page}}/\"}, {\"title\": \"Review sách\", \"url\": \"https://truyenfull.live/the-loai/review-sach/trang-{{page}}/\"}, {\"title\": \"Giải Trí\", \"url\": \"https://truyenfull.live/the-loai/giai-tri/trang-{{page}}/\"}, {\"title\": \"Việt Nam\", \"url\": \"https://truyenfull.live/the-loai/viet-nam/trang-{{page}}/\"}, {\"title\": \"Khác\", \"url\": \"https://truyenfull.live/the-loai/khac/trang-{{page}}/\"}, {\"title\": \"☆ BẢNG XẾP HẠNG ☆\", \"url\": \"\", \"type\": \"url\", \"style\": {\"layout_wrapBefore\": true, \"layout_flexBasisPercent\": 1}}, {\"title\": \"Nóng - nhiều người đọc\", \"url\": \"https://truyenfull.live/danh-sach/truyen-hot/trang-{{page}}/\"}, {\"title\": \"Mới cập nhật\", \"url\": \"https://truyenfull.live/danh-sach/truyen-moi/trang-{{page}}/\"}, {\"title\": \"Đã hoàn thành\", \"url\": \"https://truyenfull.live/danh-sach/truyen-full/trang-{{page}}/\"}, {\"title\": \"Tiên hiệp hay\", \"url\": \"https://truyenfull.live/danh-sach/tien-hiep-hay/trang-{{page}}/\"}, {\"title\": \"Kiếm hiệp hay\", \"url\": \"https://truyenfull.live/danh-sach/kiem-hiep-hay/trang-{{page}}/\"}, {\"title\": \"Ngôn tình hay\", \"url\": \"https://truyenfull.live/danh-sach/ngon-tinh-hay/trang-{{page}}/\"}, {\"title\": \"Ngôn tình ngược\", \"url\": \"https://truyenfull.live/danh-sach/ngon-tinh-nguoc/trang-{{page}}/\"}, {\"title\": \"Ngôn tình sủng\", \"url\": \"https://truyenfull.live/danh-sach/ngon-tinh-sung/trang-{{page}}/\"}, {\"title\": \"Đam mỹ hay\", \"url\": \"https://truyenfull.live/danh-sach/dam-my-hay/trang-{{page}}/\"}, {\"title\": \"Đam mỹ hài\", \"url\": \"https://truyenfull.live/danh-sach/dam-my-hai/trang-{{page}}/\"}, {\"title\": \"Truyện teen hay\", \"url\": \"https://truyenfull.live/danh-sach/truyen-teen-hay/trang-{{page}}/\"}]",
+    "header": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\", \"Referer\": \"https://truyenfull.live/\"}",
+    "lastUpdateTime": 1796442907077,
+    "loginUrl": "",
+    "respondTime": 180000,
+    "ruleBookInfo": {
+        "author": "@css:div.info a[href*=\"/tac-gia/\"]@text",
+        "coverUrl": "@css:div.books img@src",
+        "intro": "@css:div.desc-text p@textNodes||div.desc-text@textNodes",
+        "kind": "@css:div.info a[href*=\"/the-loai/\"]@text",
+        "lastChapter": "@js:var h=String(result);var m=h.match(/\"Số chương\",\"value\":(\\d+)/);if(!m){m=h.match(/với (\\d+) chương/)}if(m){var n=parseInt(m[1]);\"Chương \"+n}else{\"\"}",
+        "name": "@css:div.col-info-desc h3.title@text"
+    },
+    "ruleContent": {
+        "content": "@css:div#chapter-c@html",
+        "themeAware": false
+    },
+    "ruleExplore": {
+        "author": "@css:span.author@text",
+        "bookList": "@css:div.col-truyen-main div.row[itemtype=\"https://schema.org/Book\"]||div.row[itemtype=\"https://schema.org/Book\"]",
+        "bookUrl": "@css:h3.truyen-title a@href",
+        "coverUrl": "@js:(function(){ var e=result; var small=''; var p=e.select('picture source[srcset]'); if(p.size()){small=p.first().attr('srcset')} if(!small){small=e.select('img.cover').attr('src')} var a=e.select('h3.truyen-title a[href]').first(); if(!a){return small} var u=a.attr('abs:href')||a.attr('href'); if(!u){return small} if(u.indexOf('http')!==0){u='https://truyenfull.live'+u} var html=java.ajax(u,9000); if(html){var h=String(html); var m=h.match(/class=\"books\"[\\s\\S]{0,400}?<img[^>]+src=\"([^\"]+)\"/); if(!m){m=h.match(/property=\"og:image\"\\s+content=\"([^\"]+)\"/)} if(m){return m[1]}} return small })()",
+        "kind": "@js:var e=result;var k=[];if(e.select(\".label-full\").size()){k.push(\"Full\")}if(e.select(\".label-hot\").size()){k.push(\"Hot\")}if(e.select(\".label-new\").size()){k.push(\"Mới\")}k.join(\", \")",
+        "lastChapter": "@css:div.col-xs-2 a@text",
+        "name": "@css:h3.truyen-title a@text"
+    },
+    "ruleSearch": {
+        "author": "@css:span.author@text",
+        "bookList": "@css:div.col-truyen-main div.row[itemtype=\"https://schema.org/Book\"]||div.row[itemtype=\"https://schema.org/Book\"]",
+        "bookUrl": "@css:h3.truyen-title a@href",
+        "checkKeyWord": "thien tai",
+        "coverUrl": "@css:picture source[srcset]@srcset||img.cover@src||img.item-img@src",
+        "kind": "@js:var e=result;var k=[];if(e.select(\".label-full\").size()){k.push(\"Full\")}if(e.select(\".label-hot\").size()){k.push(\"Hot\")}if(e.select(\".label-new\").size()){k.push(\"Mới\")}k.join(\", \")",
+        "lastChapter": "@css:div.col-xs-2 a@text",
+        "name": "@css:h3.truyen-title a@text"
+    },
+    "ruleToc": {
+        "chapterList": "@css:div#list-chapter a[href*=\"/chuong-\"]",
+        "chapterName": "text",
+        "chapterUrl": "href",
+        "nextTocUrl": "@js:var h=String(result);var b=String(baseUrl);var tp=1;var m=h.match(/id=\"total-page\"[^>]*value=\"(\\d+)\"/);if(m){tp=parseInt(m[1])}var cur=1;var c=b.match(/\\/trang-(\\d+)\\//);if(c){cur=parseInt(c[1])}var base=b;if(c){base=b.replace(\"/trang-\"+cur+\"/\",\"/\")}var out=[];for(var i=cur+1;i<=tp;i++){out.push(base+\"trang-\"+i+\"/\")}out.join(\"\\n\")"
+    },
+    "searchUrl": "https://truyenfull.live/tim-kiem/?tukhoa={{key}}&page={{page}}",
+    "weight": 0
+}
