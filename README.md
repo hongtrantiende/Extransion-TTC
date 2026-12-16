@@ -36,9 +36,9 @@ docs/                        kien thuc du an: legado/, project/, phim/  (8 file 
 memory/                      log lich su agent (4 file / 171 844 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-web/                         3 file / 35 095 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
+web/                         3 file / 35 485 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
 .github/workflows/web.yml    615 B — dang thu muc web/ len GitHub Pages khi push main
-.agents/                       2 file / 11 538 B  — tổng cả repo: 100 file / 56 182 473 B
+.agents/                       2 file / 11 538 B  — tổng cả repo: 100 file / 56 183 398 B
 sources.json                 aggregate book source ở root — 31 phần tử / 590 260 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
@@ -110,10 +110,12 @@ hiển thị số cũ.
 python3 -m http.server 8000   # mo http://127.0.0.1:8000/web/
 ```
 
+Chia sẻ được cả bộ lọc qua URL: `?q=video`, `?kind=book` hoặc `rss`, `?sort=name|tabs|size|type|group`,
+`?branch=<ten nhanh>` — trang điền sẵn vào ô tìm, danh sách loại, kiểu sắp xếp và ô Nhánh.
+
 `.github/workflows/web.yml` đăng đúng thư mục `web/` lên GitHub Pages bằng `actions/deploy-pages`, chạy khi push
-`main` có thay đổi trong `web/` hoặc bấm chạy tay. Trang Pages hiện ở
-`https://hongtrantiende.github.io/novela-sources/`; repo chưa bật Pages thì workflow này bật giúp (kiểm tra 16-12:
-URL còn `404`, `has_pages: false`, vì code chưa vào `main`).
+`main` có thay đổi trong `web/`. Pages phải bật một lần bằng tay (**Settings → Pages → Source = GitHub Actions**)
+vì app bot không có quyền bật hộ; đã bật 16-12 và trang nằm ở `https://hongtrantiende.github.io/novela-sources/`.
 
 ## Ghi chú
 

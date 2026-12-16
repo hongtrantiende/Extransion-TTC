@@ -165,7 +165,7 @@ sách và 2 nguồn RSS. Hai phát hiện buộc sửa công cụ:
 ## 2026-12-16 — Web xem kho nguồn đọc thẳng raw theo nhánh, không sao chép dữ liệu
 
 **Quyết định:** thêm lane phụ `web/` gồm **3 file tĩnh** (`index.html` 79 dòng / 3 003 B, `styles.css` 287 dòng / 7 644 B,
-`app.js` 704 dòng / 24 448 B; cả thư mục **35 095 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
+`app.js` 711 dòng / 24 838 B; cả thư mục **35 485 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
 chỉ đăng đúng thư mục `web/` lên GitHub Pages.
 Trang **không** chứa bản sao dữ liệu nguồn: mỗi lần mở hoặc bấm Làm mới, nó fetch
 `sources.json` + `legado/rss/sources.json` từ `raw.githubusercontent.com/<owner>/<repo>/<nhánh>/...`;
@@ -188,9 +188,11 @@ hoặc từ file mở cục bộ đều chạy.
   tab động; mảng JSON đếm phần tử; chuỗi tĩnh lấy max(số dòng tách theo xuống dòng và `&&`, số `::`)). Đếm theo
   newline thuần chỉ ra **65** tab thay vì **1314** vì `damconuong` nối **207** tab bằng `&&` trên một dòng và
   `novel-sound`/`lcread` dùng mảng JSON.
-- Trang chỉ có ích khi Pages được bật; workflow dùng `actions/deploy-pages` nên bật luôn Pages nếu repo chưa bật.
-  Kiểm tra 16-12: `https://hongtrantiende.github.io/novela-sources/` trả **404** và API báo `has_pages: false`
-  → chưa deploy vì code còn ở nhánh làm việc, chưa vào `main`.
+- Trang chỉ có ích khi Pages được bật. `configure-pages@v5` với `enablement: true` vẫn fail bằng
+  `Create Pages site failed - Resource not accessible by integration (403)`, và bot cũng không được
+  `workflow_dispatch` hay rerun (cùng 403) — quyền của app cài đặt không đủ cho trang Settings.
+  Chủ repo phải tự bật một lần: **Settings → Pages → Source = GitHub Actions**; sau đó mỗi push `main` chạm
+  `web/**` là deploy. Đã bật 16-12, API trả `build_type: workflow`, `html_url: https://hongtrantiende.github.io/novela-sources/`.
 - Repo đã đổi tên sang `hongtrantiende/novela-sources`; GitHub vẫn redirect cho tên cũ nên cả hai URL raw đều
   trả **200**, nhưng docs và link mới phải ghi tên mới.
 - Hai lỗi từng gặp khi test: `hidden` bị `display:flex` của `.drawer`/`.toolbar` đè (phải thêm

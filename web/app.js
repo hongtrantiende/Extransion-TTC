@@ -8,6 +8,7 @@ const PATHS = { book: "sources.json", rss: "legado/rss/sources.json" };
 const TYPE_LABEL = { 0: "Văn bản", 1: "Âm thanh", 2: "Ảnh", 3: "File", 4: "Video" };
 const AUTO_MS = 120000;
 const STORE_KEY = "legado-web-viewer";
+const SORT_KEYS = ["name", "tabs", "size", "type", "group"];
 
 const BOOK_FIELDS = [
   ["ruleSearch", "Tìm kiếm (ruleSearch)"],
@@ -157,6 +158,9 @@ function resolveTarget() {
     state.owner = location.hostname.split(".")[0];
   }
   state.branch = (params.get("branch") || stored.branch || DEFAULTS.branch).trim();
+  state.query = (params.get("q") || "").trim();
+  state.kind = ["all", "book", "rss"].includes(params.get("kind")) ? params.get("kind") : "all";
+  state.sort = SORT_KEYS.includes(params.get("sort")) ? params.get("sort") : "name";
 }
 
 function rawUrl(path) {
@@ -692,6 +696,9 @@ function boot() {
   resolveTarget();
   const stored = readStored();
   $("branch").value = state.branch;
+  $("search").value = state.query;
+  $("kind").value = state.kind;
+  $("sort").value = state.sort;
   $("repoLink").href = `https://github.com/${state.owner}/${state.repo}`;
   $("repoLink").textContent = `${state.owner}/${state.repo}`;
   targetLine();

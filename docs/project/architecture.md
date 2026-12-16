@@ -115,8 +115,8 @@ Legado / Novela
   ra object, nếu không validator báo "source must be an object" (đo thật 05-12: cả hai file RSS copy sang đều là mảng).
 - Hợp đồng field: xem `legado/rss/README.md`.
 
-Số đo lại 16-12-2026: thêm lane phụ `web/` — **3 file / 35 095 B** (`index.html` 3 003 B, `styles.css` 7 644 B,
-`app.js` 24 448 B) xem kho nguồn bằng trình duyệt, kèm workflow `.github/workflows/web.yml` (**615 B**) đăng đúng
+Số đo lại 16-12-2026: thêm lane phụ `web/` — **3 file / 35 485 B** (`index.html` 3 003 B, `styles.css` 7 644 B,
+`app.js` 24 838 B) xem kho nguồn bằng trình duyệt, kèm workflow `.github/workflows/web.yml` (**615 B**) đăng đúng
 thư mục `web/` lên GitHub Pages. Trang **không** giữ bản sao dữ liệu: nó fetch `sources.json` +
 `legado/rss/sources.json` qua raw GitHub theo nhánh chọn ngay trên trang, nên đẩy nguồn lên repo là trang đổi theo.
 Cũng ngày 16-12 repo đổi tên từ `Extransion-TTC` sang **`hongtrantiende/novela-sources`** — redirect của GitHub còn
