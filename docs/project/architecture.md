@@ -115,6 +115,14 @@ Legado / Novela
   ra object, nếu không validator báo "source must be an object" (đo thật 05-12: cả hai file RSS copy sang đều là mảng).
 - Hợp đồng field: xem `legado/rss/README.md`.
 
+Số đo lại 16-12-2026: thêm lane phụ `web/` — **3 file / 35 095 B** (`index.html` 3 003 B, `styles.css` 7 644 B,
+`app.js` 24 448 B) xem kho nguồn bằng trình duyệt, kèm workflow `.github/workflows/web.yml` (**615 B**) đăng đúng
+thư mục `web/` lên GitHub Pages. Trang **không** giữ bản sao dữ liệu: nó fetch `sources.json` +
+`legado/rss/sources.json` qua raw GitHub theo nhánh chọn ngay trên trang, nên đẩy nguồn lên repo là trang đổi theo.
+Cũng ngày 16-12 repo đổi tên từ `Extransion-TTC` sang **`hongtrantiende/novela-sources`** — redirect của GitHub còn
+sống nên cả hai URL raw đều trả `200`, nhưng link mới phải ghi tên mới. Quyết định và số đo: `docs/project/decisions.md`,
+mục 2026-12-16.
+
 ## Entry point và hợp đồng dữ liệu
 
 | File | Kiểu | Ai đọc |
@@ -123,17 +131,22 @@ Legado / Novela
 | `legado/rss/sources.json` | array **2** RSS source | app Legado/Novela |
 | `legado/books/*.json`, `legado/rss/*.json` | object từng nguồn | người + validator |
 | `dict.zip`, `*.txt`, `novela-ner-model-d10.zip` | dữ liệu từ điển/NLP | app tải từ root |
+| `web/index.html` + `web/app.js` | trang tĩnh, không có dữ liệu | trình duyệt |
 
 Không đổi kiểu của các file entry point nếu chưa kiểm tra lại app.
 
 ## URL và cache
 
 ```text
-https://raw.githubusercontent.com/hongtrantiende/Extransion-TTC/main
+https://raw.githubusercontent.com/hongtrantiende/novela-sources/main
+https://hongtrantiende.github.io/novela-sources/
 ```
 
 - `sources.json` và từng file nguồn được app tải qua raw GitHub (deep link `importonline`).
-- Raw GitHub có cache CDN; sau khi push, danh mục nguồn có thể cần vài phút hoặc cần refresh cache.
+- Raw GitHub có cache CDN; sau khi push, danh mục nguồn có thể cần vài phút hoặc cần refresh cache
+  (`web/app.js` gọi fetch với `cache: "no-store"` để lấy bản mới nhất trình duyệt chịu tải).
+- Trang `web/` đọc thẳng hai aggregate trên theo nhánh chọn trong ô **Nhánh**, nên không có bước build dữ liệu;
+  Pages chỉ cần dựng lại khi sửa chính trang.
 - URL kiểu cũ `main/zips/...`, `main/icons/...`, `main/extensions/...` đã chết; không dùng lại.
 
 ## Điểm dễ vỡ

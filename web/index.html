@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho nguồn Legado</title>
+<meta name="description" content="Trang xem kho nguồn Legado của repo, dữ liệu đọc trực tiếp từ nhánh trên GitHub nên luôn theo kịp khi nguồn thay đổi.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Kho nguồn Legado</h1>
+    <p class="sub"><a id="repoLink" href="#" rel="noopener">repo</a> <span id="repoPath"></span></p>
+  </div>
+  <div class="sync">
+    <span class="dot" id="syncDot" data-state="idle"></span>
+    <span id="syncText">chưa tải</span>
+    <button id="reloadBtn" class="btn" type="button">Làm mới</button>
+    <label class="auto"><input type="checkbox" id="autoToggle"> tự đổi mới 2 phút</label>
+  </div>
+</header>
+
+<section class="stats" id="stats" aria-live="polite"></section>
+
+<section class="controls">
+  <input id="search" class="search" type="search" placeholder="Tìm theo tên, host, nhóm, ghi chú..." autocomplete="off">
+  <div class="ctl">
+    <select id="kind" aria-label="Loại nguồn">
+      <option value="all">Mọi nguồn</option>
+      <option value="book">Nguồn sách</option>
+      <option value="rss">Nguồn RSS</option>
+    </select>
+    <select id="sort" aria-label="Thứ tự">
+      <option value="name">Tên A-Z</option>
+      <option value="tabs">Số tab Khám phá</option>
+      <option value="size">Kích thước</option>
+      <option value="type">Loại nội dung</option>
+      <option value="group">Nhóm</option>
+    </select>
+    <label class="branch">Nhánh <input id="branch" type="text" size="10" spellcheck="false"></label>
+  </div>
+</section>
+
+<section class="filters" id="filters"></section>
+
+<div class="toolbar" id="toolbar" hidden>
+  <span id="selInfo"></span>
+  <button class="btn" type="button" data-sel="copy">Copy JSON đã chọn</button>
+  <button class="btn" type="button" data-sel="download">Tải file đã chọn</button>
+  <button class="btn ghost" type="button" data-sel="clear">Bỏ chọn</button>
+</div>
+
+<main>
+  <div class="banner" id="banner" hidden></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Không có nguồn nào khớp bộ lọc.</p>
+</main>
+
+<aside class="drawer" id="drawer" hidden aria-label="Chi tiết nguồn">
+  <div class="drawer-head">
+    <div>
+      <h2 id="dName"></h2>
+      <p class="dsub" id="dSub"></p>
+    </div>
+    <button class="btn icon" type="button" id="dClose" aria-label="Đóng">x</button>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+</aside>
+
+<footer class="foot">
+  <p>Muốn nạp vào app Legado: mở <em>Nguồn</em> <em>Thêm nguồn từ URL</em> rồi dán link dưới đây, hoặc copy JSON từng nguồn.</p>
+  <div class="links" id="importLinks"></div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

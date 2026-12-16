@@ -36,6 +36,8 @@ docs/                        kien thuc du an: legado/, project/, phim/  (8 file 
 memory/                      log lich su agent (4 file / 171 844 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
+web/                         3 file / 35 095 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
+.github/workflows/web.yml    615 B — dang thu muc web/ len GitHub Pages khi push main
 .agents/                       2 file / 11 538 B  — tổng cả repo: 96 file / 56 059 012 B
 sources.json                 aggregate book source ở root — 31 phần tử / 590 260 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
@@ -53,6 +55,7 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 | Bài học các lượt trước (§1–§40) | `legado/skill/experience.md` |
 | Hiểu/sửa book source đang có | `docs/legado/books.md` |
 | Hiểu/sửa RSS source | `docs/legado/rss.md` |
+| Xem kho nguồn bằng web (thẻ từng nguồn, tìm, lọc nhóm, copy JSON) | `web/index.html` — mở tại `https://hongtrantiende.github.io/novela-sources/` |
 | Web khó: 403/challenge, TLS chết, captcha, chương VIP | `legado/skill/references/11-hard-sites.md` |
 | Chống cào nguồn phim trên web: 10 lớp từ TLS tới chắn bot | `docs/phim/chong-cao-nguon-phim.md` |
 | Bảng vá hiện trạng web phim: 16 lỗi, cách vá, kết quả | `docs/phim/bang-va-hien-trang.md` |
@@ -86,8 +89,31 @@ dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-
 Base raw khi dựng lại catalog:
 
 ```text
-https://raw.githubusercontent.com/hongtrantiende/Extransion-TTC/main
+https://raw.githubusercontent.com/hongtrantiende/novela-sources/main
 ```
+
+## Web xem kho nguồn (`web/`)
+
+Trang tĩnh **3 file** (`index.html`, `styles.css`, `app.js`) liệt kê toàn bộ nguồn trong repo thành thẻ: tên, host,
+nhóm, loại (văn bản / âm thanh / ảnh / video), số tab Khám phá, số chỗ `{{page}}`, số khối `@js:`, kích thước,
+`respondTime`, ghi chú của nguồn; bấm **Chi tiết** để xem từng khối rule và copy hoặc tải JSON của riêng nguồn đó,
+tick nhiều thẻ để xuất gộp.
+
+Web **không** chứa bản sao dữ liệu. Mỗi lần mở, bấm Làm mới, hoặc tới chu kỳ tự đổi mới 2 phút, nó fetch
+`sources.json` và `legado/rss/sources.json` từ `raw.githubusercontent.com` theo nhánh đang chọn trong ô **Nhánh**
+(mặc định `main`). Vì vậy: sửa nguồn trong `legado/books/` -> `python3 scripts/catalog.py build` -> push lên nhánh nào
+là trang thấy nhánh đó, không phải dựng lại web. Nhánh sai hoặc mất mạng thì trang báo lỗi ngay trên banner, không
+hiển thị số cũ.
+
+```bash
+# xem cục bộ (dữ liệu vẫn tải từ GitHub)
+python3 -m http.server 8000   # mo http://127.0.0.1:8000/web/
+```
+
+`.github/workflows/web.yml` đăng đúng thư mục `web/` lên GitHub Pages bằng `actions/deploy-pages`, chạy khi push
+`main` có thay đổi trong `web/` hoặc bấm chạy tay. Trang Pages hiện ở
+`https://hongtrantiende.github.io/novela-sources/`; repo chưa bật Pages thì workflow này bật giúp (kiểm tra 16-12:
+URL còn `404`, `has_pages: false`, vì code chưa vào `main`).
 
 ## Ghi chú
 

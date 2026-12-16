@@ -161,3 +161,40 @@ sách và 2 nguồn RSS. Hai phát hiện buộc sửa công cụ:
   khi rỗng, app mở article bằng WebView của chính nguồn RSS — nơi `preloadJs` có biến `java` để gắn nút
   "+ Thêm vào kệ". Luật nới thành "`ruleContent` rỗng HOẶC bắt đầu bằng `@js:`". Sau đó
   `python3 scripts/catalog.py validate` trả `OK: 0 errors, 0 warning(s)`.
+
+## 2026-12-16 — Web xem kho nguồn đọc thẳng raw theo nhánh, không sao chép dữ liệu
+
+**Quyết định:** thêm lane phụ `web/` gồm **3 file tĩnh** (`index.html` 79 dòng / 3 003 B, `styles.css` 287 dòng / 7 644 B,
+`app.js` 704 dòng / 24 448 B; cả thư mục **35 095 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
+chỉ đăng đúng thư mục `web/` lên GitHub Pages.
+Trang **không** chứa bản sao dữ liệu nguồn: mỗi lần mở hoặc bấm Làm mới, nó fetch
+`sources.json` + `legado/rss/sources.json` từ `raw.githubusercontent.com/<owner>/<repo>/<nhánh>/...`;
+nhánh chọn ngay trên trang (mặc định `main`); `owner`/`repo` tự suy từ URL khi trang chạy trên Pages, nên đổi tên repo
+không làm hỏng trang.
+
+**Lý do:** yêu cầu là "update nguồn thì web cũng update". Nếu web ăn một bản JSON do script sinh ra thì mỗi lượt sửa
+nguồn phải chạy thêm bước build và có thêm một chỗ lệch dữ liệu; đọc thẳng hai aggregate sẵn có (`catalog.py build`
+đã lo phần đó) thì web đúng bằng repo, trễ tối đa theo cache CDN của raw. Chọn `raw.githubusercontent.com` vì header
+`access-control-allow-origin: *` đã đo trực tiếp (`HTTP/2 200`, `cache-control: max-age=300`), nên fetch từ Pages
+hoặc từ file mở cục bộ đều chạy.
+
+**Hệ quả:**
+
+- Đẩy nguồn lên nhánh nào là trang thấy nhánh đó, không cần dựng lại web. Số đo trên nhánh làm việc
+  `qoder/general-session-p5340j` @ `539e1de`: **33** thẻ nguồn (**31** sách + **2** RSS), **1374** tab Khám phá
+  (**1314** tab tĩnh của sách, khớp README, + **60** tab RSS), **976** chỗ `{{page}}` (**916** của sách, khớp README),
+  **305** khối `@js:`, **574 kB** dữ liệu. Đổi ô Nhánh sang `main` ra **21** nguồn — chứng minh trang bám theo nhánh.
+- Cách đếm tab phải theo định nghĩa đã chốt ở `legado/skill/experience.md` §31 (`exploreUrl` là `@js:` thì coi là
+  tab động; mảng JSON đếm phần tử; chuỗi tĩnh lấy max(số dòng tách theo xuống dòng và `&&`, số `::`)). Đếm theo
+  newline thuần chỉ ra **65** tab thay vì **1314** vì `damconuong` nối **207** tab bằng `&&` trên một dòng và
+  `novel-sound`/`lcread` dùng mảng JSON.
+- Trang chỉ có ích khi Pages được bật; workflow dùng `actions/deploy-pages` nên bật luôn Pages nếu repo chưa bật.
+  Kiểm tra 16-12: `https://hongtrantiende.github.io/novela-sources/` trả **404** và API báo `has_pages: false`
+  → chưa deploy vì code còn ở nhánh làm việc, chưa vào `main`.
+- Repo đã đổi tên sang `hongtrantiende/novela-sources`; GitHub vẫn redirect cho tên cũ nên cả hai URL raw đều
+  trả **200**, nhưng docs và link mới phải ghi tên mới.
+- Hai lỗi từng gặp khi test: `hidden` bị `display:flex` của `.drawer`/`.toolbar` đè (phải thêm
+  `[hidden] { display: none !important; }`), và `checked: false` qua `setAttribute` vẫn bật tick (phải bỏ hẳn
+  thuộc tính khi giá trị `false`). Harness jsdom **24** kiểm tra (thẻ, thống kê, tìm, lọc loại, chip nhóm, sắp xếp,
+  chọn nhiều, tải file, drawer + copy khối, link import, đổi nhánh, nhánh sai báo lỗi) đều đạt.
+
