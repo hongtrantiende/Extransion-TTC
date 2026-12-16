@@ -36,7 +36,7 @@ docs/                        kien thuc du an: legado/, project/, phim/  (8 file 
 memory/                      log lich su agent (4 file / 171 844 B, khong phai nguon chuan)
 scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
-web/                         3 file / 35 485 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
+web/                         3 file / 49 377 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
 .github/workflows/web.yml    615 B — dang thu muc web/ len GitHub Pages khi push main
 .agents/                       2 file / 11 538 B  — tổng cả repo: 100 file / 56 183 398 B
 sources.json                 aggregate book source ở root — 31 phần tử / 590 260 B, sinh bằng `catalog.py build`

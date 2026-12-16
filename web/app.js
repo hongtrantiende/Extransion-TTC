@@ -271,21 +271,21 @@ function syncLine() {
   const dot = $("syncDot");
   if (state.error) {
     dot.dataset.state = "bad";
-    $("syncText").textContent = " lỗi khi tải dữ liệu";
+    $("syncText").textContent = "lỗi khi tải dữ liệu";
     return;
   }
   if (!state.lastLoad) {
     dot.dataset.state = "idle";
-    $("syncText").textContent = " chưa tải";
+    $("syncText").textContent = "chưa tải";
     return;
   }
   const when = state.lastLoad.toLocaleTimeString("vi-VN", { hour12: false });
   const head = state.head ? ` · ${state.head.sha}` : "";
-  $("syncText").textContent = ` đồng bộ ${when} · ${state.items.length} nguồn · ${state.branch}${head}`;
+  $("syncText").textContent = `đồng bộ ${when} · ${state.items.length} nguồn · ${state.branch}${head}`;
 }
 
 function targetLine() {
-  $("repoPath").textContent = ` · ${PATHS.book} + ${PATHS.rss} · nhánh ${state.branch}`;
+  $("repoPath").textContent = `${PATHS.book} và ${PATHS.rss}`;
 }
 
 function showError(message) {
@@ -373,11 +373,16 @@ function renderImportLinks() {
       el("div", { class: "linkrow" }, [
         el("span", { text: label }),
         el("a", { href, target: "_blank", rel: "noopener", text: "mở" }),
-        el("button", { class: "btn", type: "button", dataset: { copylink: href, text: "copy" } }),
+        el("button", { class: "btn small", type: "button", dataset: { copylink: href }, text: "copy" }),
         el("code", { text: href }),
       ])
     );
   }
+}
+
+function initial(name) {
+  const match = String(name || "").trim().match(/[\p{L}\p{N}]/u);
+  return match ? match[0] : "#";
 }
 
 function renderCards() {
@@ -386,35 +391,44 @@ function renderCards() {
   const list = visible();
   $("empty").hidden = list.length > 0;
   for (const item of list) {
-    const head = el("div", { class: "card-head" }, [
-      el("input", { type: "checkbox", checked: state.selected.has(item.id), dataset: { pick: item.id }, "aria-label": "Chọn " + item.name }),
-      el("h3", { text: item.name }),
-      el("span", { class: item.kind === "rss" ? "kind rss" : "kind", text: item.kind === "rss" ? "RSS" : "Sách" }),
-      item.type === null ? null : el("span", { class: "typ", text: TYPE_LABEL[item.type] || String(item.type) }),
+    const badges = [el("span", { class: item.kind === "rss" ? "badge kind rss" : "badge kind", text: item.kind === "rss" ? "Nguồn RSS" : "Nguồn sách" })];
+    if (item.type !== null) badges.push(el("span", { class: "badge", text: TYPE_LABEL[item.type] || String(item.type) }));
+    if (state.changed.has(item.id)) badges.push(el("span", { class: "badge changed", text: "vừa đổi" }));
+    for (const tag of item.tags) badges.push(el("span", { class: "badge", text: tag }));
+
+    const top = el("div", { class: "card-top" }, [
+      el("span", { class: "avatar", "aria-hidden": "true", text: initial(item.name) }),
+      el("div", { class: "card-id" }, [
+        el("h3", { text: item.name }),
+        el("a", { class: "host", href: item.url, target: "_blank", rel: "noopener noreferrer", text: item.host || item.url }),
+      ]),
+      el("input", { class: "pick", type: "checkbox", checked: state.selected.has(item.id), dataset: { pick: item.id }, "aria-label": "Chọn " + item.name }),
     ]);
-    const host = el("div", { class: "host" }, [
-      el("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", text: item.host || item.url }),
-      item.enabled ? null : el("span", { text: " · tắt" }),
+
+    const metric = (label, value, strong) =>
+      el("div", {}, [el("dt", { text: label }), el("dd", strong ? {} : { text: String(value) }, strong ? [el("b", { text: String(value) })] : null)]);
+    const metrics = el("dl", { class: "metrics" }, [
+      metric("Tab", item.tabs < 0 ? "động" : item.tabs, true),
+      metric("{{page}}", item.pageMarks),
+      metric("@js", item.jsBlocks),
+      metric("Dung lượng", `${(item.bytes / 1024).toFixed(1)} kB`),
     ]);
-    const tags = item.tags.length
-      ? el("div", { class: "tags" }, item.tags.map((tag) => el("span", { class: "tag", text: tag })))
+
+    const comment = item.comment
+      ? el("p", { class: "comment", text: item.comment.length > 150 ? item.comment.slice(0, 150) + "..." : item.comment })
       : null;
-    const metrics = el("div", { class: "metrics" }, [
-      el("span", {}, ["tab ", el("b", { text: item.tabs < 0 ? "động" : item.tabs })]),
-      el("span", {}, ["{{page}} ", el("b", { text: item.pageMarks })]),
-      el("span", {}, ["@js ", el("b", { text: item.jsBlocks })]),
-      el("span", {}, [(item.bytes / 1024).toFixed(1) + " kB"]),
-      item.respondTime ? el("span", {}, ["timeout ", el("b", { text: item.respondTime + " ms" })]) : null,
-    ]);
-    const comment = item.comment ? el("p", { class: "comment", text: item.comment.slice(0, 150) + (item.comment.length > 150 ? "..." : "") }) : null;
     const foot = el("div", { class: "card-foot" }, [
-      el("button", { class: "btn", type: "button", dataset: { open: item.id, text: "Chi tiết" } }),
-      el("button", { class: "btn", type: "button", dataset: { copy: item.id, text: "Copy JSON" } }),
-      el("button", { class: "btn ghost", type: "button", dataset: { save: item.id, text: "Tải" } }),
+      el("button", { class: "btn primary", type: "button", dataset: { open: item.id }, text: "Chi tiết" }),
+      el("button", { class: "btn", type: "button", dataset: { copy: item.id }, text: "Copy JSON" }),
+      el("button", { class: "btn ghost", type: "button", dataset: { save: item.id }, text: "Tải" }),
     ]);
     grid.appendChild(
       el("article", { class: "card" + (state.changed.has(item.id) ? " changed" : ""), dataset: { id: item.id } }, [
-        head, host, tags, metrics, comment, foot,
+        top,
+        el("div", { class: "card-tags" }, badges),
+        metrics,
+        comment,
+        foot,
       ])
     );
   }
@@ -447,6 +461,7 @@ function openDrawer(item) {
   drawerId = item.id;
   const body = $("dBody");
   body.textContent = "";
+  $("dKind").textContent = item.kind === "rss" ? "Nguồn RSS" : "Nguồn sách";
   $("dName").textContent = item.name;
   $("dSub").textContent = `${item.kind === "rss" ? "RSS" : "Sách"} · ${item.host} · ${(item.bytes / 1024).toFixed(1)} kB`;
 
@@ -700,7 +715,8 @@ function boot() {
   $("kind").value = state.kind;
   $("sort").value = state.sort;
   $("repoLink").href = `https://github.com/${state.owner}/${state.repo}`;
-  $("repoLink").textContent = `${state.owner}/${state.repo}`;
+  $("repoLink").title = `${state.owner}/${state.repo}`;
+  $("repoFoot").href = `https://github.com/${state.owner}/${state.repo}`;
   targetLine();
   $("autoToggle").checked = stored.auto !== false;
   bindEvents();

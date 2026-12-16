@@ -164,8 +164,8 @@ sách và 2 nguồn RSS. Hai phát hiện buộc sửa công cụ:
 
 ## 2026-12-16 — Web xem kho nguồn đọc thẳng raw theo nhánh, không sao chép dữ liệu
 
-**Quyết định:** thêm lane phụ `web/` gồm **3 file tĩnh** (`index.html` 79 dòng / 3 003 B, `styles.css` 287 dòng / 7 644 B,
-`app.js` 711 dòng / 24 838 B; cả thư mục **35 485 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
+**Quyết định:** thêm lane phụ `web/` gồm **3 file tĩnh** (`index.html` 152 dòng / 6 941 B, `styles.css` 679 dòng / 17 089 B,
+`app.js` 727 dòng / 25 347 B; cả thư mục **49 377 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
 chỉ đăng đúng thư mục `web/` lên GitHub Pages.
 Trang **không** chứa bản sao dữ liệu nguồn: mỗi lần mở hoặc bấm Làm mới, nó fetch
 `sources.json` + `legado/rss/sources.json` từ `raw.githubusercontent.com/<owner>/<repo>/<nhánh>/...`;
@@ -199,4 +199,8 @@ hoặc từ file mở cục bộ đều chạy.
   `[hidden] { display: none !important; }`), và `checked: false` qua `setAttribute` vẫn bật tick (phải bỏ hẳn
   thuộc tính khi giá trị `false`). Harness jsdom **24** kiểm tra (thẻ, thống kê, tìm, lọc loại, chip nhóm, sắp xếp,
   chọn nhiều, tải file, drawer + copy khối, link import, đổi nhánh, nhánh sai báo lỗi) đều đạt.
+- Giao diện được làm lại theo trang `novela-app`: cùng token màu (`#980824`, giấy ấm, dark mode `#141014`), cùng bộ
+  chữ Fraunces + Be Vietnam Pro, bố cục hero giữa + dải số liệu + lưới thẻ + drawer phải. Markup đổi nhưng mọi hook
+  chức năng giữ nguyên (`#grid [data-open]`, `[data-copy]`, `[data-save]`, `[data-pick]`, `#filters .chip`,
+  `[data-sel]`, `#dBody [data-copytext]`, `[data-copyfull]`), nên harness cũ vẫn chạy đúng sau khi sửa.
 

@@ -115,13 +115,15 @@ Legado / Novela
   ra object, nếu không validator báo "source must be an object" (đo thật 05-12: cả hai file RSS copy sang đều là mảng).
 - Hợp đồng field: xem `legado/rss/README.md`.
 
-Số đo lại 16-12-2026: thêm lane phụ `web/` — **3 file / 35 485 B** (`index.html` 3 003 B, `styles.css` 7 644 B,
-`app.js` 24 838 B) xem kho nguồn bằng trình duyệt, kèm workflow `.github/workflows/web.yml` (**615 B**) đăng đúng
+Số đo lại 16-12-2026: thêm lane phụ `web/` — **3 file / 49 377 B** (`index.html` 6 941 B, `styles.css` 17 089 B,
+`app.js` 25 347 B) xem kho nguồn bằng trình duyệt, kèm workflow `.github/workflows/web.yml` (**615 B**) đăng đúng
 thư mục `web/` lên GitHub Pages. Trang **không** giữ bản sao dữ liệu: nó fetch `sources.json` +
 `legado/rss/sources.json` qua raw GitHub theo nhánh chọn ngay trên trang, nên đẩy nguồn lên repo là trang đổi theo.
 Cũng ngày 16-12 repo đổi tên từ `Extransion-TTC` sang **`hongtrantiende/novela-sources`** — redirect của GitHub còn
-sống nên cả hai URL raw đều trả `200`, nhưng link mới phải ghi tên mới. Quyết định và số đo: `docs/project/decisions.md`,
-mục 2026-12-16.
+sống nên cả hai URL raw đều trả `200`, nhưng link mới phải ghi tên mới. Giao diện web làm lại theo ngôn ngữ thị giác
+trang `novela-app` (Fraunces + Be Vietnam Pro, đỏ `#980824`, sáng/tối theo hệ điều hành) nhưng giữ nguyên mọi hook
+chức năng: tìm, lọc loại, chip nhóm, sắp xếp, chọn nhiều, drawer chi tiết, deep-link `?q=`, đổi nhánh. Quyết định và
+số đo: `docs/project/decisions.md`, mục 2026-12-16.
 
 ## Entry point và hợp đồng dữ liệu
 
