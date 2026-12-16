@@ -164,8 +164,8 @@ sách và 2 nguồn RSS. Hai phát hiện buộc sửa công cụ:
 
 ## 2026-12-16 — Web xem kho nguồn đọc thẳng raw theo nhánh, không sao chép dữ liệu
 
-**Quyết định:** thêm lane phụ `web/` gồm **3 file tĩnh** (`index.html` 152 dòng / 6 941 B, `styles.css` 679 dòng / 17 089 B,
-`app.js` 727 dòng / 25 347 B; cả thư mục **49 377 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
+**Quyết định:** thêm lane phụ `web/` gồm **4 file tĩnh** (`index.html` 152 dòng / 6 804 B, `styles.css` 684 dòng / 17 135 B,
+`app.js` 727 dòng / 25 347 B, `icon.svg` 49 dòng / 13 591 B; cả thư mục **62 877 B**) và workflow `.github/workflows/web.yml` (33 dòng / 615 B)
 chỉ đăng đúng thư mục `web/` lên GitHub Pages.
 Trang **không** chứa bản sao dữ liệu nguồn: mỗi lần mở hoặc bấm Làm mới, nó fetch
 `sources.json` + `legado/rss/sources.json` từ `raw.githubusercontent.com/<owner>/<repo>/<nhánh>/...`;
@@ -203,4 +203,7 @@ hoặc từ file mở cục bộ đều chạy.
   chữ Fraunces + Be Vietnam Pro, bố cục hero giữa + dải số liệu + lưới thẻ + drawer phải. Markup đổi nhưng mọi hook
   chức năng giữ nguyên (`#grid [data-open]`, `[data-copy]`, `[data-save]`, `[data-pick]`, `#filters .chip`,
   `[data-sel]`, `#dBody [data-copytext]`, `[data-copyfull]`), nên harness cũ vẫn chạy đúng sau khi sửa.
+- Màu và icon lấy đúng bản gốc `novela-app`: nút chính đỏ đặc `#980824` (dark `#b31233`), chữ nút `#fff6f4`,
+  không dùng gradient; icon dùng lại `favicon.svg` của app (13 591 B) làm favicon và mark ở đầu/chân trang,
+  thay cho ô chữ "N" tự vẽ.
 
