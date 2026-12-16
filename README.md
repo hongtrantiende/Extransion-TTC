@@ -38,7 +38,7 @@ scripts/catalog.py           build + validate catalog
 scripts/                     5 file / 19 766 B (catalog.py + 4 script stv_*.mjs)
 web/                         3 file / 35 095 B — trang xem kho nguồn, doc raw theo nhanh, khong luu ban sao du lieu
 .github/workflows/web.yml    615 B — dang thu muc web/ len GitHub Pages khi push main
-.agents/                       2 file / 11 538 B  — tổng cả repo: 96 file / 56 059 012 B
+.agents/                       2 file / 11 538 B  — tổng cả repo: 100 file / 56 182 473 B
 sources.json                 aggregate book source ở root — 31 phần tử / 590 260 B, sinh bằng `catalog.py build`
 dict.zip, Name.txt, PhienAm.txt, Pronouns.txt, VietPhrase.txt, novela-ner-model-d10.zip
                              du lieu ngon ngu nguyen trong app, giu nguyen o root
