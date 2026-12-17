@@ -372,15 +372,18 @@ function renderImportLinks() {
     ["Nguồn RSS", rawUrl(PATHS.rss), "rss"],
   ];
   for (const [label, href, kind] of targets) {
-    box.appendChild(
-      el("div", { class: "linkrow" }, [
-        el("span", { text: label }),
-        el("a", { class: "btn small primary", href: installLinkFor(href, kind), text: "Cài" }),
-        el("a", { href, target: "_blank", rel: "noopener", text: "mở" }),
-        el("button", { class: "btn small", type: "button", dataset: { copylink: href }, text: "copy" }),
-        el("code", { text: href }),
-      ])
+    const links = [
+      el("a", { class: "btn small primary", href: installLinkFor(href, kind), text: "Cài" }),
+    ];
+    if (kind === "book") {
+      links.push(el("a", { class: "btn small", href: vbookRepoLink(href), text: "Cài vBook" }));
+    }
+    links.push(
+      el("a", { href, target: "_blank", rel: "noopener", text: "mở" }),
+      el("button", { class: "btn small", type: "button", dataset: { copylink: href }, text: "copy" }),
+      el("code", { text: href })
     );
+    box.appendChild(el("div", { class: "linkrow" }, [el("span", { text: label })].concat(links)));
   }
 }
 
@@ -450,6 +453,12 @@ function installLinkFor(url, kind) {
   return `legado://import/${type}?src=${encodeURIComponent(url)}`;
 }
 
+/* vBook (1.3.8+) có engine Legado và nhận repo JSON dạng book source list, nhưng chỉ đăng ký
+   scheme vbookapp:// chứ không nhận legado://. Link dưới thêm cả kho vào Kho lưu trữ của vBook. */
+function vbookRepoLink(url) {
+  return `vbookapp://install-source?url=${encodeURIComponent(url)}`;
+}
+
 function installLink(item) {
   return installLinkFor(sourceFileUrl(item), item.kind);
 }
@@ -463,6 +472,7 @@ function openSheet(item) {
   $("sheetUrlText").textContent = url;
   $("sheetUrl").dataset.url = url;
   $("sheetInstall").href = installLink(item);
+  $("sheetInstallVbook").href = vbookRepoLink(rawUrl(PATHS.book));
   $("sheet").hidden = false;
   $("sheetScrim").hidden = false;
   $("selBar").hidden = true;
@@ -717,6 +727,7 @@ function boot() {
   $("sort").value = state.sort;
   syncKindChips();
   $("installAllBtn").href = installLinkFor(rawUrl(PATHS.book), "book");
+  $("installVbookBtn").href = vbookRepoLink(rawUrl(PATHS.book));
   bindEvents();
   load();
 }
