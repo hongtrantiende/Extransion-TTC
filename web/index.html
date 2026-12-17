@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -42,6 +42,10 @@
       <a class="btn primary pill" id="installAllBtn" href="#">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
         Cài kho nguồn
+      </a>
+      <a class="btn pill" id="installVbookBtn" href="#">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Cài cho vBook
       </a>
       <a class="btn pill" href="https://hongtrantiende.github.io/novela-app/download">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -114,7 +118,7 @@
   </div>
   <div class="shell foot-import">
     <p class="eyebrow">Nạp vào app</p>
-    <p class="section-lede">Mở <b>Nguồn</b> → <b>Thêm nguồn từ URL</b> rồi dán một trong các link dưới đây, hoặc copy JSON từng nguồn ở trên.</p>
+    <p class="section-lede">Novela / Legado: mở <b>Nguồn</b> → <b>Thêm nguồn từ URL</b> rồi dán link dưới đây. vBook: bấm <b>Cài vBook</b> để thêm cả kho vào <b>Kho lưu trữ</b>, sau đó chọn nguồn muốn cài trong vBook.</p>
     <div class="links" id="importLinks"></div>
   </div>
 </footer>
@@ -167,9 +171,13 @@
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
       Chạm để cài
     </a>
+    <a class="btn pill" id="sheetInstallVbook" href="#">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Thêm kho vBook
+    </a>
   </div>
 </aside>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
